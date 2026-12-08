@@ -15,10 +15,14 @@ Phobos Cut is a mod that aims to make tweaks to and improve Sonic the Hedgehog (
 - General QOL features
 
 
+## Showcase
+
 https://github.com/user-attachments/assets/a4d29a13-ade9-4a04-9be2-a87e78fde964
 <p align="center">
   <sub>An example of a QOL feature that Phobos Cut offers, its Time Attack revamp</sub> 
 </p>
+
+##  
 
 <div>
   <p align="center">
