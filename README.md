@@ -6,9 +6,6 @@
 
 Phobos Cut is a mod that aims to make tweaks to and improve Sonic the Hedgehog (2013) and its Sonic Origins counterpart in varying ways! 
 
-> [!NOTE]  
-> It is *advised* to use this mod with the [Sonic Origins](https://store.steampowered.com/app/1794960/Sonic_Origins) data file, however it does still support deprecated Standalone (Mobile 2013) datafiles.
-
 ## Features
 
 - All new script-based main menu
@@ -19,7 +16,35 @@ Phobos Cut is a mod that aims to make tweaks to and improve Sonic the Hedgehog (
 
 
 https://github.com/user-attachments/assets/a4d29a13-ade9-4a04-9be2-a87e78fde964
+<p align="center">
+  <sub>An example of a QOL feature that Phobos Cut offers, its Time Attack revamp</sub> 
+</p>
 
-<sub>An example of a QOL feature that Phobos Cut offers, its Time Attack revamp</sub> 
+<div>
+  <p align="center">
+    <img src="RepoFiles/MainMenu.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/SaveSel.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/TimeAttack.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/Achievements.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/Pause.jpg" style="display: inline-block; width: 49%;" />
+  </p>
+</div>
+<p align="center">
+  <sub>Menus</sub> 
+</p>
+  
+##  
+
+<div>
+  <p align="center">
+    <img src="RepoFiles/SuperSkid.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/Dropdash.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/ExtCam.jpg" style="display: inline-block; width: 49%;" />
+    <img src="RepoFiles/TimePost.jpg" style="display: inline-block; width: 49%;" />
+  </p>
+</div>
+<p align="center">
+  <sub>Gameplay screenshots</sub> 
+</p>
 
 
