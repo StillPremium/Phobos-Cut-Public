@@ -2,14 +2,16 @@
 
 # Version 1.2
 
+## Menu
+- Added a restart button to the Time Attack
+- Fixed the positioning of the Super Transform button being incorrect
+
 ## General
 - Fixed Player speeds using regular speed shoes speeds if super
 - Fixed Dropdash Dust having incorrect frame timings
 - Fixed the white flash on the Time Attack incorrectly functioning
-- Fixed the positioning of the Super Transform button being incorrect
-- Added a restart button to the Time Attack
 - Added quick restart functionality to the Special Stages in Time Attack
-- Made Player 1 unable to use aerial abilities if Tails Assist is about to occur
+- Player 1 can no longer use aerial abilities if Tails Assist is about to occur
 
 ### (Origins exclusive General changes)
 - Fixed Player 2 being unable to enter a flying state 
@@ -50,7 +52,7 @@
 - Fixed the second part of Knuckles' idle animation breaking
 
 ## General
-- Fixed Time Posts having no palette rotation
+- Fixed Time Attack Gates having no palette rotation
 - Added super cancel functionality
 - Remapped the super transform/cancel button to Y
 - Added an indicator for when the player can transform
@@ -61,7 +63,7 @@
 - Fixed Player 2 being able to affect the extended camera in situations where they shouldn't
 - Fixed the engine pause menu appearing if the player paused in Debug Mode 
 - Fixed the Invincibility appearing above the high stage layer for a single frame
-- Made Life Monitors switch to Ring Monitors in Time Attack like in Sonic Mania
+- Life Monitors now switch to Ring Monitors in Time Attack like in Sonic Mania
 - Fixed the score not resetting to 0 after a Time Attack quick restart
 
 ### (Origins exclusive General changes)
@@ -69,7 +71,7 @@
 
 ## Stage Specific
 - Fixed the Break Blocks being able to be broken from any side while the player was in their jump animation
-- Fixed the Peelout, Dropdash, and Amy's Hammer Jump animations being reset to the walking animation when the player hit a bumper
+- Fixed the Peelout, Dropdash, and Hammer Jump animations being reset to the walking animation when the player hit a bumper
 
 
 
@@ -100,17 +102,17 @@
 - Gave Knuckles the ability to jump and spindash in his glide drop and slide states
 - Gave Knuckles proper underwater super palettes
 - Gave Knuckles his second Water Slide animation frame from Origins 3K
-- Made Knuckles' crescent white instead of tan
+- Knuckles' crescent is now white instead of tan
 - Fixed Knuckles' black color being green or blue
 - Removed tan shading on Knuckles' fur
-- Made Super Knuckles' glide accelerate faster
+- Super Knuckles' glide accelerates faster
 
 ## Amy Rose (Origins Plus)
 - Fixed Amy's super palette being shifted over
 - Fixed Amy's Hammer Jump animation being offset
 - Fixed Amy's Hammer Dash being cancelled if she hit a slope
 - Fixed Super Amy's Hammer Dash causing a screen shake when it should not
-- Made Amy's Hammer Dash speed dependent on different variables (like speed shoes, super, etc)
+- Amy's Hammer Dash speed is now dependent on different variables (like speed shoes, super, etc)
 
 ## General
 - Added Time Attack Gates
@@ -119,9 +121,9 @@
 - Removed Lamp Posts in Time Attack, like in Sonic Mania
 - Added Act Results score tally skipping functionality
 - ~~Made the player switch to their jumping animation if the spindash gets cancelled via air state, like Sonic Mania~~
-- Made Player 2 unable to use Air Bubbles
-- Fixed Player 2 using super physics when touching the surface of water
-- Fixed Player 2 not displaying their max speed animation
+- Player 2 cannot use up Air Bubbles
+- Fixed Player 2 using super physics when touching the surface of water if Player 1 is super
+- Fixed Player 2 not displaying their max speed animation if Player 1 has none
 - Standardized the font on the KTE HUD text
 - Ported the Debug Mode Level Select pause behavior from Sonic 2 2013
 - Reworked the Debug Mode controls to function more like Sonic Mania
@@ -130,20 +132,20 @@
 - Restored the original Broken Monitor content sprites
 - Removed the roll jump lock
 - Gave Coins a unique sound effect
-- Made the animals inside of the Animal Prisons viewable before they're freed
+- The animals inside of the Animal Prisons are now viewable before they're freed
 
 ### (Origins exclusive General changes) 
 - Fixed Tails' gravity disabling when it shouldn't
 - Fixed objects disappearing when players got crushed
 - Fixed the player being unable to pause in debug mode
 - Standardized the Sonic Origins COINS HUD text spacing
-- Made the spacing of the coins count more compact
+- The spacing of the coins count is now more compact
 - Added Amy's life icon & Coins display to the Mobile HUD
 
 ## Stage Specific
 - Restored the original Title Screen scrolling behavior
 - Restored the prototype Marble Zone UFO Sprites
-- Made the Marble Zone Push Blocks oscillate up and down while floating across lava
+- The Marble Zone Push Blocks now oscillate up and down while floating across lava
 - Allowed super forms to destroy Bombs
 - Allowed the Insta-Shield to destroy Bombs
 - Added Act Results to Scrap Brain Zone Act 3
