@@ -1,10 +1,9 @@
 # Phobos Cut
 
-<div>
-  <p align="center">
-    <img src="RepoFiles/Phobos.png" style="display: inline-block; width: 100%;" />
-  </p>
-</div>
+<p align="center">
+  <img width="7632" height="4320" alt="Phobos" src="https://github.com/user-attachments/assets/385c36c7-1245-43f9-9cc1-89a3b292c41f" />
+</p>
+
 
 > [!NOTE]  
 > It is *advised* to use this mod with the [Sonic Origins](https://store.steampowered.com/app/1794960/Sonic_Origins) data file, however it does still support deprecated Standalone (Mobile 2013) datafiles.
@@ -31,7 +30,9 @@ A full list of changes can be found [here!](https://github.com/StillPremium/Phob
 ## Showcase
 
 
-https://github.com/user-attachments/assets/4d4f33eb-e3ca-4280-ae35-7a4bed696977
+
+
+https://github.com/user-attachments/assets/80072e3f-ee46-4dab-94ae-938cea58bcc0
 <p align="center">
   <sub>An example of a QOL feature that Phobos Cut offers, its Time Attack revamp</sub> 
 </p>
