@@ -8,7 +8,7 @@
 > [!NOTE]  
 > It is *advised* to use this mod with the [Sonic Origins](https://store.steampowered.com/app/1794960/Sonic_Origins) data file, however it does still support deprecated Standalone (Mobile 2013) datafiles.
 
-This project has a [page on Gamebanana!](https://gamebanana.com/mods/504590)
+This project has a [page on GameBanana!](https://gamebanana.com/mods/504590)
 
 ## What is Phobos Cut?
 
