@@ -1,20 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <game xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <palette />
+  <title />
+  <palette>
+    <color bank="0" index="48" r="96" g="0" b="64" />
+    <color bank="0" index="49" r="128" g="32" b="96" />
+    <color bank="0" index="50" r="160" g="64" b="128" />
+    <color bank="0" index="51" r="224" g="96" b="224" />
+    <color bank="0" index="52" r="224" g="160" b="224" />
+    <color bank="0" index="53" r="32" g="192" b="0" />
+    <color bank="0" index="54" r="0" g="128" b="0" />
+    <color bank="0" index="55" r="128" g="160" b="224" />
+    <color bank="0" index="56" r="96" g="128" b="224" />
+    <color bank="0" index="57" r="64" g="96" b="224" />
+    <color bank="0" index="58" r="0" g="64" b="192" />
+    <color bank="0" index="59" r="160" g="32" b="0" />
+  </palette>
   <objects>
-    <object name="Pause Menu" script="Global/PauseMenu.txt" forceLoad="true" />
-    <object name="Time Post" script="Global/TimePost.txt" forceLoad="true" />
+    <object name="Camera" script="Global/Camera.txt" forceLoad="true" />
+    <object name="Time Attack Gate" script="Global/TimeAttackGate.txt" forceLoad="true" />
+    <object name="Pause Menu" script="Menu/PauseMenu.txt" forceLoad="true" />
+    <object name="Pause Options" script="Menu/PauseOptions.txt" forceLoad="true" />
+    <object name="Achievements Popup" script="Menu/AchievementsPopup.txt" forceLoad="true" />
+    <object name="String" script="Menu/String.txt" forceLoad="true" />
+    <object name="Mod Tables" script="Menu/ModTables.txt" forceLoad="true" />
   </objects>
   <variables>
-    <variable name="stage.lastMenu" value="0" />
-    <variable name="stage.quickRestart" value="0" />
-    <variable name="options.dropdash" value="0" />
-    <variable name="options.superPeelout" value="0" />
-    <variable name="options.extendedCamera" value="0" />
+    <variable name="stage.player2ListPos" value="0" />
+    
     <variable name="options.devMenuFlag" value="0" />
     <variable name="engine.standalone" value="0" />
+    <variable name="stage.lastMenu" value="0" />
+    <variable name="stage.quickRestart" value="0" />
+
+    <variable name="options.dropdash" value="0" />
+    <variable name="options.superPeelout" value="0" />
+    <variable name="options.flightRecovery" value="0" />
+    <variable name="options.extendedCamera" value="0" />
+
     <variable name="GetAchievementCount" value="0" />
+    <variable name="ClearAchievements" value="0" />
+    <variable name="AddAchievement" value="0" />
     <variable name="GetAchievement" value="0" />
+    <variable name="GetAchievementName" value="0" />
+    <variable name="GetAchievementDescription" value="0" />
+    <variable name="SetAchievementDescription" value="0" />
+
     <variable name="GetWindowScale" value="0" />
     <variable name="SetWindowScale" value="0" />
     <variable name="GetWindowFullScreen" value="0" />
@@ -28,6 +58,15 @@
     <variable name="GetWindowBorderless" value="0" />
     <variable name="SetWindowBorderless" value="0" />
     <variable name="ApplyWindowChanges" value="0" />
+
+    <variable name="GetModCount" value="0" />
+    <variable name="GetModName" value="0" />
+    <variable name="GetModDescription" value="0" />
+    <variable name="GetModActive" value="0" />
+    <variable name="SetModActive" value="0" />
+    <variable name="MoveMod" value="0" />
+    <variable name="RefreshEngine" value="0" />
+
     <variable name="ExitGame" value="0" />
   </variables>
   <sounds>
@@ -36,6 +75,22 @@
     <soundfx name="CD Charge" path="Global/CDCharge.wav" />
     <soundfx name="CD Release" path="Global/CDRelease.wav" />
     <soundfx name="Teleport" path="Global/Teleport.wav" />
+    <soundfx name="Beep 3" path="Menu/Beep3.wav" />
+    <soundfx name="Beep 4" path="Menu/Beep4.wav" />
+    <soundfx name="Kshink" path="Menu/Kshink.wav" />
+    <soundfx name="Woosh" path="Menu/Woosh.wav" />
+    <soundfx name="Charge 1.06" path="Global/Charge/Charge106.wav" />
+    <soundfx name="Charge 1.12" path="Global/Charge/Charge112.wav" />
+    <soundfx name="Charge 1.19" path="Global/Charge/Charge119.wav" />
+    <soundfx name="Charge 1.26" path="Global/Charge/Charge126.wav" />
+    <soundfx name="Charge 1.33" path="Global/Charge/Charge133.wav" />
+    <soundfx name="Charge 1.41" path="Global/Charge/Charge141.wav" />
+    <soundfx name="Charge 1.49" path="Global/Charge/Charge149.wav" />
+    <soundfx name="Charge 1.58" path="Global/Charge/Charge158.wav" />
+    <soundfx name="Charge 1.67" path="Global/Charge/Charge167.wav" />
+    <soundfx name="Charge 1.77" path="Global/Charge/Charge177.wav" />
+    <soundfx name="Charge 1.88" path="Global/Charge/Charge188.wav" />
+    <soundfx name="Charge 2.00" path="Global/Charge/Charge200.wav" />
   </sounds>
   <players />
   <presentationStages>

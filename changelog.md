@@ -1,5 +1,140 @@
 # SONIC THE HEDGEHOG 2013 - PHOBOS CUT CHANGELOG
 
+# Version 2.0
+
+## Menu
+- Entirely revamped menu visuals
+- Time Attack can now be played as any character
+- Added Mods menu
+- Replaced Menu music
+- Fixed the purple emerald's colors being inaccurate to the ingame ones
+- Fixed player character breaking when loading into a Special Stage as Knuckles & Tails
+- Fixed Special Stage times being improperly set when there are none to pull from
+- Redid the palette of all greyscale Achievement icons
+- Added a timer to the Blast Processing icon to make its goal clearer
+- Entirely replaced the Flawless Pursuit icon to make its goal clearer
+- Added a bomb to the Bombs Away icon to make its goal clearer
+- Fixed Sonic's eyes in the Chaos Connoisseur icon being inconsistent with the Sonic 1/CD artstyle
+- Fixed the pink and green emeralds' colors being incorrect in the Chaos Connoisseur icon
+- Added functionality for exiting the Pause Menu with the B button
+- The Pause Menu now continues playing Tails' flight sound effects when the game is resumed
+- Added a popup that triggers when the player gets an achievement
+- Fixed Super/Restart button display positioning
+- Smoothened out the Super/Restart button display
+
+## (Toggles)
+- Added option for Tails' Flight Recovery, which includes the previously-mandated flight cancel (Toggle!)
+- Added toggle for buttons in the UI (Toggle!)
+- Ported Mania's camera smoothing behavior (Toggle!)
+- Removed Coin Mode option
+
+### (Origins exclusive Menu changes)
+- Fixed certain save information not resetting properly when exiting to the menu
+
+## Sonic the Hedgehog
+- Fixed Super Sonic's animation file not loading if the player is in Debug Mode as the super transformation triggers
+- Fixed certain frames in Sonic's Dropdash animation using the incorrect hitbox
+- Revamped the Dropdash animation for consistency with Origins 3K and Mania
+- Made general minor fixes to Super Sonic's sprites
+- Fixed Super Sonic displaying the peelout animation if he does the peelout before walking
+- The peelout charges faster if the player is super, like in Sonic Mania
+- Restored the Genesis title's Sonic continue icons
+- Sonic's goggles now display correctly while he's jumping and in the peelout
+
+## Miles "Tails" Prower
+- Fixed Tails having incorrectly filled in pixels between multiple animations
+- Restored Tails' Genesis speed requirement for the max speed animation
+- Changed Tails' flailing tail animation to match his pushing animation
+- Fixed Tails' drowning sprite having its head on backwards
+- Tails' jumpball-adjacent sprites no longer have Sonic's tan on them
+- Restored Genesis 3K's P2 respawning sound effect behavior
+- P2 will no longer cancel their flight if P1 has just jumped off of them
+- Generally revised some of Tails' Ending sprites
+- Fixed Tails' tails being missing and not animating in his P2 Ending Pose
+- Tails' goggles now display correctly while he's looking up and down
+- Swapped out the tail animation of Tails' Flailing animation 
+
+## Knuckles the Echidna
+- Ported Knuckles' 3K Origins glide initiate behavior
+- Knuckles now no longer has an arbitrary tan patch in his running animation
+- Gave Knuckles his second Glide animation frame from Origins 3K
+- Knuckles' eyes in his Idle animation are now consistent with his Stopped animation
+- Fixed Knuckles' crescent being tan in his Ending sprites
+- Fixed Knuckles' black being green or blue in his Ending sprites
+- The glide drop recovery animation now plays out like Origins 3K
+- Knuckles' arms in his Fan Rotate animation are no longer tan for one frame
+- The orange of Knuckles' shoes are now properly indexed and appear correctly underwater
+- Replaced Knuckles' signpost with its Knuckles in Sonic 2 variant
+- Fixed Knuckles' shoes in his hanging animation to be consistent with KiS2
+- Fixed Knuckles missing an arm in his hanging animation
+- Knuckles' goggles now display correctly while he's skidding, gliding, and sliding on water
+
+## Amy Rose (Origins Plus)
+- Fixed Amy's palette making use of the incorrect color scheme
+- Fixed Amy's black color being green or blue
+- Skidding no longer persists through Amy's Hammer Dash
+- The backdrop of Amy's signpost is now blue, for parity with the other games
+- Amy's Sign Post's backdrop is now gray when smeared, for parity with Tails & Knuckles
+- Amy's instant-turn behavior now only functions on the ground, like Origins 3K
+- Fixed Amy using Tails' flight projectile deflection behavior while Hammer Jumping and Hammer Dashing
+- Amy now deflects projectiles while in the Hammer Jump
+- Amy now deflects projectiles while in the Hammer Dash, provided the projectile is ahead of her
+
+## General
+- Restored Genesis spindash SFX pitching
+- Removed stray pixels in Dropdash dust
+- Fixed player 2's spindash being more powerful if player 1 is super
+- Removed v1.0's air spindash cancel functionality in favor of 3K's behavior
+- Player super palettes no longer affect other objects
+- Fixed super cancel malfunctioning if the player had over 50 rings
+- Allowed Player 1 to use aerial abilities if holding up and Tails Assist is not about to occur
+- The player's moveset in Time Attack now loads the default moveset options
+- The palette rotation of the Time Attack Gate has been slowed down
+- The Time Attack Gates have been resprited
+- The Blast Processing achievement can now be gained in Time Attack
+- Fixed v1.0 softlock in two of the three ending paths of Spring Yard Zone Act 2 in Time Attack
+- The HUD now displays a max life count of 99
+- The HUD's coloring is no longer affected by the water, like Origins 3K
+- Act Results score tally skip can now be done in the Special Stage
+- Act Results score tally can now be skipped by tapping the screen
+- Fully changed Debug Mode HUD functionality to match Sonic Mania
+- Slightly changed Debug Mode controls to function more like Origins 3K
+- Touch controls now function in Debug Mode on the Origins gametype
+- The Coin sound effect is now consistent with Sonic Origins 3K
+- Fixed the Lightning Shield incorrectly layering over the player
+- Lightning Shields now attract Lose Rings
+- Lose Ring' bounce behavior now matches Sonic Mania and Origins 3K
+- Restored the original Springs' hitbox behavior
+
+## Stage Specific
+- Added SEGA and Sonic Team logo skipping functionality
+- Fixed the JP Sonic Team Credits lacking a backdrop on the edges of ultrawide screens
+- Fixed Motobug Exhaust deleting itself too early
+- Fixed Buzz Bomber wings being fully opaque when spawned in Debug Mode
+- Fixed Buzz Bomber fire's sprite indexes being incorrectly positioned in Green Hill Zone
+- Flying Newtrons now have a slightly wider floor detection range, preventing it from clipping through Green Hill Zone geometry
+- Fixed the Checkered Ball playing the jump sound effect when destroying breakable walls
+- Fixed the Checkered Ball not interacting with vertical plane switches properly
+- Caterkiller segments now fall off the stage instead of disappearing when it is broken
+- The Water surface now stretches across the entire screen on ultrawide screens
+- Fixed Sonic's Dropdash and Amy's Hammer Jump persisting through gaining Air Bubbles
+- Fixed the Fire and Lightning Shields vanishing if the player went underwater with invincibility or while super
+- Orbinaut orbs now fall off the stage instead of disappearing when it is broken
+- Fixed issue with Transporters that caused Rings to teleport if P2 vertically wrapped while using them
+- Player 1 no longer turns into a ring when exiting Scrap Brain Zone Act 3; Ergo, player 2 can no longer collect player 1
+- Fixed Player 2 appearing over Player 1 when posing during the Ending
+- Fixed the purple emerald's colors not adhering to the proper color scheme
+- Fixed the camera starting at the incorrect position in the Continue screen on ultra widescreen
+- Fixed the Sonic & Tails player option being unselectable in the Level Select on standalone versions
+- Fixed the CD Spindash option being unselectable in the Level Select
+- Fixed incorrect highlighting in the options in the Level Select
+- Fixed Sonic and Knuckles dying in Scrap Brain Zone during the Credits
+
+## Mission Mode (Sonic Origins)
+- Fixed issue introduced in v1.1 that caused gravity to break in Mission Mode
+
+
+
 # Version 1.2
 
 ## Menu

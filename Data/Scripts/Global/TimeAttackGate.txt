@@ -1,6 +1,6 @@
 // ----------------------------------
 // RSDK Project: Sonic 1
-// Script Description: Time Post Object
+// Script Description: Time Attack Gate Object
 // Script Author: Christian Whitehead/Simon Thomley
 // Unpacked by Rubberduckycooly's script unpacker
 // ----------------------------------
@@ -95,11 +95,13 @@ event ObjectUpdate
 				stage.newXBoundary2 = object.xpos
 				stage.newXBoundary2 >>= 16
 				stage.newXBoundary2 += screen.xcenter
-
-				object.priority = PRIORITY_ACTIVE
-			else
-				object.priority = PRIORITY_ACTIVE
 			end if
+
+			object.priority = PRIORITY_ACTIVE
+
+#platform: USE_ORIGINS
+			CallNativeFunction2(NotifyCallback, NOTIFY_TOUCH_SIGNPOST, 0)
+#endplatform
 
 			object.frame = 0
 
@@ -125,6 +127,18 @@ event ObjectUpdate
 				object.spinCount = 16
 				object.state = TIMEPOST_SPINNING
 				PlaySfx(SfxName[Sign Post], false)
+
+				if stage.debugMode == false
+					if stage.listPos == 0
+						if stage.minutes == 0
+							if stage.seconds < 30
+								// Grant the "Blast Processing" Achievement
+								arrayPos0 = ACHIEVEMENT_BLASTPROCESSING
+								CallFunction(StageSetup_GiveAchievement)
+							end if
+						end if
+					end if
+				end if
 
 				if object.propertyValue == TIMEPOST_FINISHGATE
 					stage.timeEnabled = false
@@ -225,7 +239,7 @@ event ObjectUpdate
 	end switch
 
 	object.palRotateIndex++
-	object.palRotateIndex %= 16
+	object.palRotateIndex %= 32
 end event
 
 
@@ -247,12 +261,11 @@ event ObjectDraw
 	GetPaletteEntry(0, 21, temp6)
 
 	temp2 = object.palRotateIndex
-	temp2 /= 4
+	temp2 /= 8
 	temp2--
 
 	arrayPos0 = 0
 	while arrayPos0 < 4
-
 		temp2++
 		if temp2 >= 4
 			temp2 -= 4
@@ -309,8 +322,8 @@ event ObjectStartup
 	SpriteFrame(-23, -26, 46, 14, 256, 3)
 	
 	if options.gameMode == MODE_TIMEATTACK
-		object[24].type = TypeName[Time Post]
-		object[25].priority = PRIORITY_ACTIVE
+		object[24].type = TypeName[Time Attack Gate]
+		object[24].priority = PRIORITY_ACTIVE
 		object[24].xpos = player[0].xpos
 		object[24].ixpos += 96
 		object[24].ypos = player[0].ypos
@@ -332,19 +345,20 @@ event ObjectStartup
 			end switch
 		end if
 
+		// Has no effect on S2, here for S1
 		foreach(TypeName[Lamp Post], arrayPos0, ALL_ENTITIES)
 			object[arrayPos0].type = TypeName[Blank Object]
 		next
 
-		foreach(TypeName[Sign Post], arrayPos0, ALL_ENTITIES)
-			object[25].type = TypeName[Time Post]
-			object[25].propertyValue = TIMEPOST_FINISHGATE
-			object[25].xpos = player[arrayPos0].xpos
-			object[25].ypos = player[arrayPos0].ypos
-			object[25].yvel = -0x10000
-			object[25].spinCount = 16
-
+		// Has no effect on S1, here for S2
+		foreach(TypeName[Star Post], arrayPos0, ALL_ENTITIES)
 			object[arrayPos0].type = TypeName[Blank Object]
+		next
+
+		foreach(TypeName[Sign Post], arrayPos0, ALL_ENTITIES)
+			ResetObjectEntity(arrayPos0, TypeName[Time Attack Gate], TIMEPOST_FINISHGATE, object[arrayPos0].xpos, object[arrayPos0].ypos)
+			object[arrayPos0].yvel = 0x80000
+			object[arrayPos0].spinCount = 16
 		next
 	end if
 
@@ -358,13 +372,14 @@ end event
 // ========================
 
 event RSDKDraw
-	DrawSprite(0)
+	DrawSprite(object.propertyValue)
 end event
 
 
 event RSDKLoad
 	LoadSpriteSheet("Global/Items.gif")
 	SpriteFrame(-23, -28, 46, 56, 256, 1)
+	SpriteFrame(-23, -28, 46, 56, 256, 58)
 	
-	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "type")
 end event

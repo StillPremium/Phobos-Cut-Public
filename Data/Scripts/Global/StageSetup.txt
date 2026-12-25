@@ -26,18 +26,19 @@ private alias 5 : TRACK_GAMEOVER
 private alias 6 : TRACK_DROWNING
 
 // Reserved object slots
-private alias 0  : SLOT_PLAYER1
-private alias 1  : SLOT_PLAYER2
-private alias 2  : SLOT_PLAYER1_POWERUP // will be in slot[1] if player2 isn't enabled (aka it's slot[playerCount])
-private alias 3  : SLOT_PLAYER2_POWERUP
-private alias 8  : SLOT_STAGESETUP
-private alias 9  : SLOT_HUD
-private alias 10 : SLOT_ZONESETUP
-private alias 11 : SLOT_TITLECARD
-private alias 12 : SLOT_PAUSEMENU
-private alias 25 : SLOT_MUSICEVENT_CHANGE
-private alias 26 : SLOT_MUSICEVENT_BOSS
-private alias 30 : SLOT_ACTFINISH
+public alias 0  : SLOT_PLAYER1
+public alias 1  : SLOT_PLAYER2
+public alias 2  : SLOT_PLAYER1_POWERUP // will be in slot[1] if player2 isn't enabled (aka it's slot[playerCount])
+public alias 3  : SLOT_PLAYER2_POWERUP
+public alias 8  : SLOT_STAGESETUP
+public alias 9  : SLOT_HUD
+public alias 10 : SLOT_ZONESETUP
+public alias 11 : SLOT_TITLECARD
+public alias 12 : SLOT_PAUSEMENU
+public alias 13 : SLOT_ACHPOPUP
+public alias 25 : SLOT_MUSICEVENT_CHANGE
+public alias 26 : SLOT_MUSICEVENT_BOSS
+public alias 30 : SLOT_ACTFINISH
 
 // Music Events
 private alias 0 : MUSICEVENT_FADETOBOSS
@@ -59,6 +60,7 @@ private alias object.right 			: player.right
 private alias object.xvel 			: player.xvel
 private alias object.yvel 			: player.yvel
 private alias object.speed			: player.speed
+private alias object.state			: player.state
 private alias object.xpos 			: player.xpos
 private alias object.ypos 			: player.ypos
 private alias object.collisionLeft 	: player.collisionLeft
@@ -77,6 +79,7 @@ private alias 3 : SHIELDTYPE_S3_S2
 
 reserve function StageSetup_HandleOscillationTable
 reserve function StageSetup_CheckDeathBoundary
+reserve function StageSetup_GiveAchievement
 
 
 // ========================
@@ -187,6 +190,17 @@ private function StageSetup_CheckDeathBoundary
 		end if
 	end if
 #endplatform
+end function
+
+public function StageSetup_GiveAchievement
+	CallNativeFunction2(GetAchievement, arrayPos0, 0)
+	if checkResult != 100
+		// Player doesn't have the achievement, show popup
+		object[SLOT_ACHPOPUP].propertyValue = arrayPos0
+	end if
+
+	// Grant the achievement
+	CallNativeFunction2(SetAchievement, arrayPos0, 100)
 end function
 
 
@@ -363,18 +377,12 @@ event ObjectUpdate
 	// Show or hide touch controls UI based on what the player's situation is
 	// Do note, options.touchControls only controls whether or not the UI shows up,
 	// actual touch interaction is handled by the Player Object and its controlMode value
-	if options.attractMode == false
-		if player[0].controlMode > CONTROLMODE_NONE
-			options.touchControls = true
-		else
-			options.touchControls = false
-		end if
-	else
-		options.touchControls = false
-	end if
-	if object[SLOT_PAUSEMENU].type == TypeName[Pause Menu]
-		options.touchControls = false
-	end if
+	CheckEqual(options.attractMode, false)
+	options.touchControls = checkResult
+	CheckGreater(player[0].controlMode, CONTROLMODE_NONE)
+	options.touchControls &= checkResult
+	CheckEqual(object[SLOT_PAUSEMENU].type, TypeName[Blank Object])
+	options.touchControls &= checkResult
 	
 	// Sort players and shields, player 1 should always be on top of player 2 and likewise for their shields
 	currentPlayer = playerCount
@@ -407,8 +415,43 @@ event ObjectUpdate
 			end if
 		end if
 		
+		if currentPlayer == SLOT_PLAYER1
+			// A bit hacky, but
+			// if player 1 is being carried, draw player 2 on *top* of them
+			if player[0].state == Player_State_Carried
+				arrayPos0 = SLOT_PLAYER2
+				if player[arrayPos0].sortedDrawOrder == 0 // If the shield should be drawn in front of the player
+					// The player should be drawn first...
+					arrayPos0 -= playerCount
+					arrayPos1 = player[arrayPos0].sortedDrawOrder
+					AddDrawListEntityRef(arrayPos1, arrayPos0)
+					
+					// ...and then their shield
+					arrayPos0 += playerCount
+					AddDrawListEntityRef(arrayPos1, arrayPos0)
+					arrayPos0 -= playerCount
+				else
+					// The player's shield should be drawn first...
+					arrayPos0 -= playerCount
+					arrayPos1 = player[currentPlayer].sortedDrawOrder
+					arrayPos0 += playerCount
+					AddDrawListEntityRef(arrayPos1, arrayPos0)
+					
+					// ...and then theirself
+					arrayPos0 -= playerCount
+					arrayPos1 = player[currentPlayer].sortedDrawOrder
+					AddDrawListEntityRef(arrayPos1, arrayPos0)
+				end if
+			end if
+		end if
+
 		currentPlayer--
 	loop
+end event
+
+
+event ObjectDraw
+	SetActivePalette(0, 0, screen.ysize)
 end event
 
 
@@ -447,6 +490,7 @@ event ObjectStartup
 
 	object[SLOT_STAGESETUP].type = TypeName[Stage Setup]
 	object[SLOT_STAGESETUP].priority = PRIORITY_ALWAYS
+	object[SLOT_STAGESETUP].drawOrder = 0
 
 	foreach (TypeName[HUD], arrayPos0, ALL_ENTITIES)
 		// Remove all HUD objects in case one is placed in the scene
@@ -487,6 +531,10 @@ event ObjectStartup
 		invincibilityType = TypeName[Invincibility 2]
 		break
 	end switch
+
+	if options.gameMode != MODE_SAVEGAME
+		options.saveSlot = -1
+	end if
 end event
 
 

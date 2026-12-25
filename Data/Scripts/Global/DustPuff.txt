@@ -14,6 +14,7 @@ private alias object.propertyValue 		: object.targetPlayer
 // Player Aliases
 private alias object.xpos 				: player.xpos
 private alias object.ypos 				: player.ypos
+private alias object.gravity 			: player.gravity
 private alias object.direction 			: player.direction
 private alias object.animation 			: player.animation
 private alias object.collisionBottom 	: player.collisionBottom
@@ -126,7 +127,9 @@ event ObjectDraw
 			object.xpos = player[currentPlayer].xpos
 			object.iypos = player[currentPlayer].collisionBottom
 			object.ypos += player[currentPlayer].ypos
-			DrawSpriteFX(object.frame, FX_FLIP, object.xpos, object.ypos)
+			if player[currentPlayer].gravity == GRAVITY_GROUND
+				DrawSpriteFX(object.frame, FX_FLIP, object.xpos, object.ypos)
+			end if
 		else
 			if object.frame < 11
 				object.type = TypeName[Blank Object]
@@ -158,22 +161,22 @@ event ObjectStartup
 	SpriteFrame(-32, -23, 32, 23, 223, 228)
 
 	// Drop Dash Dust frames
-	SpriteFrame(-12, -25, 32, 25, 1, 256)
-	SpriteFrame(-12, -25, 32, 25, 34, 256)
-	SpriteFrame(-12, -25, 32, 25, 67, 256)
-	SpriteFrame(-12, -25, 32, 25, 100, 256)
-	SpriteFrame(-12, -25, 32, 25, 133, 256)
-	SpriteFrame(-12, -25, 32, 25, 166, 256)
-	SpriteFrame(-12, -25, 32, 25, 199, 256)
-	SpriteFrame(-12, -25, 32, 25, 232, 256)
-	SpriteFrame(-12, -25, 32, 25, 1, 282)
-	SpriteFrame(-12, -25, 32, 25, 34, 282)
-	SpriteFrame(-12, -25, 32, 25, 67, 282)
-	SpriteFrame(-12, -25, 32, 25, 100, 282)
-	SpriteFrame(-12, -25, 32, 25, 133, 282)
-	SpriteFrame(-12, -25, 32, 25, 166, 282)
-	SpriteFrame(-12, -25, 32, 25, 199, 282)
-	SpriteFrame(-12, -25, 32, 25, 232, 282)
+	SpriteFrame(-12, -25, 32, 25, 256, 115)
+	SpriteFrame(-12, -25, 32, 25, 289, 115)
+	SpriteFrame(-12, -25, 32, 25, 322, 115)
+	SpriteFrame(-12, -25, 32, 25, 355, 115)
+	SpriteFrame(-12, -25, 32, 25, 256, 141)
+	SpriteFrame(-12, -25, 32, 25, 289, 141)
+	SpriteFrame(-12, -25, 32, 25, 322, 141)
+	SpriteFrame(-12, -25, 32, 25, 355, 141)
+	SpriteFrame(-12, -25, 32, 25, 256, 167)
+	SpriteFrame(-12, -25, 32, 25, 289, 167)
+	SpriteFrame(-12, -25, 32, 25, 322, 167)
+	SpriteFrame(-12, -25, 32, 25, 355, 167)
+	SpriteFrame(-12, -25, 32, 25, 256, 193)
+	SpriteFrame(-12, -25, 32, 25, 289, 193)
+	SpriteFrame(-12, -25, 32, 25, 322, 193)
+	SpriteFrame(-12, -25, 32, 25, 355, 193)
 	SpriteFrame(0, 0, 0, 0, 0, 0)
 end event
 

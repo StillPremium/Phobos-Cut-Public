@@ -1,0 +1,121 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Background Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.value0 : object.checkerOffset
+private alias object.value1 : object.loopClouds
+private alias object.value2 : object.skyOffset
+private alias object.value3 : object.cloudOffset
+
+
+// ========================
+// Events
+// ========================
+
+event ObjectUpdate
+	stage.pauseEnabled = false
+
+	object.xpos += 0x10000
+	object.checkerOffset++
+	object.checkerOffset %= 240
+end event
+
+
+event ObjectDraw
+	// Sky
+	arrayPos0 = object.xpos
+	arrayPos0 >>= 16
+	arrayPos0 /= 4
+	FlipSign(arrayPos0)
+	arrayPos0 &= 255
+	arrayPos0 -= 512
+	while arrayPos0 <= screen.xsize
+		arrayPos1 = object.ypos
+		arrayPos1 += object.skyOffset
+		arrayPos1 >>= 16
+		arrayPos1 /= 4
+		FlipSign(arrayPos1)
+		while arrayPos1 <= screen.ysize
+			DrawSpriteScreenXY(0, arrayPos0, arrayPos1)
+
+			arrayPos1 += 160
+		loop
+
+		arrayPos0 += 256
+	loop
+
+	// Clouds
+	arrayPos0 = object.xpos
+	arrayPos0 >>= 16
+	arrayPos0 /= 3
+	FlipSign(arrayPos0)
+	arrayPos0 %= 88
+	arrayPos0 -= 176
+
+	temp0 = object.ypos
+	temp0 += object.cloudOffset
+	temp0 >>= 16
+	temp0 /= 3
+	FlipSign(temp0)
+	temp0 += 192
+	if object.loopClouds == true
+		while temp0 < 180
+			temp0 += 100
+		loop
+	else
+		if object[0].type != TypeName[Main Menu]
+			temp0 += 100
+		end if
+	end if
+
+	while arrayPos0 <= screen.xsize
+		DrawSpriteScreenXY(1, arrayPos0, temp0)
+
+		arrayPos0 += 88
+	loop
+
+	temp0 += 56
+	DrawRect(0, temp0, screen.xsize, screen.ysize, 0x40, 0x60, 0xC0, 0xFF)
+
+	// Checkboard
+	object.inkEffect = INK_ADD
+	object.alpha = 0x10
+
+	arrayPos0 = object.checkerOffset
+	arrayPos0 /= 2
+	FlipSign(arrayPos0)
+	while arrayPos0 <= screen.xsize
+		arrayPos1 = object.checkerOffset
+		arrayPos1 /= 2
+		FlipSign(arrayPos1)
+		while arrayPos1 <= screen.ysize
+			DrawSpriteScreenFX(2, FX_INK, arrayPos0, arrayPos1)
+
+			arrayPos1 += 120
+		loop
+
+		arrayPos0 += 120
+	loop
+end event
+
+
+event ObjectStartup
+	LoadSpriteSheet("Menu/Background.gif")
+	
+	SpriteFrame(0, 0, 256, 160, 0, 16)		// #0 - Sky
+	SpriteFrame(0, 0, 88, 56, 1, 193)		// #1 - Clouds
+	SpriteFrame(0, 0, 120, 120, 258, 1)		// #2 - Checkerboard
+
+	if object[2].type != TypeName[Background]
+		ResetObjectEntity(2, TypeName[Background], 0, 0, object[0].ypos)
+		object[2].loopClouds = true
+	end if
+	object[2].priority = PRIORITY_ACTIVE
+	object[2].drawOrder = 1
+end event

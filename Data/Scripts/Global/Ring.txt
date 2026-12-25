@@ -27,7 +27,8 @@ private alias 4 : SHIELD_LIGHTNING
 // Game Mode Aliases
 private alias 2 : MODE_TIMEATTACK
 
-// Music Events
+// Reserved Object slots
+private alias 13 : SLOT_ACHPOPUP
 private alias 25 : SLOT_MUSICEVENT_CHANGE
 
 private alias 2 : MUSICEVENT_TRANSITION
@@ -121,7 +122,8 @@ event ObjectUpdate
 					if stage.debugMode == false
 						if player[0].rings >= 200
 							// Grant the "Ring King" Achievement
-							CallNativeFunction2(SetAchievement, ACHIEVEMENT_RINGKING, 100)
+							arrayPos0 = ACHIEVEMENT_RINGKING
+							CallFunction(StageSetup_GiveAchievement)
 						end if
 					end if
 
@@ -129,9 +131,9 @@ event ObjectUpdate
 					if ringExtraLife > 300
 						ringExtraLife = 1000
 					end if
-				end if
-
-				// Update achievment collection
+				end If
+				
+				// Update achieevment collection
 				if object.isGHZAchievement == true
 					if stage.debugMode == false
 						if options.attractMode == false
@@ -140,7 +142,8 @@ event ObjectUpdate
 									achieveRingCount++
 									if achieveRingCount == 30
 										// Grant the "Ramp Ring Acrobatics" Achievement
-										CallNativeFunction2(SetAchievement, ACHIEVEMENT_RAMPRINGACRO, 100)
+										arrayPos0 = ACHIEVEMENT_RAMPRINGACRO
+										CallFunction(StageSetup_GiveAchievement)
 										achieveRingCount = 0
 									end if
 								end if
@@ -183,7 +186,6 @@ event ObjectUpdate
 			object.type = TypeName[Lose Ring]
 			object.animationSpeed = 128
 			object.alpha = 256
-
 		else
 			// Move to the player
 			arrayPos0 = object.targetPlayer

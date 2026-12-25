@@ -51,6 +51,8 @@ private alias 25 : SLOT_MUSICEVENT_CHANGE
 
 private alias 2 : MUSICEVENT_TRANSITION
 
+private alias 13 : SLOT_ACHPOPUP
+
 private alias StageStatsUsabilityParam5 : stageStat.playerRings
 
 // Achievement Aliases
@@ -151,13 +153,7 @@ event ObjectUpdate
 				SetBit(specialStage.emeralds, temp0, true)
 #endplatform
 #platform: USE_ORIGINS
-				CheckGreater(6, temp0)
-				temp1 = checkResult
-				CheckNotEqual(options.superStates, false)
-				temp1 |= checkResult
-				if temp1 != false
-					SetBit(object.emeralds, temp0, true)
-				end if
+				SetBit(object.emeralds, temp0, true)
 #endplatform
 			end if
 
@@ -282,8 +278,21 @@ event ObjectUpdate
 			if options.gameMode == MODE_SAVEGAME
 				arrayPos1 = options.saveSlot
 				arrayPos1 <<= 3
+
+				if options.saveSlot > 4
+					arrayPos1 += 300
+				end if
+
 				if stage.player2Enabled == true
-					saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
+					saveRAM[arrayPos1] = stage.playerListPos
+					switch stage.playerListPos
+					case PLAYER_SONIC_A
+						saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
+						break
+					case PLAYER_KNUCKLES_A
+						saveRAM[arrayPos1] = PLAYER_KNUCKLES_TAILS_A
+						break
+					end switch
 				else
 					saveRAM[arrayPos1] = stage.playerListPos
 				end if
@@ -332,7 +341,7 @@ event ObjectUpdate
 
 	case SPECIALFINISH_SETUPTEXT
 		PlayMusic(1)
-		object.drawOrder = 6
+		object.drawOrder = 5
 		object.priority = PRIORITY_ACTIVE
 		object.inkEffect = INK_ALPHA
 		object.alpha = 0
@@ -354,10 +363,57 @@ event ObjectUpdate
 		object.continuePos += 32
 
 		if stage.debugMode == false
-			if specialStage.emeralds >= 0x3F
-				CallNativeFunction2(SetAchievement, ACHIEVEMENT_CHAOSCONNOISSEUR, 100)
+			// Get emerald count
+			temp0 = 0
+			temp1 = 0
+			while temp0 < 7
+				GetBit(temp2, specialStage.emeralds, temp0)
+				temp1 += temp2
+				temp0++
+			loop
+
+			// Now test it: 6 emeralds with no super forms?
+			CheckEqual(temp1, 6)
+			temp0 = checkResult
+			CheckGreater(temp1, 6)
+			temp0 |= checkResult
+			CheckEqual(options.superStates, false)
+			temp0 &= checkResult
+
+			// 7 emeralds with super forms?
+			CheckEqual(temp1, 7)
+			temp2 = checkResult
+			CheckGreater(temp1, 7)
+			temp2 |= checkResult
+			CheckEqual(options.superStates, true)
+			temp2 &= checkResult
+
+			// Run code if either condition is true
+			temp0 |= temp2
+			if temp0 == true
+				// Grant the "Chaos Connoisseur" Achievement
+				arrayPos0 = ACHIEVEMENT_CHAOSCONNOISSEUR
+
+				// No Stage Setup, so we'll just directly do this
+				CallNativeFunction2(GetAchievement, arrayPos0, 0)
+				if checkResult == false
+					// Player doesn't have the achievement, show popup
+					ResetObjectEntity(SLOT_ACHPOPUP, TypeName[Achievements Popup], arrayPos0, 0, 0)
+					object[SLOT_ACHPOPUP].priority = PRIORITY_ALWAYS
+					object[SLOT_ACHPOPUP].drawOrder = 6
+					object[SLOT_ACHPOPUP].state = 1
+
+					object[SLOT_ACHPOPUP].ixpos = screen.xsize
+					object[SLOT_ACHPOPUP].ixpos -= 196
+
+					object[SLOT_ACHPOPUP].iypos = screen.ysize
+				end if
+
+				// Grant the achievement
+				CallNativeFunction2(SetAchievement, arrayPos0, 100)
 			end if
 		end if
+		
 		object.state++
 		break
 
@@ -424,6 +480,17 @@ event ObjectUpdate
 		if object.ringBonus > 0
 			object.ringBonus -= 100
 			player.score += 100
+		end if
+
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		checkResult++
+		keyPress[0].start |= checkResult
+		
+		if keyPress[0].start == true
+			while object.ringBonus > 0
+				object.ringBonus -= 100
+				player.score += 100
+			loop
 		end if
 
 		if player.score >= player.scoreBonus
@@ -498,20 +565,26 @@ event ObjectUpdate
 			if options.gameMode == MODE_SAVEGAME
 				arrayPos1 = options.saveSlot
 				arrayPos1 <<= 3
+
+				if options.saveSlot > 4
+					arrayPos1 += 300
+				end if
+
 				if stage.player2Enabled == true
-#platform: USE_STANDALONE
-					saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
-#endplatform
-#platform: USE_ORIGINS
+					saveRAM[arrayPos1] = stage.playerListPos
 					switch stage.playerListPos
 					case PLAYER_SONIC_A
-						saveRAM[arrayPos1] = PLAYER_SONIC_TAILS
+						saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
 						break
+					case PLAYER_KNUCKLES_A
+						saveRAM[arrayPos1] = PLAYER_KNUCKLES_TAILS_A
+						break
+#platform: USE_ORIGINS
 					case PLAYER_AMY_A
-						saveRAM[arrayPos1] = PLAYER_AMY_TAILS
+						saveRAM[arrayPos1] = PLAYER_AMY_TAILS_A
 						break
-					end switch
 #endplatform
+					end switch
 				else
 					saveRAM[arrayPos1] = stage.playerListPos
 				end if
@@ -691,13 +764,22 @@ event ObjectUpdate
 			if options.gameMode == MODE_SAVEGAME
 				arrayPos1 = options.saveSlot
 				arrayPos1 <<= 3
+
+				if options.saveSlot > 4
+					arrayPos1 += 300
+				end if
+				
 				if stage.player2Enabled == true
+					saveRAM[arrayPos1] = stage.playerListPos
 					switch stage.playerListPos
 					case PLAYER_SONIC_A
-						saveRAM[arrayPos1] = PLAYER_SONIC_TAILS
+						saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
+						break
+					case PLAYER_KNUCKLES_A
+						saveRAM[arrayPos1] = PLAYER_KNUCKLES_TAILS_A
 						break
 					case PLAYER_AMY_A
-						saveRAM[arrayPos1] = PLAYER_AMY_TAILS
+						saveRAM[arrayPos1] = PLAYER_AMY_TAILS_A
 						break
 					end switch
 				else

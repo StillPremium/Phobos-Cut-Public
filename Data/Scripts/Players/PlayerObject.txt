@@ -219,7 +219,7 @@ private alias object.value8  : player.blinkTimer
 private alias object.value9  : player.skidSpeed
 private alias object.value10 : player.animationReserve		// Used by springs to store what animation will play after the bounce animation
 private alias object.value11 : player.scrollDelay			// A timer of how long the camera will stay locked for, after a spindash
-private alias object.value12 : player.tailFrame				// One of Tails' tail values, not used by the player itself
+private alias object.value12 : player.tailFrame				// One of Tails' tail values
 private alias object.value13 : player.tailAnim				// Also one of Tails' tail values
 private alias object.value14 : player.skidding
 // value15 is only used in origins, look below
@@ -283,7 +283,11 @@ private alias object.value0 : object.ledgePullFlag
 // Title Card aliases
 private alias 8 : TITLECARD_FADETOTITLE
 
+// Camera Aliases
+private alias object.value2 : camera.applyJumpOffset
+
 // HUD Aliases
+private alias object.value0 : object.drawFunction
 private alias object.value3 : object.superOffset
 private alias object[9].value47 : touchSuper
 
@@ -369,6 +373,8 @@ reserve function Player_TryTransform
 reserve function Player_State_BubbleBounce
 reserve function Player_Action_DblJumpSonic
 reserve function Player_HandleFlyCarry
+reserve function Player_ProcessTailSprite
+reserve function Player_DrawTailSprite
 
 
 // ========================
@@ -380,10 +386,12 @@ public value Player_flyCarryLeaderYPos 	= 0
 public value Player_flyCarryBuddyXPos 	= 0
 public value Player_flyCarryBuddyYPos 	= 0
 
-public value Player_superState 			= 0
-public value Player_superRingLossTimer 	= 0
-public value Player_superBlendClr 		= 0
-public value Player_superBlendTimer 	= 0
+public value Player_superState 			 = 0
+public value Player_superRingLossTimer 	 = 0
+public value Player_superBlendClr 		 = 0
+public value Player_superBlendTimer 	 = 0
+public value Player_superCooldown 		 = 0
+public value Player_superPaletteFunction = 0
 
 public value Player_attractTable 		= 0
 public value Player_attractTablePos 	= 0
@@ -401,6 +409,9 @@ private value Player_unusedValue4 = 0
 private value Player_unusedValue5 = 0
 private value Player_unusedValue6 = 0
 private value Player_unusedValue7 = 0
+
+public value Player_HUDStandin = 0
+
 
 
 // ========================
@@ -509,33 +520,35 @@ public table Player_KnuxSuperSBZ3Pal
 end table
 
 public table Player_AmySuperPal
-	0xB44890, 0xFC6CFC, 0xFCB4FC, 0x6C0048, 0x90246C
-	0xD468B0, 0xFC8CFC, 0xFCD4FC, 0x8C2068, 0xB0448C
-	0xF488D0, 0xFCACFC, 0xFCE4FC, 0xAC4088, 0xD064AC
-	0xF4A8F0, 0xFCCCFC, 0xFCE4FC, 0xCC60A8, 0xF084CC
-	0xF4C8F0, 0xFCECFC, 0xFCE4FC, 0xEC80C8, 0xF0A4EC
-	0xF4E8F0, 0xFCECFC, 0xFCE4FC, 0xECA0E8, 0xF0C4EC
-	0xF4E8F0, 0xFCECFC, 0xFCE4FC, 0xECC0E8, 0xF0E4EC
-	0xF4E8F0, 0xFCECFC, 0xFCE4FC, 0xECA0E8, 0xF0C4EC
-	0xF4C8F0, 0xFCECFC, 0xFCE4FC, 0xEC80C8, 0xF0A4EC
-	0xF4A8F0, 0xFCCCFC, 0xFCE4FC, 0xCC60A8, 0xF084CC
-	0xF488D0, 0xFCACFC, 0xFCE4FC, 0xAC4088, 0xD064AC
+	0x600040, 0x802060, 0xA04080, 0xE060E0, 0xE0A0E0
+	0x802060, 0xA04080, 0xC060A0, 0xE080E0, 0xE0C0E0
+	0xA04080, 0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0E0E0
+	0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0
+	0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0
+	0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0
+	0xE0C0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0
+	0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0
+	0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0
+	0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0
+	0xA04080, 0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0E0E0
+	0x802060, 0xA04080, 0xC060A0, 0xE080E0, 0xE0C0E0
 end table
 
 // Alt underwater palette
 // Normally only used by LZ in S1, the actual UW colors are set in LZSetup
 public table Player_AmySuperAltPal
-	0xB44890, 0xFC6CFC, 0xFCB4FC, 0x6C0048, 0x90246C
-	0xD468B0, 0xFC8CFC, 0xFCD4FC, 0x8C2068, 0xB0448C
-	0xF488D0, 0xFCACFC, 0xFCE4FC, 0xAC4088, 0xD064AC
-	0xF4A8F0, 0xFCCCFC, 0xFCE4FC, 0xCC60A8, 0xF084CC
-	0xF4C8F0, 0xFCECFC, 0xFCE4FC, 0xEC80C8, 0xF0A4EC
-	0xF4E8F0, 0xFCECFC, 0xFCE4FC, 0xECA0E8, 0xF0C4EC
-	0xF4E8F0, 0xFCECFC, 0xFCE4FC, 0xECC0E8, 0xF0E4EC
-	0xF4E8F0, 0xFCECFC, 0xFCE4FC, 0xECA0E8, 0xF0C4EC
-	0xF4C8F0, 0xFCECFC, 0xFCE4FC, 0xEC80C8, 0xF0A4EC
-	0xF4A8F0, 0xFCCCFC, 0xFCE4FC, 0xCC60A8, 0xF084CC
-	0xF488D0, 0xFCACFC, 0xFCE4FC, 0xAC4088, 0xD064AC
+	0x600040, 0x802060, 0xA04080, 0xE060E0, 0xE0A0E0
+	0x802060, 0xA04080, 0xC060A0, 0xE080E0, 0xE0C0E0
+	0xA04080, 0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0E0E0
+	0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0
+	0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0
+	0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0
+	0xE0C0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0
+	0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0, 0xE0E0E0
+	0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0, 0xE0E0E0
+	0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0C0E0, 0xE0E0E0
+	0xA04080, 0xC060A0, 0xE080C0, 0xE0A0E0, 0xE0E0E0
+	0x802060, 0xA04080, 0xC060A0, 0xE080E0, 0xE0C0E0
 end table
 
 // Each line of these physics tables store the values in this order:
@@ -585,6 +598,10 @@ private table Player_AmyPhysicsTable
 	0xF0000, 0x3C00, 0x8000, 0x0C00, 0x10000, 0x0600, 0x80000, -0x40000 // Speed Shoes + Super
 	0x80000, 0x1E00, 0x4000, 0x0600, 0x08000, 0x0300, 0x38000, -0x20000 // Speed Shoes + Super + Underwater
 end table
+
+
+public table Player_PaletteReserve[96]
+public table Player_PaletteReserve_U[96]
 
 
 // ========================
@@ -732,31 +749,33 @@ end function
 
 
 public function Player_HandleSuperPalette_Sonic
-	if Player_superState == SUPERSTATE_SUPER
-		// Main Super state
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 4
-			Player_superBlendTimer = 0
-			Player_superBlendClr += 4
+	if stage.state == STAGE_RUNNING
+		if Player_superState == SUPERSTATE_SUPER
+			// Main Super state
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 4
+				Player_superBlendTimer = 0
+				Player_superBlendClr += 4
 
-			if Player_superBlendClr >= 64
-				Player_superBlendClr = 24
+				if Player_superBlendClr >= 64
+					Player_superBlendClr = 24
+				end if
 			end if
-		end if
-	else
-		// Detransforming
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 8
-			Player_superBlendTimer = 0
-			Player_superBlendClr -= 4
+		else
+			// Detransforming
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 8
+				Player_superBlendTimer = 0
+				Player_superBlendClr -= 4
 
-			if Player_superBlendClr <= 0
-				Player_superBlendClr = 0
-				Player_superState = SUPERSTATE_NONE
-			end if
+				if Player_superBlendClr <= 0
+					Player_superBlendClr = 0
+					Player_superState = SUPERSTATE_NONE
+				end if
 
-			if Player_superBlendClr >= 24
-				Player_superBlendClr = 24
+				if Player_superBlendClr >= 24
+					Player_superBlendClr = 24
+				end if
 			end if
 		end if
 	end if
@@ -790,37 +809,44 @@ end function
 
 
 public function Player_HandleSuperPalette_Tails
-	if Player_superState == SUPERSTATE_SUPER
-		// Main Super state
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 12
-			Player_superBlendTimer = 0
-			Player_superBlendClr += 4
+	if stage.state == STAGE_RUNNING
+		if Player_superState == SUPERSTATE_SUPER
+			// Main Super state
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 12
+				Player_superBlendTimer = 0
+				Player_superBlendClr += 4
 
-			if Player_superBlendClr >= 24
-				Player_superBlendClr = 0
+				if Player_superBlendClr >= 24
+					Player_superBlendClr = 0
+				end if
 			end if
-		end if
-	else
-		// Detransforming
-		if Player_superBlendClr > 12
-			FlipSign(Player_superBlendClr)
-			Player_superBlendClr += 24
-		end if
+		else
+			if Player_superState == SUPERSTATE_UNTRANSFORM
+				// Detransforming
+				if Player_superBlendClr > 12
+					FlipSign(Player_superBlendClr)
+					Player_superBlendClr += 24
+				end if
+			end if
 
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 12
-			Player_superBlendTimer = 0
-			Player_superBlendClr -= 4
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 12
+				Player_superBlendTimer = 0
+				Player_superBlendClr -= 4
 
-			if Player_superBlendClr <= 0
-				Player_superBlendClr = 0
-				Player_superState = SUPERSTATE_NONE
+				if Player_superBlendClr <= 0
+					Player_superBlendClr = 0
+					Player_superState = SUPERSTATE_NONE
+				end if
 			end if
 		end if
 	end if
 
 	temp1 = Player_superBlendClr
+	if temp1 < 0
+		temp1 = 0
+	end if
 	GetTableValue(temp0, temp1, Player_TailsSuperPal)
 	SetPaletteEntry(0, 13, temp0)
 	GetTableValue(temp0, temp1, Player_TailsSuperAltPal)
@@ -847,33 +873,35 @@ end function
 
 
 public function Player_HandleSuperPalette_Knux
-	if Player_superState == SUPERSTATE_SUPER
-		// Main Super state
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 12
-			Player_superBlendTimer = 9
-			Player_superBlendClr += 3
+	if stage.state == STAGE_RUNNING
+		if Player_superState == SUPERSTATE_SUPER
+			// Main Super state
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 12
+				Player_superBlendTimer = 9
+				Player_superBlendClr += 3
 
-			if Player_superBlendClr >= 30
-				Player_superBlendTimer = 0
-				Player_superBlendClr = 0
+				if Player_superBlendClr >= 30
+					Player_superBlendTimer = 0
+					Player_superBlendClr = 0
+				end if
 			end if
-		end if
-	else
-		// Detransforming
-		if Player_superBlendClr > 15
-			FlipSign(Player_superBlendClr)
-			Player_superBlendClr += 30
-		end if
+		else
+			// Detransforming
+			if Player_superBlendClr > 15
+				FlipSign(Player_superBlendClr)
+				Player_superBlendClr += 30
+			end if
 
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 12
-			Player_superBlendTimer = 0
-			Player_superBlendClr -= 3
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 12
+				Player_superBlendTimer = 0
+				Player_superBlendClr -= 3
 
-			if Player_superBlendClr <= 0
-				Player_superBlendClr = 0
-				Player_superState = SUPERSTATE_NONE
+				if Player_superBlendClr <= 0
+					Player_superBlendClr = 0
+					Player_superState = SUPERSTATE_NONE
+				end if
 			end if
 		end if
 	end if
@@ -908,28 +936,30 @@ end function
 
 public function Player_HandleSuperPalette_Amy
 #platform: USE_ORIGINS
-	if Player_superState == SUPERSTATE_SUPER
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 12
-			Player_superBlendTimer = 5
-			Player_superBlendClr += 5
-			if Player_superBlendClr >= 55
-				Player_superBlendClr = 0
+	if stage.state == STAGE_RUNNING
+		if Player_superState == SUPERSTATE_SUPER
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 12
+				Player_superBlendTimer = 5
+				Player_superBlendClr += 5
+				if Player_superBlendClr >= 60
+					Player_superBlendClr = 0
+				end if
 			end if
-		end if
-	else
-		if Player_superBlendClr > 15
-			FlipSign(Player_superBlendClr)
-			Player_superBlendClr += 55
-		end if
+		else
+			if Player_superBlendClr > 15
+				FlipSign(Player_superBlendClr)
+				Player_superBlendClr += 60
+			end if
 
-		Player_superBlendTimer++
-		if Player_superBlendTimer >= 12
-			Player_superBlendTimer = 0
-			Player_superBlendClr -= 5
-			if Player_superBlendClr <= 0
-				Player_superBlendClr = 0
-				Player_superState = SUPERSTATE_NONE
+			Player_superBlendTimer++
+			if Player_superBlendTimer >= 12
+				Player_superBlendTimer = 0
+				Player_superBlendClr -= 5
+				if Player_superBlendClr <= 0
+					Player_superBlendClr = 0
+					Player_superState = SUPERSTATE_NONE
+				end if
 			end if
 		end if
 	end if
@@ -937,33 +967,33 @@ public function Player_HandleSuperPalette_Amy
 	temp1 = Player_superBlendClr
 
 	GetTableValue(temp0, temp1, Player_AmySuperPal)
-	SetPaletteEntry(0, 66, temp0)
+	SetPaletteEntry(0, 48, temp0)
 	GetTableValue(temp0, temp1, Player_AmySuperAltPal)
-	SetPaletteEntry(1, 66, temp0)
+	SetPaletteEntry(1, 48, temp0)
 	temp1++
 
 	GetTableValue(temp0, temp1, Player_AmySuperPal)
-	SetPaletteEntry(0, 67, temp0)
+	SetPaletteEntry(0, 49, temp0)
 	GetTableValue(temp0, temp1, Player_AmySuperAltPal)
-	SetPaletteEntry(1, 67, temp0)
+	SetPaletteEntry(1, 49, temp0)
 	temp1++
 
 	GetTableValue(temp0, temp1, Player_AmySuperPal)
-	SetPaletteEntry(0, 68, temp0)
+	SetPaletteEntry(0, 50, temp0)
 	GetTableValue(temp0, temp1, Player_AmySuperAltPal)
-	SetPaletteEntry(1, 68, temp0)
+	SetPaletteEntry(1, 50, temp0)
 	temp1++
 
 	GetTableValue(temp0, temp1, Player_AmySuperPal)
-	SetPaletteEntry(0, 64, temp0)
+	SetPaletteEntry(0, 51, temp0)
 	GetTableValue(temp0, temp1, Player_AmySuperAltPal)
-	SetPaletteEntry(1, 64, temp0)
+	SetPaletteEntry(1, 51, temp0)
 	temp1++
 
 	GetTableValue(temp0, temp1, Player_AmySuperPal)
-	SetPaletteEntry(0, 65, temp0)
+	SetPaletteEntry(0, 52, temp0)
 	GetTableValue(temp0, temp1, Player_AmySuperAltPal)
-	SetPaletteEntry(1, 65, temp0)
+	SetPaletteEntry(1, 52, temp0)
 #endplatform
 end function
 
@@ -971,7 +1001,6 @@ end function
 public function Player_UpdatePhysicsState
 	switch player[currentPlayer].character
 	case PLAYER_SONIC_A
-	case PLAYER_SONIC_TAILS_A
 		temp0 = Player_SonicPhysicsTable
 		break
 
@@ -1052,30 +1081,6 @@ end function
 
 
 public function Player_HandleSuperForm
-	// Do the fancy palette stuff if Super or while untransforming back to normal
-	if Player_superState != SUPERSTATE_NONE
-		switch stage.playerListPos
-		case PLAYER_SONIC_A
-		case PLAYER_SONIC_TAILS_A // This case check should never pass since playing as S&T will set your character to Sonic alone
-			CallFunction(Player_HandleSuperPalette_Sonic)
-			break
-
-		case PLAYER_TAILS_A
-			CallFunction(Player_HandleSuperPalette_Tails)
-			break
-
-		case PLAYER_KNUCKLES_A
-			CallFunction(Player_HandleSuperPalette_Knux)
-			break
-
-#platform: USE_ORIGINS
-		case PLAYER_AMY_A
-			CallFunction(Player_HandleSuperPalette_Amy)
-			break
-#endplatform
-		end switch
-	end if
-
 	if Player_superState == SUPERSTATE_SUPER
 		player.invincibleTimer = 60
 
@@ -1492,28 +1497,46 @@ public function Player_ProjectileHit
 	CheckEqual(object[arrayPos0].type, TypeName[Insta Shield])	// Reflect it if the player is using the Insta-shield
 	temp0 |= checkResult
 
-	CheckEqual(player[currentPlayer].animation, ANI_FLYING)
-	temp1 = checkResult
-	CheckEqual(player[currentPlayer].animation, ANI_FLYINGTIRED)
-	temp1 |= checkResult
-	CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_UP)
-	temp1 |= checkResult
-	CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_DOWN)
-	temp1 |= checkResult
-	CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_TIRED)
-	temp1 |= checkResult
-	if temp1 == true
-		CheckGreater(player[currentPlayer].ypos, object.ypos)
-		temp0 |= checkResult
-	end if
-
-	if player[currentPlayer].animation == ANI_GLIDING
-		CheckGreater(player[currentPlayer].xpos, object.xpos)
-		temp0 |= checkResult
-		if player[currentPlayer].xvel > 0
-			temp0 ^= true
+	if player[currentPlayer].character == PLAYER_TAILS_A
+		CheckEqual(player[currentPlayer].animation, ANI_FLYING)
+		temp1 = checkResult
+		CheckEqual(player[currentPlayer].animation, ANI_FLYINGTIRED)
+		temp1 |= checkResult
+		CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_UP)
+		temp1 |= checkResult
+		CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_DOWN)
+		temp1 |= checkResult
+		CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_TIRED)
+		temp1 |= checkResult
+		if temp1 == true
+			CheckGreater(player[currentPlayer].ypos, object.ypos)
+			temp0 |= checkResult
 		end if
 	end if
+
+	if player[currentPlayer].character == PLAYER_KNUCKLES_A
+		if player[currentPlayer].animation == ANI_GLIDING
+			CheckGreater(player[currentPlayer].xpos, object.xpos)
+			temp0 |= checkResult
+			if player[currentPlayer].xvel > 0
+				temp0 ^= true
+			end if
+		end if
+	end if
+	
+#platform: USE_ORIGINS
+	if player[currentPlayer].character == PLAYER_AMY_A
+		CheckEqual(player[currentPlayer].animation, ANI_HAMMER_JUMP)
+		temp0 |= checkResult
+		if player[currentPlayer].animation == ANI_HAMMER_DASH
+			CheckGreater(player[currentPlayer].xpos, object.xpos)
+			temp0 |= checkResult
+			if player[currentPlayer].xvel > 0
+				temp0 ^= true
+			end if
+		end if
+	end if
+#endplatform
 
 	if temp0 == true
 		temp0 = player[currentPlayer].xpos
@@ -1721,11 +1744,26 @@ public function Player_ProcessUpdate
 			end if
 
 			if object[9].superOffset < 56
-				temp0 = screen.xsize
-				temp0 -= 77
-				temp0 += object[9].superOffset
+				if object[9].drawFunction == Player_HUDStandin
+					temp0 = screen.xsize
+					temp0 -= 77
+					temp0 += object[9].superOffset
 
-				CheckTouchRect(temp0, 42, screen.xsize, 72)
+					CheckTouchRect(temp0, 0, screen.xsize, 48)
+				else
+					temp0 = object[9].superOffset
+					FlipSign(temp0)
+
+					temp1 = temp0
+					temp1 += 64
+
+					temp2 = 48
+					temp3 = temp2
+					temp3 += 48
+					if temp1 > 0
+						CheckTouchRect(temp0, temp2, temp1, temp3)
+					end if
+				end if
 				if checkResult > -1
 					keyDown[1].buttonY = true
 				end if
@@ -1737,33 +1775,27 @@ public function Player_ProcessUpdate
 			end if
 
 			CheckTouchRect(240, 0, screen.xsize, 40)
-			if checkResult > -1
-				if object[SLOT_PAUSEMENU].type != TypeName[Pause Menu]
-					// Pause the game if the pause icon was tapped
-					PlaySfx(SfxName[Menu Back], false)
-					StopSfx(SfxName[Flying])
-					StopSfx(SfxName[Jump])
-					PauseMusic()
-
-					engine.state = 1
-					stage.state = STAGE_FROZEN
-					ResetObjectEntity(SLOT_PAUSEMENU, TypeName[Pause Menu], 0, 0, 0)
-					object[SLOT_PAUSEMENU].priority = PRIORITY_ALWAYS
-				end if
+			
+			if keyPress[1].start == true
+				checkResult = 0
 			end if
 
-			if keyPress[1].start == true
+			if checkResult > -1
 				if object[SLOT_PAUSEMENU].type != TypeName[Pause Menu]
-					// Pause the game if the start button was pressed
-					PlaySfx(SfxName[Menu Back], false)
-					StopSfx(SfxName[Flying])
-					StopSfx(SfxName[Jump])
+					// Pause the game
+					arrayPos0 = 0
+					while arrayPos0 < 400
+						StopSfx(arrayPos0)
+						arrayPos0++
+					loop
+					PlaySfx(SfxName[Kshink], false)
 					PauseMusic()
 
 					engine.state = 1
 					stage.state = STAGE_FROZEN
 					ResetObjectEntity(SLOT_PAUSEMENU, TypeName[Pause Menu], 0, 0, 0)
 					object[SLOT_PAUSEMENU].priority = PRIORITY_ALWAYS
+					object[SLOT_PAUSEMENU].drawOrder = 6
 				end if
 			end if
 		end if
@@ -1775,7 +1807,7 @@ public function Player_ProcessUpdate
 		if credits.screen == false
 			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
 
-			if keyPress[0].start == true
+			if keyPress[1].start == true
 				checkResult = false
 			end if
 
@@ -1850,7 +1882,7 @@ public function Player_ProcessUpdate
 			CallFunction(Player_UpdatePhysicsState)
 
 			// SlowDownMusic is normally a function ID set by the stage's setup script, but if it's not set then don't call it
-			// (Function 0 is just Player_State_Static so
+			// (Function 0 is just Player_State_Static so)
 			if SlowDownMusic != 0
 				CallFunction(SlowDownMusic)
 			end if
@@ -1916,10 +1948,16 @@ public function Player_ProcessUpdate
 
 	if player.state != Player_State_Fly
 		if player.flightVelocity != 0
-			StopSfx(SfxName[Flying])
-			StopSfx(SfxName[Tired])
+			if player.character == PLAYER_TAILS_A
+				StopSfx(SfxName[Flying])
+				StopSfx(SfxName[Tired])
+			end if
 			player.flightVelocity = 0
 		end if
+	end if
+
+	if Player_superCooldown > 0
+		Player_superCooldown--
 	end if
 end function
 
@@ -2001,7 +2039,7 @@ public function Player_HandleGroundMovement
 				if player.speed > 0
 					if player.collisionMode == CMODE_FLOOR
 						if player.speed > 0x40000
-							player.skidding = 16
+							player.skidding = 24
 						end if
 					end if
 
@@ -2028,7 +2066,7 @@ public function Player_HandleGroundMovement
 				if player.speed < 0
 					if player.collisionMode == CMODE_FLOOR
 						if player.speed < -0x40000
-							player.skidding = 16
+							player.skidding = 24
 						end if
 					end if
 
@@ -2378,11 +2416,16 @@ public function Player_HandleAirMovement
 #endplatform
 	
 #platform: USE_ORIGINS
+	// Use gravity if we're in Mission Mode and the disable gravity value is off..
 	CheckEqual(game.playMode, BOOT_PLAYMODE_MISSION)
 	temp0 = checkResult
 	CheckEqual(player.disableGravity, false)
 	temp0 &= checkResult
-	if temp0 == false
+
+	/// ...or if we're just not in Mission Mode at all
+	CheckNotEqual(game.playMode, BOOT_PLAYMODE_MISSION)
+	temp0 |= checkResult
+	if temp0 == true
 		player.yvel += player.gravityStrength
 	end if
 #endplatform
@@ -2538,6 +2581,7 @@ public function Player_Action_Spindash_MD
 	player.state = Player_State_Spindash_MD
 	player.animation = ANI_SPINDASH
 	player.abilityTimer = 0
+	player.timer = 0
 
 	PlaySfx(SfxName[Charge], false)
 
@@ -2557,6 +2601,7 @@ public function Player_Action_Spindash_CD
 	player.animation = ANI_JUMPING
 	player.iypos -= player.jumpOffset
 	player.abilityTimer = 0
+	player.timer = 0
 
 	PlaySfx(SfxName[CD Charge], false)
 end function
@@ -2565,6 +2610,7 @@ end function
 public function Player_Action_Peelout
 	player.state = Player_State_Peelout
 	player.abilityTimer = 0
+	player.animation = ANI_WALKING
 
 	PlaySfx(SfxName[CD Charge], false)
 end function
@@ -2599,6 +2645,7 @@ public function Player_TryTransform
 		player[currentPlayer].invincibleTimer = 60
 		player[currentPlayer].blinkTimer = 0
 		player[currentPlayer].visible = true
+		player[currentPlayer].jumpAbilityState = 0
 
 		CallFunction(Player_UpdatePhysicsState)
 
@@ -2611,6 +2658,7 @@ public function Player_TryTransform
 		player[currentPlayer].collisionDisabled = true
 		player[currentPlayer].animation = ANI_SUPER_TRANSFORM
 		player[currentPlayer].timer = 24
+		Player_superCooldown = 60
 	end if
 end function
 
@@ -2722,6 +2770,10 @@ public function Player_Action_DblJumpSonic
 		// Player hasn't used their arial abilities yet
 		CheckEqual(player.jumpAbilityState, 1)
 		temp0 &= checkResult
+
+		// ...We also need to be player 1, of course
+		CheckEqual(player.isSidekick, false)
+		temp0 &= checkResult
 		
 		if temp0 == true
 			// All checks passed, transform!
@@ -2749,10 +2801,16 @@ public function Player_Action_DblJumpSonic
 		CheckLower(player.jumpAbilityState, 2)
 		temp0 &= checkResult
 
-		if stage.player2Enabled == true
-			// Can't do anything if Tails assist is about to occur
-			CheckEqual(player.up, false)
-			temp0 &= checkResult
+		if player.isSidekick == false
+			if stage.player2Enabled == true
+				if player[SLOT_PLAYER2].animation == ANI_JUMPING
+					if player[SLOT_PLAYER2].character == PLAYER_TAILS_A
+						// Can't do anything if Tails assist is about to occur
+						CheckEqual(player.up, false)
+						temp0 &= checkResult
+					end if
+				end if
+			end if
 		end if
 
 		if temp0 == true // All checks passed?
@@ -2874,8 +2932,10 @@ public function Player_Action_DblJumpSonic
 		else
 			checkResult = true
 			if stage.player2Enabled == true
-				// Can't do anything if Tails assist is about to occur
-				CheckEqual(player.up, false)
+				if player[1].animation == ANI_JUMPING
+					// Can't do anything if Tails assist is about to occur
+					CheckEqual(player.up, false)
+				end if
 			end if
 
 			if checkResult == true
@@ -2948,9 +3008,11 @@ public function Player_Action_DblJumpTails
 
 	if stage.player2Enabled == true
 		if player.isSidekick == false
-			// Don't act if Tails assist is about to occur though
-			CheckEqual(player.up, false)
-			temp0 &= checkResult
+			if player[1].animation == ANI_JUMPING
+				// Don't act if Tails assist is about to occur though
+				CheckEqual(player.up, false)
+				temp0 &= checkResult
+			end if
 		end if
 	end if
 
@@ -3014,9 +3076,11 @@ public function Player_Action_DblJumpKnux
 	temp0 = checkResult
 
 	if stage.player2Enabled == true
-		// Don't act if Tails assist is about to occur though
-		CheckEqual(player.up, false)
-		temp0 &= checkResult
+		if player[1].animation == ANI_JUMPING
+			// Don't act if Tails assist is about to occur though
+			CheckEqual(player.up, false)
+			temp0 &= checkResult
+		end if
 	end if
 
 	if temp0 == true
@@ -3025,6 +3089,7 @@ public function Player_Action_DblJumpKnux
 		CallNativeFunction4(NotifyCallback, NOTIFY_STATS_CHARA_ACTION2, 1, 0, 0)
 #endplatform
 		player.speed = 0x40000
+		player.yvel += 0x20000
 		if player.yvel < 0
 			player.yvel = 0
 		end if
@@ -3039,7 +3104,10 @@ public function Player_Action_DblJumpKnux
 			player.timer = 256
 		end if
 
+		player.prevAnimation = ANI_GLIDING
 		player.animation = ANI_GLIDING
+		player.animationSpeed = 0
+		player.animationTimer = 0
 		player.frame = 2
 	end if
 end function
@@ -3086,9 +3154,11 @@ public function Player_Action_DblJumpAmy
 	temp0 = checkResult
 
 	if stage.player2Enabled == true
-		// Don't act if Tails assist is about to occur though
-		CheckEqual(player.up, false)
-		temp0 &= checkResult
+		if player[1].animation == ANI_JUMPING
+			// Don't do anything if Tails assist is about to occur
+			CheckEqual(player.up, false)
+			temp0 &= checkResult
+		end if
 	end if
 
 	if temp0 == true
@@ -3189,9 +3259,11 @@ public function Player_State_HammerDash
 		player.timer++
 		if player.jumpHold == true
 			if player.timer < 60
-				player.speed = player.topSpeed
-				if player.direction == FACING_LEFT
-					FlipSign(player.speed)
+				if player.gravity == GRAVITY_GROUND
+					player.speed = player.topSpeed
+					if player.direction == FACING_LEFT
+						FlipSign(player.speed)
+					end if
 				end if
 				if player.gravity == GRAVITY_AIR
 					CallFunction(Player_HandleAirMovement)
@@ -3204,7 +3276,13 @@ public function Player_State_HammerDash
 	end if
 	
 	if temp0 == true
-		object.state = Player_State_Ground
+		player.skidding = 0
+		if player.gravity == GRAVITY_AIR
+			player.animation = ANI_WALKING
+			player.state = Player_State_Air
+		else
+			player.state = Player_State_Ground
+		end if
 	end if
 #endplatform
 end function
@@ -3390,36 +3468,16 @@ public function Player_State_Ground
 		if player.speed == 0
 
 			if player.collisionMode == CMODE_FLOOR
-#platform: USE_STANDALONE
-				if player.timer < 240
-					player.animation = ANI_STOPPED
-					player.timer++
-				else
-					player.animation = ANI_WAITING
-
-					if stage.playerListPos == PLAYER_KNUCKLES_A
-						player.timer++
-
-						if player.timer == 834
-							player.timer = 0
-							player.animation = ANI_STOPPED
-						end if
-					end if
-				end if
-#endplatform
-				
 				// Update balancing animation
 				switch player.character
 				case PLAYER_SONIC_A
 				case PLAYER_TAILS_A
-#platform: USE_ORIGINS
 					if player.timer < 240
 						player.animation = ANI_STOPPED
 						player.timer++
 					else
 						player.animation = ANI_WAITING
 					end if
-#endplatform
 
 					if player.floorSensorC == false
 						if player.floorSensorR == false
@@ -3437,7 +3495,6 @@ public function Player_State_Ground
 					break
 
 				case PLAYER_KNUCKLES_A
-#platform: USE_ORIGINS
 					if player.timer < 240
 						player.animation = ANI_STOPPED
 						player.timer++
@@ -3449,7 +3506,6 @@ public function Player_State_Ground
 							player.animation = ANI_STOPPED
 						end if
 					end if
-#endplatform
 
 					if player.floorSensorC == false
 						if player.floorSensorR == false
@@ -3518,16 +3574,18 @@ public function Player_State_Ground
 		else
 			player.timer = 0
 
+			temp1 = 0x70000
 			switch player.character
 			case PLAYER_SONIC_A
-				CheckEqual(options.superPeelout, false)
-				temp0 = checkResult
-				CheckEqual(Player_superState, SUPERSTATE_SUPER)
-				temp0 |= checkResult
-				if temp0 == true
+				if options.superPeelout == false
 					ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
 				else
-					ANI_PEELOUT = 8
+					if Player_superState != SUPERSTATE_SUPER
+						ANI_PEELOUT = 8
+						temp1 = 0xA0000
+					else
+						ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+					end if
 				end if
 				break
  
@@ -3535,38 +3593,37 @@ public function Player_State_Ground
 				ANI_PEELOUT = 8
 				break
 
-			default
+			case PLAYER_KNUCKLES_A
 				ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
 				break
+
+#platform: USE_ORIGINS
+			case PLAYER_AMY_A
+				if options.superPeelout == false
+					ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+				else
+					ANI_PEELOUT = 8
+					temp1 = 0xA0000
+				end if
+
+				ANI_PEELOUT = ANI_RUNNING // Let's just... re-force this for right now
+				break
+#endplatform
 				
 			end switch
 
-			if player.speed > 0
-				if player.speed < 0x5F5C2
-					player.animation = ANI_WALKING
-					CallFunction(Player_HandleWalkAnimSpeed)
-				else
-					if player.speed > 0x9FFFF
-						player.animation = ANI_PEELOUT
-					else
-						player.animation = ANI_RUNNING
-					end if
-
-					CallFunction(Player_HandleRunAnimSpeed)
-				end if
+			temp0 = player.speed
+			Abs(temp0)
+			if temp0 < 0x5F5C2
+				player.animation = ANI_WALKING
+				CallFunction(Player_HandleWalkAnimSpeed)
 			else
-				if player.speed > -0x5F5C2
-					player.animation = ANI_WALKING
-					CallFunction(Player_HandleWalkAnimSpeed)
+				if temp0 >= temp1
+					player.animation = ANI_PEELOUT
 				else
-					if player.speed < -0x9FFFF
-						player.animation = ANI_PEELOUT
-					else
-						player.animation = ANI_RUNNING
-					end if
-
-					CallFunction(Player_HandleRunAnimSpeed)
+					player.animation = ANI_RUNNING
 				end if
+				CallFunction(Player_HandleRunAnimSpeed)
 			end if
 		end if
 
@@ -3637,7 +3694,6 @@ public function Player_State_Ground
 				else
 					if player.left == false
 						if player.right == false
-
 							if player.speed > 0
 								if player.speed > 0x8800
 									// Start rolling
@@ -3670,7 +3726,7 @@ public function Player_State_Ground
 end function
 
 
-// Really just redirect the player
+// Just redirect the player, this is just a leftover from how Origins does stuff
 public function Player_State_Air_NoDropDash
 	player.state = Player_State_Air
 end function
@@ -3739,11 +3795,13 @@ public function Player_State_Air
 #endplatform
 			if temp0 == true
 				if player.jumpAbilityState >= 1
-					CallFunction(player.jumpAbility)
+					// Must be player 1 for this process, of course
+					CheckEqual(currentPlayer, SLOT_PLAYER1)
+					temp0 = checkResult
 
 					// Check that the player is pressing the super cancel button
 					CheckEqual(keyPress[1].buttonY, true)
-					temp0 = checkResult
+					temp0 &= checkResult
 
 					// Check that they *can* use their ability, but have *not* used it
 					CheckEqual(player.jumpAbilityState, 1)
@@ -3752,14 +3810,39 @@ public function Player_State_Air
 					// Check that the player is jumping
 					CheckEqual(player.animation, ANI_JUMPING)
 					temp0 &= checkResult
+					CheckNotEqual(player.animation, ANI_SUPER_TRANSFORM)
+					temp0 &= checkResult
+					CheckEqual(player.gravity, GRAVITY_AIR)
+					temp0 &= checkResult
 
 					// Check that they're actually super
 					CheckEqual(Player_superState, SUPERSTATE_SUPER)
 					temp0 &= checkResult
+					CheckEqual(Player_superCooldown, 0)
+					temp0 &= checkResult
 					if temp0 == true
 						// All checks passed, cancel the player's super transformation
+						player.jumpAbilityState = 0
 						Player_superRingLossTimer = 0
 						Player_superState = SUPERSTATE_UNTRANSFORM
+						Player_superCooldown = 60
+					else
+						if player.isSidekick == false
+							CallFunction(player.jumpAbility)
+						else
+							CheckNotEqual(player.controlMode, CONTROLMODE_NONE)
+							temp0 = checkResult
+							if player.character == PLAYER_TAILS_A
+								CheckNotEqual(player.up, true)
+								temp0 &= checkResult
+							else
+								CheckEqual(player.controlMode, CONTROLMODE_NONE)
+								temp0 = checkResult
+							end if
+							if temp0 == false
+								CallFunction(player.jumpAbility)
+							end if
+						end if
 					end if
 				end if
 			end if
@@ -3845,9 +3928,13 @@ public function Player_State_RollJump
 				if player.jumpAbilityState >= 1
 					CallFunction(player.jumpAbility)
 
+					// Must be player 1 for this process, of course
+					CheckEqual(currentPlayer, SLOT_PLAYER1)
+					temp0 = checkResult
+
 					// Check that the player is pressing the super cancel button
 					CheckEqual(keyPress[1].buttonY, true)
-					temp0 = checkResult
+					temp0 &= checkResult
 
 					// Check that they *can* use their ability, but have *not* used it
 					CheckEqual(player.jumpAbilityState, 1)
@@ -3856,14 +3943,22 @@ public function Player_State_RollJump
 					// Check that the player is jumping
 					CheckEqual(player.animation, ANI_JUMPING)
 					temp0 &= checkResult
+					CheckNotEqual(player.animation, ANI_SUPER_TRANSFORM)
+					temp0 &= checkResult
+					CheckEqual(player.gravity, GRAVITY_AIR)
+					temp0 &= checkResult
 
 					// Check that they're actually super
 					CheckEqual(Player_superState, SUPERSTATE_SUPER)
 					temp0 &= checkResult
+					CheckEqual(Player_superCooldown, 0)
+					temp0 &= checkResult
 					if temp0 == true
 						// All checks passed, cancel the player's super transformation
+						player.jumpAbilityState = 0
 						Player_superRingLossTimer = 0
 						Player_superState = SUPERSTATE_UNTRANSFORM
+						Player_superCooldown = 60
 					end if
 				end if
 			end if
@@ -3965,21 +4060,15 @@ public function Player_State_Spindash_MD
 		end if
 	end if
 
+	player.scrollTracking = false
+
 	if player.gravity == GRAVITY_AIR
-		// Cancel the player's spindash
-		player.state = Player_State_Air
+		CallFunction(Player_HandleAirFriction)
+		CallFunction(Player_HandleAirMovement)
+		return
+	else
 		player.speed = 0
-
-		temp0 = player.animationSpeed		// Save the animation speed of the spindash
-		player.animation = ANI_JUMPING
-		player.animationSpeed = temp0		// Apply it to their new jumping animation
-		player.iypos -= player.jumpOffset
-
-		if player.entityPos == SLOT_PLAYER1
-			if options.extendedCamera == true
-				camera[0].style = CAMERASTYLE_EXTENDED
-			end if
-		end if
+		player.xvel = 0
 	end if
 
 	if player.jumpPress == true
@@ -3991,8 +4080,86 @@ public function Player_State_Spindash_MD
 			player.abilityTimer = 0x80000
 		end if
 
+		if player.timer < 12
+			player.timer++
+		end if
+
+		if player.timer < 0
+			player.timer = 0
+		end if
+
 		player.frame = 0
-		PlaySfx(SfxName[Charge], false)
+
+		// Look man, I *know* this sucks
+		// It's not my fault, it's RSDKv4's limitations!!
+		// If I could make this less awful, I would
+		StopSfx(SfxName[Charge])
+		StopSfx(SfxName[Charge 1.06])
+		StopSfx(SfxName[Charge 1.12])
+		StopSfx(SfxName[Charge 1.19])
+		StopSfx(SfxName[Charge 1.26])
+		StopSfx(SfxName[Charge 1.33])
+		StopSfx(SfxName[Charge 1.41])
+		StopSfx(SfxName[Charge 1.49])
+		StopSfx(SfxName[Charge 1.58])
+		StopSfx(SfxName[Charge 1.67])
+		StopSfx(SfxName[Charge 1.77])
+		StopSfx(SfxName[Charge 1.88])
+		StopSfx(SfxName[Charge 2.00])
+		switch player.timer
+		case 0
+			PlaySfx(SfxName[Charge], false)
+			break
+
+		case 1
+			PlaySfx(SfxName[Charge 1.06], false)
+			break
+
+		case 2
+			PlaySfx(SfxName[Charge 1.12], false)
+			break
+
+		case 3
+			PlaySfx(SfxName[Charge 1.19], false)
+			break
+
+		case 4
+			PlaySfx(SfxName[Charge 1.26], false)
+			break
+
+		case 5
+			PlaySfx(SfxName[Charge 1.33], false)
+			break
+
+		case 6
+			PlaySfx(SfxName[Charge 1.41], false)
+			break
+
+		case 7
+			PlaySfx(SfxName[Charge 1.49], false)
+			break
+
+		case 8
+			PlaySfx(SfxName[Charge 1.58], false)
+			break
+
+		case 9
+			PlaySfx(SfxName[Charge 1.67], false)
+			break
+
+		case 10
+			PlaySfx(SfxName[Charge 1.77], false)
+			break
+
+		case 11
+			PlaySfx(SfxName[Charge 1.88], false)
+			break
+
+		case 12
+			PlaySfx(SfxName[Charge 2.00], false)
+			break
+			
+		end switch
 	else
 		temp0 = player.abilityTimer
 		temp0 >>= 5
@@ -4020,7 +4187,11 @@ public function Player_State_Spindash_MD
 		temp0 >>= 17
 		temp0 <<= 16
 
-		if Player_superState == SUPERSTATE_SUPER
+		CheckEqual(Player_superState, SUPERSTATE_SUPER)		// Make sure the player is super
+		temp1 = checkResult
+		CheckEqual(player.entityPos, SLOT_PLAYER1)		// also make sure they're player 1
+		temp1 &= checkResult
+		if temp1 == true
 			temp0 += 0xB0000
 		else
 			temp0 += 0x80000
@@ -4034,6 +4205,18 @@ public function Player_State_Spindash_MD
 		end if
 
 		StopSfx(SfxName[Charge])
+		StopSfx(SfxName[Charge 1.06])
+		StopSfx(SfxName[Charge 1.12])
+		StopSfx(SfxName[Charge 1.19])
+		StopSfx(SfxName[Charge 1.26])
+		StopSfx(SfxName[Charge 1.33])
+		StopSfx(SfxName[Charge 1.41])
+		StopSfx(SfxName[Charge 1.49])
+		StopSfx(SfxName[Charge 1.58])
+		StopSfx(SfxName[Charge 1.67])
+		StopSfx(SfxName[Charge 1.77])
+		StopSfx(SfxName[Charge 1.88])
+		StopSfx(SfxName[Charge 2.00])
 		PlaySfx(SfxName[Release], false)
 
 		CallFunction(Player_HandleOnGround)
@@ -4107,6 +4290,38 @@ end function
 
 
 public function Player_State_Peelout
+	// Handle the peelout animation itself
+	switch player.character
+	case PLAYER_SONIC_A
+		if Player_superState != SUPERSTATE_SUPER
+			ANI_PEELOUT = 8
+		else
+			ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+		end if
+		break
+ 
+	case PLAYER_TAILS_A
+		ANI_PEELOUT = 8
+		break
+
+#platform: USE_ORIGINS
+	case PLAYER_AMY_A
+		if options.superPeelout == false
+			ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+		else
+			ANI_PEELOUT = 8
+		end if
+
+		ANI_PEELOUT = ANI_RUNNING // Let's just... reforce this for right now
+		break
+#endplatform
+
+	default
+		ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+		break
+		
+	end switch
+
 	if player.entityPos == SLOT_PLAYER1
 		if options.extendedCamera == true
 			if player.direction == FACING_RIGHT
@@ -4129,14 +4344,39 @@ public function Player_State_Peelout
 		end if
 	end if
 
+	CheckEqual(Player_superState, SUPERSTATE_SUPER)		// Make sure the player is super
+	temp0 = checkResult
+	CheckEqual(player.entityPos, SLOT_PLAYER1)		// also make sure they're player 1
+	temp0 &= checkResult
+
 	// Charge
 	if player.gravityStrength == 0x1000
-		if player.abilityTimer < 0x60000
+		if temp0 == true	// player is super and player 1
+			player.abilityTimer += 0xA000
+			if player.abilityTimer > 0x70000
+				player.abilityTimer = 0x70000
+			end if
+		else
 			player.abilityTimer += 0x6000
+			if player.abilityTimer > 0x60000
+				player.abilityTimer = 0x60000
+			end if
 		end if
 	else
-		if player.abilityTimer < 0xC0000
-			player.abilityTimer += 0x6000
+		if temp0 == true	// player is super and player 1
+			player.abilityTimer += 0xC000
+			if player.abilityTimer > 0xD0000
+				player.abilityTimer = 0xD0000
+			end if
+		else
+			if player.actionSpindash == Player_Action_Spindash_MD
+				player.abilityTimer += 0x8000
+			else
+				player.abilityTimer += 0x6000
+			end if
+			if player.abilityTimer > 0xC0000
+				player.abilityTimer = 0xC0000
+			end if
 		end if
 	end if
 
@@ -4479,10 +4719,19 @@ public function Player_State_Fly
 		end if
 
 		if player.down == true
-			if player.jumpPress == true
-				player.state = Player_State_Air
-				player.animation = ANI_JUMPING
-				player.jumpAbilityState = 0
+			if options.flightRecovery == 1
+				// Flight Descent
+				player.yvel += player.flightVelocity
+				player.yvel += player.flightVelocity
+			else
+				// Flight Cancel
+				if player.jumpPress == true
+					if player.flyCarryTimer <= 0
+						player.state = Player_State_Air
+						player.animation = ANI_JUMPING
+						player.jumpAbilityState = 0
+					end if
+				end if
 			end if
 		end if
 	else
@@ -4548,6 +4797,16 @@ public function Player_State_GlideLeft
 				else
 					player.frame = 2
 				end if
+			end if
+			if player.frame >= 2
+				player.animationTimer++
+				player.animationTimer %= 16
+
+				if player.animationTimer >= 8
+					player.frame++
+				end if
+			else
+				player.animationTimer = 0
 			end if
 
 			temp7 = player.xpos
@@ -4696,6 +4955,17 @@ public function Player_State_GlideRight
 					player.frame = 2
 				end if
 			end if
+			if player.frame >= 2
+				player.animationTimer++
+				player.animationTimer %= 16
+
+				if player.animationTimer >= 8
+					player.frame++
+				end if
+			else
+				player.animationTimer = 0
+			end if
+
 			temp7 = player.xpos
 			if player.timer < 128
 				player.direction = FACING_RIGHT
@@ -4813,7 +5083,11 @@ public function Player_State_GlideDrop
 			player.xvel = 0
 			player.animation = ANI_LOOKINGDOWN
 			player.prevAnimation = ANI_LOOKINGDOWN
+			player.animationTimer = 0
 			player.frame = 2
+			if player.timer >= 10
+				player.frame = 1
+			end if
 
 			if player.timer < 16
 				player.timer++
@@ -5929,19 +6203,229 @@ public function Player_State_ContinueRun
 	if player.speed > 0x10000
 		player.timer = 0
 
+		temp0 = 0x70000
+		switch player.character
+		case PLAYER_SONIC_A
+			if options.superPeelout == false
+				ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+			else
+				ANI_PEELOUT = 8
+				temp0 = 0xA0000
+			end if
+			break
+ 
+		case PLAYER_TAILS_A
+			ANI_PEELOUT = 8
+			break
+
+		default
+			ANI_PEELOUT = ANI_RUNNING // Disable the Peelout animation from showing up
+			break
+			
+		end switch
+
 		if player.speed < 0x5F5C2
 			player.animation = ANI_WALKING
 			CallFunction(Player_HandleWalkAnimSpeed)
 		else
-			if player.speed > 0x9FFFF
+			if player.speed >= temp0
 				player.animation = ANI_PEELOUT
 			else
 				player.animation = ANI_RUNNING
 			end if
-
 			CallFunction(Player_HandleRunAnimSpeed)
 		end if
 	end if
+end function
+
+
+public function Player_ProcessTailSprite
+	switch player.tailAnim
+	case 0 // ANI_STOPPED
+		if player.frame == 0
+			player.tailFrame++
+			player.tailFrame %= 40
+		end if
+		break
+		
+	case 1 // ANI_WAITING
+	case 3 // ANI_LOOKINGUP
+	case 4 // ANI_LOOKINGDOWN
+		player.tailFrame++
+		player.tailFrame %= 40
+		break
+		
+	case 7 // ANI_SKIDDING
+	case 9 // ANI_SPINDASH
+	case 10 // ANI_JUMPING
+	case 43 // Unknown, this was probably "SSRoll" before it got moved to its own ani file
+		player.tailFrame++
+		player.tailFrame %= 12
+		break
+		
+	case 17 // ANI_PUSHING
+	case 18 // ANI_FLAILING1
+	case 19 // ANI_FLAILING2
+		player.tailFrame++
+		player.tailFrame %= 30
+		break
+		
+	end switch
+end function
+
+
+public function Player_DrawTailSprite
+	if player.tailAnim != player.animation
+		if player.animation > 4
+			player.tailFrame = 0
+		end if
+
+		if player.tailAnim > 4
+			player.tailFrame = 0
+		end if
+
+		player.tailAnim = player.animation
+	end if
+	
+	// Draw the Tails part of Tails
+	switch player.tailAnim
+	case 0 // ANI_STOPPED
+		if player.frame == 0
+			temp0 = player.tailFrame
+			temp0 >>= 3
+			if player.visible == true
+				DrawSpriteFX(temp0, FX_FLIP, player.xpos, player.ypos)
+			end if
+		end if
+		break
+		
+	case 1 // ANI_WAITING
+	case 3 // ANI_LOOKINGUP
+	case 4 // ANI_LOOKINGDOWN
+	case 37 // ANI_CONTINUE_UP
+		temp0 = player.tailFrame
+		temp0 >>= 3
+		temp1 = player.ypos
+		if player.animation >= ANI_FLAILING1
+			if player.animation <= ANI_FLAILING2
+				temp1 -= 0x80000
+			end if
+		end if
+		if player.visible == true
+			DrawSpriteFX(temp0, FX_FLIP, player.xpos, temp1)
+		end if
+		break
+		
+	case 7 // ANI_SKIDDING
+	case 9 // ANI_SPINDASH
+		temp0 = player.tailFrame
+		temp0 >>= 2
+		temp0 += 11
+		if player.visible == true
+			DrawSpriteFX(temp0, FX_FLIP, player.xpos, player.ypos)
+		end if
+		break
+		
+	case 10 // ANI_JUMPING
+	case 43 // Unknown, this was probably "SSRoll" before it got moved to its own ani file
+		temp0 = player.tailFrame
+		temp0 >>= 2
+		CheckEqual(player.xvel, 0)
+		temp1 = checkResult
+		CheckEqual(player.yvel, 0)
+		temp1 &= checkResult
+		temp2 = player.rotation
+		if temp1 == false
+			ATan2(player.rotation, player.xvel, player.yvel)
+			player.rotation += 0x10
+			player.rotation &= 0xFF
+			player.rotation >>= 5
+			switch player.rotation
+			case 0
+			case 8
+				temp0 += 5
+				player.rotation = 0x00
+				break
+
+			case 1
+				temp0 += 8
+				if player.direction == FACING_RIGHT
+					player.rotation = 0x40
+				else
+					player.rotation = 0x00
+				end if
+				break
+
+			case 2
+				temp0 += 5
+				player.rotation = 0x40
+				break
+
+			case 3
+				temp0 += 8
+				if player.direction == FACING_RIGHT
+					player.rotation = 0x80
+				else
+					player.rotation = 0x40
+				end if
+				break
+
+			case 4
+				temp0 += 5
+				player.rotation = 0x80
+				break
+
+			case 5
+				temp0 += 8
+				if player.direction == FACING_RIGHT
+					player.rotation = 0xC0
+				else
+					player.rotation = 0x80
+				end if
+				break
+
+			case 6
+				temp0 += 5
+				player.rotation = 0xC0
+				break
+
+			case 7
+				temp0 += 8
+				if player.direction == FACING_RIGHT
+					player.rotation = 0x00
+				else
+					player.rotation = 0xC0
+				end if
+				break
+			end switch
+
+			if player.direction == FACING_LEFT
+				player.rotation += 0x80
+			end if
+		else
+			temp0 += 5
+			player.rotation = 0x00
+		end if
+
+		player.rotation <<= 1
+		if player.visible == true
+			DrawSpriteFX(temp0, FX_ROTATE, player.xpos, player.ypos)
+		end if
+		player.rotation = temp2
+		break
+		
+	case 17 // ANI_PUSHING
+	case 18 // ANI_FLAILING1
+	case 19 // ANI_FLAILING2
+		temp0 = player.tailFrame
+		temp0 /= 10
+		temp0 += 11
+		if player.visible == true
+			DrawSpriteFX(temp0, FX_FLIP, player.xpos, player.ypos)
+		end if
+		break
+		
+	end switch
 end function
 
 
@@ -5950,12 +6434,11 @@ end function
 // ========================
 
 event ObjectUpdate
-#platform: USE_ORIGINS
+	camera[+27].applyJumpOffset = false
+
 	currentPlayer = player.entityPos
-#endplatform
 
 	if stage.debugMode == true
-		CallFunction(Player_ProcessUpdate)
 		CheckEqual(options.attractMode, false)
 		temp0 = checkResult
 		CheckEqual(keyPress[0].buttonX, true)
@@ -5998,80 +6481,51 @@ event ObjectUpdate
 				object[+playerCount].type = invincibilityType
 				object[+playerCount].propertyValue = 0
 			end if
-		else
-			if player.gravity == GRAVITY_GROUND
-				player.jumpAbilityState = 0
-			end if
-
-			CallFunction(player.state)
-			
-			ProcessAnimation()
-
-			if player.entityPos == camera[0].target
-				CheckEqual(player.animation, ANI_JUMPING)
-				temp0 = checkResult
-				CheckEqual(player.animation, ANI_DROPDASH)
-				temp0 |= checkResult
-#platform: USE_ORIGINS
-				if player.character == PLAYER_AMY_A
-					CheckEqual(player.animation, ANI_HAMMER_JUMP)
-					temp0 |= checkResult
-				end if
-#endplatform
-				if temp0 == true
-					camera[0].adjustY = player.jumpOffset
-				else
-					if camera[0].adjustY == player.jumpOffset
-						camera[0].adjustY = 0
-						player.iypos += player.jumpOffset
-					end if
-				end if
-			end if
-
-			if player.collisionDisabled == false
-				temp0 = player.prevGravity
-				player.prevGravity = player.gravity
-				ProcessObjectMovement()
-				player.prevGravity ^= GRAVITY_AIR
-				CheckEqual(player.gravity, GRAVITY_GROUND)
-				player.prevGravity |= checkResult
-				player.prevGravity ^= GRAVITY_AIR
-				
-				if temp0 == GRAVITY_AIR
-					if player.prevGravity == GRAVITY_GROUND
-						player.badnikBonus = 0
-						achieveRingCount = 0
-						if player.animation == ANI_JUMPING
-							if player.down == false
-								if player.state != Player_State_BubbleBounce
-									if player.state != Player_State_Roll
-										if player.state != Player_State_TubeRoll
-											player.animation = ANI_WALKING
-											if player.entityPos == camera[0].target
-												camera[0].adjustY = 0
-											end if
-											player.iypos += player.jumpOffset
-										end if
-									end if
-								end if
-							end if
-						end if
-					end if
-				end if
-			else
-				player.collisionDisabled = false
-			end if
 		end if
-	else
+	end if
+
+	if true == true	// i know
 		CallFunction(Player_ProcessUpdate)
 		if player.gravity == GRAVITY_GROUND
 			player.jumpAbilityState = 0
 		end if
 
+		arrayPos5 = player.animation
 		CallFunction(player.state)
 		
 		ProcessAnimation()
+		if player.character == PLAYER_TAILS_A
+			CallFunction(Player_ProcessTailSprite)
+		end if
 
+		// Positioning
+		CheckEqual(player.animation, ANI_JUMPING)
+		temp0 = checkResult
+		CheckEqual(player.animation, ANI_DROPDASH)
+		temp0 |= checkResult
+#platform: USE_ORIGINS
+		if player.character == PLAYER_AMY_A
+			CheckEqual(player.animation, ANI_HAMMER_JUMP)
+			temp0 |= checkResult
+		end if
+#endplatform
+		if temp0 == false
+			CheckEqual(arrayPos5, ANI_JUMPING)
+			temp0 = checkResult
+			CheckEqual(arrayPos5, ANI_DROPDASH)
+			temp0 |= checkResult
+#platform: USE_ORIGINS
+			if player.character == PLAYER_AMY_A
+				CheckEqual(arrayPos5, ANI_HAMMER_JUMP)
+				temp0 |= checkResult
+			end if
+#endplatform
+			if temp0 == true
+				player.iypos += player.jumpOffset
+			end if
+		end if
+
+		// Camera bogus
 		if player.entityPos == camera[0].target
 			CheckEqual(player.animation, ANI_JUMPING)
 			temp0 = checkResult
@@ -6083,12 +6537,27 @@ event ObjectUpdate
 				temp0 |= checkResult
 			end if
 #endplatform
+
 			if temp0 == true
-				camera[0].adjustY = player.jumpOffset
-			else
-				if camera[0].adjustY == player.jumpOffset
-					camera[0].adjustY = 0
-					player.iypos += player.jumpOffset
+				if arrayPos5 != player.animation
+					camera[+27].applyJumpOffset = true
+				end if
+			end if
+
+			CheckEqual(arrayPos5, ANI_JUMPING)
+			temp0 = checkResult
+			CheckEqual(arrayPos5, ANI_DROPDASH)
+			temp0 |= checkResult
+#platform: USE_ORIGINS
+			if player.character == PLAYER_AMY_A
+				CheckEqual(arrayPos5, ANI_HAMMER_JUMP)
+				temp0 |= checkResult
+			end if
+#endplatform
+
+			if temp0 == true
+				if arrayPos5 != player.animation
+					camera[+27].applyJumpOffset = 2
 				end if
 			end if
 		end if
@@ -6112,11 +6581,16 @@ event ObjectUpdate
 								if player.state != Player_State_Roll
 									if player.state != Player_State_TubeRoll
 										player.animation = ANI_WALKING
-										if player.entityPos == camera[0].target
-											camera[0].adjustY = 0
-										end if
-										
 										player.iypos += player.jumpOffset
+										if saveRAM[262] == false
+											if player.entityPos == camera[0].target
+												camera[0].adjustY = 0
+											end if
+										else
+											if player.gravity == GRAVITY_AIR
+												camera[+27].applyJumpOffset = 2
+											end if
+										end if
 									end if
 								end if
 							end if
@@ -6169,6 +6643,7 @@ event ObjectUpdate
 end event
 
 
+
 event ObjectDraw
 	if player.animation != player.prevAnimation
 		player.prevAnimation = player.animation
@@ -6177,15 +6652,86 @@ event ObjectDraw
 		player.animationSpeed = 0
 	end if
 
+	arrayPos0 = 0
+	while arrayPos0 < 96
+		GetPaletteEntry(0, arrayPos0, checkResult)
+		SetTableValue(checkResult, arrayPos0, Player_PaletteReserve)
+		GetPaletteEntry(1, arrayPos0, checkResult)
+		SetTableValue(checkResult, arrayPos0, Player_PaletteReserve_U)
+
+		arrayPos0++
+	next
+
+	// Do the fancy palette stuff if Super or while untransforming back to normal
+	if Player_superState != SUPERSTATE_NONE
+		CallFunction(Player_superPaletteFunction)
+	end if
+
+	if player.character == PLAYER_TAILS_A
+		CallFunction(Player_DrawTailSprite)
+	end if
+
 	DrawObjectAnimation()
+
+	arrayPos0 = 0
+	while arrayPos0 < 96
+		GetTableValue(checkResult, arrayPos0, Player_PaletteReserve)
+		SetPaletteEntry(0, arrayPos0, checkResult)
+		GetTableValue(checkResult, arrayPos0, Player_PaletteReserve_U)
+		SetPaletteEntry(1, arrayPos0, checkResult)
+
+		arrayPos0++
+	next
 end event
 
 
 event ObjectStartup
+	LoadSpriteSheet("Players/Tails1.gif")
+		
+	// Idle Tail Sprites - #0-4
+	SpriteFrame(-22, -8, 16, 24, 82, 199)
+	SpriteFrame(-26, -8, 20, 24, 99, 199)
+	SpriteFrame(-26, -8, 20, 24, 120, 199)
+	SpriteFrame(-26, -8, 20, 24, 141, 199)
+	SpriteFrame(-26, -8, 20, 24, 162, 199)
+
+	// Jumping Tail Sprites - #5-7
+	SpriteFrame(-35, -8, 24, 16, 231, 166)
+	SpriteFrame(-35, -8, 24, 16, 231, 183)
+	SpriteFrame(-35, -8, 24, 16, 231, 200)
+
+	// Jumping Tail Sprites (45 Degrees) - #8-10
+	SpriteFrame(-25, 9, 20, 16, 235, 217)
+	SpriteFrame(-25, 9, 18, 16, 237, 234)
+	SpriteFrame(-25, 9, 20, 16, 216, 234)
+
+	// Pushing Tail Sprites - #11-13
+	SpriteFrame(-30, -6, 24, 16, 231, 166)
+	SpriteFrame(-30, -6, 24, 16, 231, 183)
+	SpriteFrame(-30, -6, 24, 16, 231, 200)
+
 	playerCount = 0
 
 	ReadSaveRAM()
-	if options.attractMode == false
+
+	CheckEqual(options.gamemode, MODE_TIMEATTACK)
+	temp0 = checkResult
+	CheckEqual(options.attractMode, true)
+	temp0 |= checkResult
+	if temp0 == true
+		options.spindash = true
+		options.dropdash = false
+		options.superPeelout = false
+		options.shieldType = SHIELDTYPE_S1
+		options.speedCap = false
+		options.airSpeedCap = false
+		options.spikeBehavior = false
+		options.superStates = false
+#platform: USE_ORIGINS
+		game.coinMode = false
+#endplatform
+		options.flightRecovery = false
+	else
 		if options.stageSelectFlag == false
 			options.spindash = saveRAM[35]
 			options.shieldType = saveRAM[252]
@@ -6193,23 +6739,21 @@ event ObjectStartup
 			options.airSpeedCap = saveRAM[254]
 			options.spikeBehavior = saveRAM[255]
 			options.superStates = saveRAM[258]
+#platform: USE_ORIGINS
+			game.coinMode = saveRAM[259]
+			game.coinMode = false	// Sorry...
+#endplatform
 		end if
-	else
-		options.spindash = true
-		options.shieldType = SHIELDTYPE_S1
-		options.speedCap = false
-		options.airSpeedCap = false
-		options.spikeBehavior = false
-		options.superStates = false
+		
+		// Can't be toggled in Level Select, you're good
+		options.dropdash = saveRAM[250]
+		options.superPeelout = saveRAM[251]
+		options.flightRecovery = saveRAM[260]
 	end if
 
-	options.dropdash = saveRAM[250]
-	options.superPeelout = saveRAM[251]
+	// These are purely visual so it gets to stay
 	options.region = saveRAM[256]
 	options.extendedCamera = saveRAM[257]
-#platform: USE_ORIGINS
-	game.coinMode = saveRAM[259]
-#endplatform
 
 	foreach (TypeName[Player Object], arrayPos0, ALL_ENTITIES)
 		camera[0].enabled = true
@@ -6253,6 +6797,7 @@ event ObjectStartup
 		player[SLOT_PLAYER1].rollingDeceleration = 0x2000
 		
 		switch options.spindash
+		default
 		case 0
 			player[SLOT_PLAYER1].actionSpindash = Player_Action_Jump
 			break
@@ -6276,6 +6821,7 @@ event ObjectStartup
 		Player_superRingLossTimer = 0
 		Player_superBlendClr = 0
 		Player_superBlendTimer = 0
+		Player_superCooldown = 0
 
 		// Player specific stuff
 		switch stage.playerListPos
@@ -6286,30 +6832,20 @@ event ObjectStartup
 			LoadAnimation("Sonic.ani")
 			
 			CallFunction(Player_HandleSuperPalette_Sonic) // Initialize fur colors
+			Player_superPaletteFunction = Player_HandleSuperPalette_Sonic
 			
-#platform: USE_STANDALONE
 			player[SLOT_PLAYER1].character = PLAYER_SONIC_A
-#endplatform
-#platform: USE_ORIGINS
-			player[SLOT_PLAYER1].character = PLAYER_SONIC
-#endplatform
 			player[SLOT_PLAYER1].jumpOffset = -5 // Offset of 5 pixels when rolling
 			player[SLOT_PLAYER1].jumpAbility = Player_Action_DblJumpSonic
 			break
 
-		case PLAYER_TAILS_A
-			// Instead of being a [Player Object], turn the player into a [Tails Object] instead
-			player[SLOT_PLAYER1].type = TypeName[Tails Object]
-#platform: USE_STANDALONE
-			player[SLOT_PLAYER1].character = PLAYER_TAILS_A
-#endplatform
-#platform: USE_ORIGINS
-			player[SLOT_PLAYER1].character = PLAYER_TAILS
-#endplatform
-			
-			CallFunction(Player_HandleSuperPalette_Tails) // Initialize fur colors
-			
+		case PLAYER_TAILS_A			
 			LoadAnimation("Tails.ani")
+
+			CallFunction(Player_HandleSuperPalette_Tails) // Initialize fur colors
+			Player_superPaletteFunction = Player_HandleSuperPalette_Tails
+
+			player[SLOT_PLAYER1].character = PLAYER_TAILS_A
 			
 			// As opposed to Sonic & Knuckles' 5 pixel offset,
 			// Tails get offset by 1 pixel when rolling since he's shorter
@@ -6325,12 +6861,9 @@ event ObjectStartup
 			LoadAnimation("Knuckles.ani")
 			
 			CallFunction(Player_HandleSuperPalette_Knux) // Initialize fur colors
-#platform: USE_STANDALONE
+			Player_superPaletteFunction = Player_HandleSuperPalette_Knux
+			
 			player[SLOT_PLAYER1].character = PLAYER_KNUCKLES_A
-#endplatform
-#platform: USE_ORIGINS
-			player[SLOT_PLAYER1].character = PLAYER_KNUCKLES
-#endplatform
 
 			player[SLOT_PLAYER1].jumpOffset = -5 // Offset by 5 pixels when rolling
 			player[SLOT_PLAYER1].jumpAbility = Player_Action_DblJumpKnux
@@ -6339,6 +6872,7 @@ event ObjectStartup
 		case PLAYER_AMY_A
 			LoadAnimation("Amy.ani")
 			CallFunction(Player_HandleSuperPalette_Amy)
+			Player_superPaletteFunction = Player_HandleSuperPalette_Amy
 			player[SLOT_PLAYER1].character 	= PLAYER_AMY
 			player[SLOT_PLAYER1].jumpOffset 	= -4
 			player[SLOT_PLAYER1].jumpAbility 	= Player_Action_DblJumpAmy

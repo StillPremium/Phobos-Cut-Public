@@ -8,28 +8,41 @@
 // Aliases
 // ========================
 
-private alias object.value0 : object.timer
-private alias object.value1 : object.fade
-private alias object.value2 : object.currentSelection
-private alias object.value3 : object.flashTimer
-private alias object.value4 : object.spikesPos.x
-private alias object.value5 : object.spikesPos.y
-private alias object.value6 : object.shadowPos
-private alias object.value7 : object.returning
+private alias object.value0  : object.timer
+private alias object.value1  : object.fade
+private alias object.value2  : object.currentSelection
+private alias object.value3  : object.flashTimer
+private alias object.value4  : object.spikesPos.x
+private alias object.value5  : object.spikesPos.y
+private alias object.value6  : object.optionCount
+private alias object.value7  : object.targetXPos
+private alias object.value8  : object.sonicPos.x
+private alias object.value9  : object.sonicPos.y
+private alias object.value10 : object.heldLastFrame
+private alias object.value11 : object.handleScroll
+
+public alias object[1023].value46 : phobos.currentUpdate
 
 // States
-private alias 0 : MAIN_INIT
-private alias 1 : MAIN_FADEIN
-private alias 2 : MAIN_CONTROLS
-private alias 3 : MAIN_FLASHOPTION
-private alias 4 : MAIN_CASEDEPENDANT
-private alias 5 : MAIN_RETURNING
+private alias 0 : MAINMENU_STATE_STATE_INIT
+private alias 1 : MAINMENU_STATE_STATE_FADEIN
+private alias 2 : MAINMENU_STATE_RETURNING
+private alias 3 : MAINMENU_STATE_CONTROLS
+private alias 4 : MAINMENU_STATE_FLASHOPTION
+private alias 5 : MAINMENU_STATE_TRANSITIONMENU
+private alias 6 : MAINMENU_STATE_BACKTOTITLE
+
+public alias 255 : MENUS_STATE_NONE
 
 // Options
-private alias 0 : MAIN_START
-private alias 1 : MAIN_EXTRAS
-private alias 2 : MAIN_OPTIONS
-private alias 3 : MAIN_EXIT
+public alias 0 : MAINMENU_START
+public alias 1 : MAINMENU_OBFUSCATEDV
+public alias 2 : MAINMENU_TIMEATTACK
+public alias 3 : MAINMENU_ACHIEVEMENTS
+public alias 4 : MAINMENU_OPTIONS
+public alias 5 : MAINMENU_OBFUSCATEDM
+public alias 6 : MAINMENU_MODS
+public alias 7 : MAINMENU_EXIT
 
 // Ink Effects
 public alias 0 : INK_NONE
@@ -44,11 +57,47 @@ public alias 1 : FLIP_X
 public alias 2 : FLIP_Y
 public alias 3 : FLIP_XY
 
+// Priority
+public alias 0 : PRIORITY_BOUNDS
+public alias 1 : PRIORITY_ACTIVE
+public alias 2 : PRIORITY_ALWAYS
+public alias 3 : PRIORITY_XBOUNDS
+public alias 4 : PRIORITY_XBOUNDS_DESTROY
+public alias 5 : PRIORITY_INACTIVE
+public alias 6 : PRIORITY_BOUNDS_SMALL
+public alias 7 : PRIORITY_ACTIVE_SMALL
+
 // Game Mode Aliases
-private alias 0 : MODE_NOSAVE
+public alias 0 : MODE_NOSAVE
+public alias 1 : MODE_SAVEGAME
+public alias 2 : MODE_TIMEATTACK
+
+// Player List Pos Aliases
+public alias 0 : PLAYER_SONIC_A
+public alias 1 : PLAYER_TAILS_A
+public alias 2 : PLAYER_KNUCKLES_A
+public alias 3 : PLAYER_SONIC_TAILS_A
+public alias 4 : PLAYER_KNUCKLES_TAILS_A
+public alias 5 : PLAYER_AMY_A
+public alias 6 : PLAYER_AMY_TAILS_A
 
 // Save Select Aliases
 private alias object.value13 : object.arrowFlash
+
+// Save Select & Time Attack aliases
+private alias object.value28 : object.returning
+private alias object.value29 : object.spikeOffset
+
+// Background Aliases
+public alias object.value1 : bg.loopClouds
+public alias object.value2 : bg.skyOffset
+public alias object.value3 : bg.cloudOffset
+
+// String Aliases
+public alias object.value0 : string.subtype
+
+// SaveRAM aliases
+public alias 261 : SAVE_BUTTONMODE
 
 
 // ========================
@@ -56,415 +105,945 @@ private alias object.value13 : object.arrowFlash
 // ========================
 
 event ObjectUpdate
-	options.gameMode = MODE_NOSAVE
-	options.stageSelectFlag = false
-	stage.debugMode = false
+	phobos.currentUpdate = 2
+
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos7 = checkResult
+
+	object.targetXPos = object.currentSelection
+#platform: USE_STANDALONE
+	if object.currentSelection >= MAINMENU_OBFUSCATEDM
+		object.targetXPos--
+	end if
+#endplatform
+#platform: USE_ORIGINS
+	if phobos.currentUpdate == 2
+		if object.currentSelection >= MAINMENU_OBFUSCATEDM
+			object.targetXPos--
+		end if
+	end if
+#endplatform
+	if phobos.currentUpdate == 2
+		if object.currentSelection >= MAINMENU_OBFUSCATEDV
+			object.targetXPos--
+		end if
+	end if
+	object.targetXPos *= 190
+	object.targetXPos <<= 16
+
+	if object.handleScroll == true
+		temp0 = object.targetXPos
+		temp0 -= object.xpos
+		temp0 /= 8
+
+		if object.speed == 0
+			temp1 = temp0
+			Abs(temp1)
+			if temp1 > 0x1000
+				object.xpos += temp0
+
+				temp1 = temp0
+				temp1 /= 2
+				object[2].xpos += temp1
+			else
+				object.xpos = object.targetXPos
+			end if
+		end if
+	end if
 
 	switch object.state
-	case MAIN_INIT
-		if object.returning == false
-			object.fade = 256
-			object.state++
-			object.spikesPos.y = screen.ysize
+	case MAINMENU_STATE_STATE_INIT
+		object.fade = 256
+		object.state++
+		object.spikesPos.y = 0
 
-			PlayMusic(0)
-			SetScreenFade(0, 0, 0, 255)
-			if stage.lastMenu == 1
-				ResetObjectEntity(0, TypeName[Save Select], 0, 0, 0)
-			end if
-			if stage.lastMenu == 2
-				ResetObjectEntity(0, TypeName[Time Attack], 0, 0, 0)
-			end if
-		else
-			object.spikesPos.y = screen.ysize
-			object.spikesPos.y += 34
-			camera[0].xpos = screen.xsize
-			object.state = MAIN_RETURNING
-		end if
-		options.physicalControls = true
+		PlayMusic(0)
+
+		temp0 = saveRAM[SAVE_BUTTONMODE]
+		temp0 *= 21
+		temp0++
+		EditFrame(31, 0, 0, 20, 20, 22, temp0)			// [B]
+		EditFrame(33, -20, 0, 20, 20, 1, temp0)			// [A]
 		break
 
-	case MAIN_FADEIN
+	case MAINMENU_STATE_STATE_FADEIN
 		object.fade -= 8
 		if object.fade < 7
 			object.fade = 0
-			object.state++
+			object.state = MAINMENU_STATE_CONTROLS
 		end if
 		break
 
-	case MAIN_CONTROLS
-		camera[0].xpos = 0
+	case MAINMENU_STATE_CONTROLS
+		object[26].xpos = screen.xcenter
+		object[26].yvel = 0
+		if string[26].subtype != object.currentSelection
+			temp0 = 248
+			temp0 <<= 16
 
+			temp1 = temp0
+			temp1 -= object[26].ypos
+			temp1 /= 2
+
+			object[26].ypos += temp1
+
+			Abs(temp1)
+			if temp1 < 0x1000
+				string[26].subtype = object.currentSelection
+			end if
+		else
+			temp0 = 240
+			temp0 <<= 16
+			if object[26].ypos > temp0
+				object[26].ypos = temp0
+			end if
+
+			temp0 = 226
+			temp0 <<= 16
+
+			temp1 = temp0
+			temp1 -= object[26].ypos
+			temp1 /= 8
+
+			object[26].ypos += temp1
+		end if
+		object[26].propertyValue = 0
+
+		// Handle Touch Controls
 		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
+		arrayPos0 = checkResult
+
+		temp7 = touchscreen[arrayPos0].xpos
+
+		if temp7 <= 0
+			temp7 = 0
 		end if
 
-		if options.physicalControls == false
-			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-			if checkResult > -1
-				object.currentSelection = 47
+		if temp7 >= screen.xsize
+			temp7 = screen.xsize
+		end if
 
-				temp0 = screen.xsize
-				temp0 -= 125
-				
-				temp1 = temp0
-				temp1 += 186
-				CheckTouchRect(temp0, 20, temp1, 60)
-				if checkResult > -1
-					object.currentSelection = MAIN_START
+		if checkResult == -1
+			arrayPos6 = temp7
+		end if
+
+		if arrayPos6 <= 0
+			arrayPos6 = temp7
+		end if
+
+		if arrayPos6 >= screen.xsize
+			arrayPos6 = temp7
+		end if
+
+		temp6 = checkResult
+
+		if checkResult > -1
+			if temp7 > 0
+				if temp7 < screen.xsize
+					object.speed = temp7
+					object.speed -= arrayPos6
+					object.speed <<= 16
+
+					// Max speed of 48 pixels 
+					if object.speed < -0x300000
+						object.speed = -0x300000
+					end if
+					if object.speed > 0x300000
+						object.speed = 0x300000
+					end if
+
+					object.xpos -= object.speed
+
+					temp1 = object.speed
+					temp1 /= 2
+					object[2].xpos -= temp1
+
+					object.currentSelection = object.xpos
+					object.currentSelection >>= 16
+					object.currentSelection += 95
+					object.currentSelection /= 190
+
+					if object.currentSelection < MAINMENU_START
+						object.currentSelection = MAINMENU_START
+					end if
+					if phobos.currentUpdate == 2
+						if object.currentSelection > MAINMENU_START
+							object.currentSelection++
+						end if
+					end if
+#platform: USE_STANDALONE
+					if object.currentSelection > MAINMENU_OPTIONS
+						object.currentSelection++
+					end if
+#endplatform
+#platform: USE_ORIGINS
+					if phobos.currentUpdate == 2
+						if object.currentSelection > MAINMENU_OPTIONS
+							object.currentSelection++
+						end if
+					end if
+#endplatform
+					if object.currentSelection > MAINMENU_EXIT
+						object.currentSelection = MAINMENU_EXIT
+					end if
 				end if
+			end if
 
-				CheckTouchRect(temp0, 65, temp1, 105)
-				if checkResult > -1
-					object.currentSelection = MAIN_EXTRAS
+			arrayPos6 = temp7
+		else
+			temp0 = -25
+			temp0 <<= 16
+			if object.xpos < temp0
+				object.speed = -0x8000
+			end if
+
+			temp0 = MAINMENU_EXIT
+#platform: USE_STANDALONE
+			if temp0 > MAINMENU_OPTIONS
+				// Skip Missions
+				temp0--
+			end if
+#endplatform
+#platform: USE_ORIGINS
+			if phobos.currentUpdate == 2
+				if temp0 > MAINMENU_OPTIONS
+					// Skip Missions
+					temp0--
 				end if
-
-				CheckTouchRect(temp0, 110, temp1, 145)
-				if checkResult > -1
-					object.currentSelection = MAIN_OPTIONS
+			end if
+#endplatform
+			if phobos.currentUpdate == 2
+				if temp0 > MAINMENU_START
+					// Skip ???
+					temp0--
 				end if
+			end if
+			temp0 *= 190
+			temp0 += 25
+			temp0 <<= 16
+			if object.xpos > temp0
+				object.speed = 0x8000
+			end if
 
-				CheckTouchRect(temp0, 150, temp1, 185)
-				if checkResult > -1
-					object.currentSelection = MAIN_EXIT
-				end if
-			else
-				options.physicalControls = true
-
-				if object.currentSelection != 47
-					object.state++
-					object.timer = 0
-					object.flashTimer = 0
-					PlaySfx(SfxName[Menu Select], 0)
-					if object.currentSelection == MAIN_EXIT
-						StopMusic()
+			if object.speed != 0
+				if object.speed > 0
+					object.speed -= 0x8000
+					if object.speed <= 0
+						object.speed = 0
 					end if
 				else
-					object.currentSelection = MAIN_START
+					object.speed += 0x8000
+					if object.speed >= 0
+						object.speed = 0
+					end if
+				end if
+
+				object.xpos -= object.speed
+
+				temp1 = object.speed
+				temp1 /= 2
+				object[2].xpos -= temp1
+
+				object.currentSelection = object.xpos
+				object.currentSelection >>= 16
+				object.currentSelection += 95
+				object.currentSelection /= 190
+
+				if object.currentSelection < MAINMENU_START
+					object.currentSelection = MAINMENU_START
+				end if
+				if phobos.currentUpdate == 2
+					if object.currentSelection > MAINMENU_START
+						object.currentSelection++
+					end if
+				end if
+#platform: USE_STANDALONE
+				if object.currentSelection > MAINMENU_OPTIONS
+					object.currentSelection++
+				end if
+#endplatform
+#platform: USE_ORIGINS
+				if phobos.currentUpdate == 2
+					if object.currentSelection > MAINMENU_OPTIONS
+						object.currentSelection++
+					end if
+				end if
+#endplatform
+				if object.currentSelection > MAINMENU_EXIT
+					object.currentSelection = MAINMENU_EXIT
 				end if
 			end if
 		end if
 
-		if keyPress[0].up == true
-			options.physicalControls = true
-			object.currentSelection--
-			object.currentSelection &= MAIN_EXIT
-			object.shadowPos = 0
+		if object.speed == 0
+			temp0 = object.targetXPos
+			temp0 -= object.xpos
+			Abs(temp0)
+			if temp0 < 0x80000
+				temp0 = screen.xcenter
+				temp0 -= 77
+				temp1 = temp0
+				temp1 += 153
 
-			PlaySfx(SfxName[Score Add], false)
-		end if
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, temp0)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, temp1)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 84)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 212)
+				temp2 &= checkResult
+				if temp2 == true
+					keyPress[0].start = true
+				end if
 
-		if keyPress[0].down == true
-			options.physicalControls = true
-			object.currentSelection++
-			object.currentSelection &= MAIN_EXIT
-			object.shadowPos = 0
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, 0)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, 96)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 34)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 60)
+				temp2 &= checkResult
+				if temp2 == true
+					keyPress[0].buttonB = true
+				end if
 
-			PlaySfx(SfxName[Score Add], false)
-		end if
-
-		temp0 = keyPress[0].start
-		temp0 |= keyPress[0].buttonA
-		if temp0 == true
-			if object.currentSelection != 47
-				options.physicalControls = true
-
-				object.state++
-				PlaySfx(SfxName[Menu Select], false)
-				if object.currentSelection == MAIN_EXIT
-					StopMusic()
+				temp3 = screen.xsize
+				temp3 -= 96
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, temp3)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, screen.xsize)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 34)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 60)
+				temp2 &= checkResult
+				if temp2 == true
+					keyPress[0].buttonA = true
 				end if
 			end if
-		end if
 
-		object.shadowPos++
-		if object.shadowPos >= 4
-			object.shadowPos = 4
+			if keyPress[0].left == true
+#platform: USE_STANDALONE
+				if object.currentSelection == MAINMENU_MODS
+					// Skip Missions
+					object.currentSelection--
+				end if
+#endplatform
+#platform: USE_ORIGINS
+				if phobos.currentUpdate == 2
+					if object.currentSelection == MAINMENU_MODS
+						// Skip Missions
+						object.currentSelection--
+					end if
+				end if
+#endplatform
+				if phobos.currentUpdate == 2
+					if object.currentSelection == MAINMENU_TIMEATTACK
+						// Skip ???
+						object.currentSelection--
+					end if
+				end if
+				
+				object.currentSelection--
+				if object.currentSelection < 0
+					object.currentSelection = object.optionCount
+					object.currentSelection--
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].right == true
+#platform: USE_STANDALONE
+				if object.currentSelection == MAINMENU_OPTIONS
+					// Skip Missions
+					object.currentSelection++
+				end if
+#endplatform
+#platform: USE_ORIGINS
+				if phobos.currentUpdate == 2
+					if object.currentSelection == MAINMENU_OPTIONS
+						// Skip Missions
+						object.currentSelection++
+					end if
+				end if
+#endplatform
+				if phobos.currentUpdate == 2
+					if object.currentSelection == MAINMENU_START
+						// Skip ???
+						object.currentSelection++
+					end if
+				end if
+
+				object.currentSelection++
+				object.currentSelection %= object.optionCount
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			temp0 = keyPress[0].start
+			temp0 |= keyPress[0].buttonA
+			if temp0 == true
+				if object.currentSelection != MENUS_STATE_NONE
+					object.state++
+					PlaySfx(SfxName[Beep 4], false)
+				end if
+			end if
+			
+			if keyPress[0].buttonB == true
+				PlaySfx(SfxName[Kshink], false)
+				object.state = MAINMENU_STATE_BACKTOTITLE
+			end if
 		end if
 		break
 
-	case MAIN_FLASHOPTION
+	case MAINMENU_STATE_FLASHOPTION
+		object[26].yvel += 0x1000
+		object[26].ypos += object[26].yvel
+
+		if object.currentSelection == MAINMENU_EXIT
+			object.animationTimer++
+			if object.timer == 0
+				PlaySfx(SfxName[Outta Here], false)
+			end if
+		end if
+
 		object.flashTimer++
-		object.flashTimer %= 6
+		object.flashTimer %= 8
 
 		object.timer++
-		if object.timer >= 36
+		if object.timer >= 24
+			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 			object.flashTimer = 0
 			object.timer = 0
 			object.state++
-		end if
 
-		menu1.selection = 0
-		menu2.selection = 0
+			switch object.currentSelection
+			case MAINMENU_TIMEATTACK
+				LoadPalette("TimeAttackIcons.act", 2, 0, 0, 256)
+				break
+				
+			case MAINMENU_OPTIONS
+				LoadPalette("OptionsIcons.act", 2, 0, 0, 256)
+				break
+
+			end switch
+		end if
 		break
 
-	case MAIN_CASEDEPENDANT
+	case MAINMENU_STATE_TRANSITIONMENU
 		switch object.currentSelection
-		case MAIN_START
-			object.spikesPos.y -= 8
-			if object.spikesPos.y <= 0
-				ResetObjectEntity(0, TypeName[Save Select], 0, 0, 0)
-				object[0].currentSelection = 1
-				object[0].rotation = 256
-				object[0].flashTimer = object[1].flashTimer
-				object[0].arrowFlash = object[1].arrowFlash
+		default
+			object[1].type = TypeName[Save Select]
+			object[1].type += object.currentSelection
+			object[1].priority = PRIORITY_ACTIVE
+			object[1].state = MENUS_STATE_NONE
+			object[1].drawOrder = 4
 
-				ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
-			end if
-			temp0 = screen.ysize
-			temp0 -= 32
-			if object.spikesPos.y == temp0
-				ResetObjectEntity(1, TypeName[Save Select], 1, 0, 0)
-				object[1].state = 47
-				object[1].drawOrder = 4
+			if object.currentSelection == MAINMENU_START
 				object[1].currentSelection = 1
-				object[1].rotation = 256
 			end if
-			if object.spikesPos.y <= temp0
-				screen.yoffset = object.spikesPos.y
 
-				object[1].flashTimer++
-				object[1].flashTimer %= 12
-
-				object[1].arrowFlash++
-				object[1].arrowFlash %= 32
+			temp0 = screen.ycenter
+			temp0 /= 2
+			temp0 += screen.ysize
+			temp0 /= 2
+			temp0 <<= 16
+			if object.ypos <= temp0
+				object.yvel += 0x8000
+			else
+				object.yvel -= 0x8000
 			end if
-			break
+			object.ypos += object.yvel
+			object[2].ypos += object.yvel
 
-		case MAIN_EXTRAS
-			object.spikesPos.y -= 8
-			if object.spikesPos.y <= 0
-				ResetObjectEntity(0, TypeName[Extras], 0, 0, 0)
-				object[0].flashTimer = object[1].flashTimer
-				object[0].arrowFlash = object[1].arrowFlash
+			object.spikesPos.y = object.ypos
+			object.spikesPos.y >>= 16
+
+			temp0 = screen.ycenter
+			temp0 /= 2
+			temp0 += screen.ysize
+			if object.spikesPos.y >= temp0
+				CopyObject(0, 1, 1)
+				object[0].state = MAINMENU_STATE_CONTROLS
+				object[0].drawOrder = 3
+				object[0].spikesPos.y = 0
+				object[0].ypos = temp0
+				object[0].ypos <<= 16
 
 				ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 			end if
-			temp0 = screen.ysize
-			temp0 -= 32
-			if object.spikesPos.y == temp0
-				ResetObjectEntity(1, TypeName[Extras], 1, 0, 0)
-				object[1].state = 47
-				object[1].drawOrder = 4
-			end if
-			if object.spikesPos.y <= temp0
-				screen.yoffset = object.spikesPos.y
 
-				object[1].flashTimer++
-				object[1].flashTimer %= 12
-			end if
+			object[1].ypos = object[0].ypos
 			break
 
-		case MAIN_OPTIONS
-			object.spikesPos.y -= 8
-			if object.spikesPos.y <= 0
-				ResetObjectEntity(0, TypeName[Options], 0, 0, 0)
-				object[0].alpha = object[1].alpha
+		case MAINMENU_EXIT
+			object.animationTimer++
+			if object.animationTimer == 66
+				object[255].xvel = 0x10000
+				object[255].yvel = -0x58000
 
-				ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
-			end if
-			temp0 = screen.ysize
-			temp0 -= 32
-			if object.spikesPos.y == temp0
-				ResetObjectEntity(1, TypeName[Options], 1, 0, 0)
-				object[1].state = 47
-				object[1].drawOrder = 4
-			end if
-			if object.spikesPos.y <= temp0
-				screen.yoffset = object.spikesPos.y
+				object[255].xpos += object[255].xvel
+				object[255].ypos += object[255].yvel
+			else
+				if object.animationTimer > 66
+					object[255].yvel += 0x3800
 
-				if object[1].alpha < 250
-					object[1].alpha += 8
-				else
-					object[1].alpha = 255
+					object[255].xpos += object[255].xvel
+					object[255].ypos += object[255].yvel
 				end if
 			end if
+
+			if object.animationTimer >= 100
+				music.volume -= 2
+				object.fade += 4
+				if object.fade >= 320
+					CallNativeFunction(ExitGame)
+				end if
+			end if
+
+			object.yvel += 0x400
+			object.ypos += object.yvel
+			object[2].ypos += object.yvel
+
+			temp0 = object.yvel
+			temp0 >>= 16
+			object.spikesPos.y -= temp0
 			break
 
-		case MAIN_EXIT
-			object.spikesPos.y -= 6
-			if object.spikesPos.y <= -48
-				CallNativeFunction(ExitGame)
-			end if
-			break
-			
 		end switch
 		break
 
-	case MAIN_RETURNING
-		camera[0].xpos = object[0].spikesPos.x
-		FlipSign(camera[0].xpos)
-		camera[0].xpos += screen.xsize
-		camera[0].xpos += 80
+	case MAINMENU_STATE_BACKTOTITLE
+		object.fade += 8
+		if object.fade >= 320
+#platform: USE_ORIGINS
+			game.titleMode = 1
+#endplatform
 
-		if camera[0].xpos <= 0
-			ResetObjectEntity(0, TypeName[Main Menu], 0, 0, 0)
-			camera[0].xpos = 0
-			object[0].fade = 0
-			object[0].state = MAIN_CONTROLS
-			object[0].spikesPos.x = object[1].spikesPos.x
-			object[0].spikesPos.y = screen.ysize
-			object[0].rotation = object[1].rotation
-			object[0].currentSelection = object[1].currentSelection
-
-			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+			stage.activeList = PRESENTATION_STAGE
+			stage.listPos = 0
+			LoadStage()
 		end if
 
-		if camera[0].xpos <= 80
-			temp0 = screen.ysize
-			temp0 += 4
-			if object.spikesPos.y <= temp0
-				object.spikesPos.y = screen.ysize
-			else
-				object.spikesPos.y -= 4
-			end if
-		end if
+		music.volume -= 4
 		break
-		
+
+	case MENUS_STATE_NONE
+		temp7 = saveRAM[SAVE_BUTTONMODE]
+		temp7 *= 21
+		temp7++
+		EditFrame(31, 0, 0, 20, 20, 22, temp7)			// [B]
+		EditFrame(33, -20, 0, 20, 20, 1, temp7)			// [A]
+		break
+
 	end switch
 
-	object.drawOrder = 4
-	object.rotation += 2
-	object.rotation &= 511
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
 
-	object.spikesPos.x++
-	object.spikesPos.x %= 156
+	object.angle += 2
+	object.angle &= 511
+
+	object.heldLastFrame = arrayPos7
+	if object.type == TypeName[Main Menu]
+		object.handleScroll = true
+	end if
 end event
 
 
 event ObjectDraw
-	temp0 = object[0].spikesPos.x
-	temp0 -= 80
-	DrawRect(0, 0, temp0, screen.ysize, 0xF8, 0xF8, 0xF8, 0xFF)
-
-	temp0 = 49
-	temp0 -= camera[0].xpos
-	if screen.xsize <= 320
-		temp0 -= 12
-	end if
-	DrawSpriteScreenFX(3, FX_ROTATE, temp0, 44)				// Rotating Circle
-
-	temp0 = camera[0].xpos
-	FlipSign(temp0)
-	if screen.xsize <= 384
-		temp0 -= 30
-
-		if screen.xsize <= 320
-			temp0 -= 30
-		end if
-	end if
-	DrawSpriteScreenXY(2, temp0, screen.ysize)				// Sonic
-
-	temp3 = screen.xsize
-	temp3 -= camera[0].xpos
-	DrawSpriteScreenXY(1, temp3, 0)						// Blue Slant
-
-	object.alpha = 160
 	object.inkEffect = INK_ALPHA
+	object.alpha = 128
+	
+	temp7 = object.angle
 
-	temp2 = object.shadowPos
-	temp2 /= 2
+	object.optionCount = MAINMENU_EXIT
+	object.optionCount++
 
-	temp0 = object.currentSelection
-	temp0 += 8
+	arrayPos0 = 0
+	while arrayPos0 < object.optionCount
+#platform: USE_STANDALONE
+		if arrayPos0 == MAINMENU_OBFUSCATEDM
+			arrayPos0++
+		end if
+#endplatform
+#platform: USE_ORIGINS
+		if phobos.currentUpdate == 2
+			if arrayPos0 == MAINMENU_OBFUSCATEDM
+				arrayPos0++
+			end if
+		end if
+#endplatform
+		if phobos.currentUpdate == 2
+			if arrayPos0 == MAINMENU_OBFUSCATEDV
+				arrayPos0++
+			end if
+		end if
 
-	temp1 = screen.xsize
-	temp1 -= camera[0].xpos
-	temp1 += temp2
-	DrawSpriteScreenFX(temp0, FX_INK, temp1, temp2)				// Highlighted Text Shadow
+		CheckEqual(object.currentSelection, arrayPos0)
+		temp0 = checkResult
+		CheckLower(object.flashTimer, 4)
+		temp0 &= checkResult
+		CheckNotEqual(object.currentSelection, arrayPos0)
+		temp0 |= checkResult
+		if temp0 == true
+			if object.currentSelection == arrayPos0
+				temp2 = 0x18
 
-	temp0 -= 4
-	DrawSpriteScreenXY(temp0, temp3, 0)					// Highlighted Text
+				temp5 = temp2
+				temp5 <<= 16
+				temp0 = temp2
+				temp0 <<= 8
 
-	// Hide the text if the flash timer is at a certain point
-	if object.flashTimer >= 3
-		temp2 = object.currentSelection
-		temp2++
-		temp2 *= 12
-		FlipSign(temp2)
-		temp2 += screen.xsize
-		temp2 -= 93
+				temp5 += temp0
+				temp5 += temp2
 
-		temp1 = object.currentSelection
-		temp1++
-		temp1 *= 32
-		temp1 /= 3
+				SetPaletteEntry(0, 1, temp5)
+			end if
 
-		temp0 = object.currentSelection
-		temp0++
-		temp0 *= 32
-		temp0 += temp1
-		temp0 -= 9
-		DrawRect(temp2, temp0, screen.xsize, 20, 0x20, 0x60, 0xC0, 0xFF)
-	end if
+			Sin(temp2, temp7)
+			temp2 /= 64
+
+			temp0 = arrayPos0
+			if phobos.currentUpdate == 2
+				if arrayPos0 > MAINMENU_START
+					temp0--
+				end if
+			end if
+#platform: USE_STANDALONE
+			if arrayPos0 > MAINMENU_OBFUSCATEDM
+				temp0--
+			end if
+#endplatform
+#platform: USE_ORIGINS
+			if phobos.currentUpdate == 2
+				if arrayPos0 > MAINMENU_OBFUSCATEDM
+					temp0--
+				end if
+			end if
+#endplatform
+			temp0 *= 190
+			temp0 += screen.xcenter
+			temp1 = object.xpos
+			temp1 >>= 16
+			temp0 -= temp1
+
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 /= 2
+			FlipSign(temp1)
+			temp1 += temp2
+			temp1 += 93
+
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
+			temp2 -= 80
+			if object[0].spikesPos.y > temp2
+				temp1 = -125
+			end if
+
+			DrawSpriteScreenFX(2, FX_INK, temp0, temp1)	// Option Slab
+
+			SetPaletteEntry(0, 1, 0x000000)
+
+			if object.currentSelection == arrayPos0
+				temp2 = 11
+			else
+				temp2 = 3
+			end if
+			temp2 += arrayPos0
+			DrawSpriteScreenXY(temp2, temp0, temp1)		// Text
+
+			temp2 = temp0
+			temp2 -= 55
+			temp3 = temp1
+			temp3 += 6
+			temp5 = screen.xsize
+			temp5 -= 60
+			DrawRect(temp2, temp3, 110, 79, 0xE0, 0xE0, 0xE0, 0xFF)
+
+			temp2 = 19
+			temp2 += arrayPos0
+			DrawSpriteScreenXY(temp2, temp0, temp1)		// Icon
+
+			if arrayPos0 == MAINMENU_EXIT
+				temp2 = object[255].xpos
+				temp2 >>= 16
+				temp0 += temp2
+
+				temp2 = object[255].ypos
+				temp2 >>= 16
+				temp1 += temp2
+
+				if object.animationTimer < 36
+					temp2 = object.animationTimer
+					temp2 /= 12
+					temp2 &= 1
+				else
+					if object.animationTimer < 66
+						temp2 = 2
+					else
+						temp2 = 3
+					end if
+				end if
+				temp2 += 27
+				DrawSpriteScreenXY(temp2, temp0, temp1)
+
+				object.sonicPos.x = temp0
+				object.sonicPos.y = temp1
+			end if
+		end if
+
+		temp7 += 128
+		arrayPos0++
+	loop
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 /= 3
+	temp1 += 33
+	DrawSpriteScreenXY(1, screen.xcenter, temp1)	// "MAIN MENU"
+
+	LoadSpriteSheet("Menu/Buttons.gif")
+	SetActivePalette(7, 0, screen.ysize)
+
+	temp1 += 4
+	DrawSpriteScreenXY(31, 12, temp1)		// [B] Back
+	DrawSpriteScreenXY(32, 12, temp1)
+
+	temp0 = screen.xsize
+	temp0 -= 12
+	DrawSpriteScreenXY(33, temp0, temp1)	// [A] Confirm
+	DrawSpriteScreenXY(34, temp0, temp1)
+
+	LoadSpriteSheet("Menu/MainMenu.gif")
+	SetActivePalette(0, 0, screen.ysize)
 
 	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= screen.xsize
 	arrayPos0 /= 2
-	arrayPos0 -= 78
+
+	object.direction = FLIP_Y
+
+	temp0 = object.xpos
+	temp0 /= 2
+	temp0 >>= 16
+	arrayPos0 -= temp0
+
 	temp0 = screen.xsize
 	temp0 += 78
 	while arrayPos0 <= temp0
-		if object.state > MAIN_INIT
-			DrawSpriteScreenXY(0, arrayPos0, object.spikesPos.y)	// Spikes
+		if object.state > MAINMENU_STATE_STATE_INIT
+			temp1 = object.ypos
+			temp1 >>= 16
+			FlipSign(temp1)
+			temp1 /= 8
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
+
+			temp2 = arrayPos0
+			temp2 -= 10
+			temp1 = object.ypos
+			temp1 >>= 16
+			FlipSign(temp1)
+			temp1 += screen.ysize
+			temp1 -= 4
+			DrawSpriteScreenXY(0, temp2, temp1)		// Bottom Spikes
 		end if
-		arrayPos0 += 78
+		arrayPos0 += 20
 	loop
 
-	if object.state > MAIN_INIT
-		temp0 = screen.ysize
-		temp0 *= 2
-		DrawRect(0, object.spikesPos.y, screen.xsize, temp0, 0xE0, 0xE0, 0x00, 0xFF)
+	temp1 = object.ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 += screen.ysize
+	if object.currentSelection == MAINMENU_EXIT
+		temp2 = screen.ysize
+	else
+		temp2 = 64
+	end if
+	temp1 -= 4
+	DrawRect(0, temp1, screen.xsize, temp2, 0xE0, 0xE0, 0x00, 255)
+
+	if object.currentSelection == MAINMENU_EXIT
+		if object.flashTimer < 4
+			if object.animationTimer < 36
+				temp0 = object.animationTimer
+				temp0 /= 12
+				temp0 &= 1
+			else
+				if object.animationTimer < 66
+					temp0 = 2
+				else
+					temp0 = 3
+				end if
+			end if
+			temp0 += 27
+			DrawSpriteScreenXY(temp0, object.sonicPos.x, object.sonicPos.y)
+		end if
 	end if
 
-	if object.alpha > 2
+	if object.fade > 2
 		SetScreenFade(0, 0, 0, object.fade)
 	end if
 end event
 
 
 event ObjectStartup
-	LoadSpriteSheet("Menu/Main.gif")
+	LoadSpriteSheet("Menu/MainMenu.gif")
 	
-	SpriteFrame(0, -34, 78, 34, 1, 1)		// #0  - Spikes
+	SpriteFrame(0, -26, 20, 26, 1, 1)			// #0  - Spike
+	SpriteFrame(-77, 0, 154, 56, 22, 1)			// #1  - "MAIN MENU"
 
-	SpriteFrame(-164, 0, 164, 240, 80, 1)		// #1  - Blue Slant
+	SpriteFrame(-76, 0, 152, 110, 1, 58)		// #2  - Option Slab
 
-	SpriteFrame(89, -190, 171, 190, 245, 69)	// #2  - Sonic the Hedgehog HIMSELF !!!
-	SpriteFrame(-34, -34, 68, 68, 417, 69)		// #3  - Rotating Circle
+	SpriteFrame(-38, 88, 76, 16, 177, 1)		// #3  - "START"
+	SpriteFrame(-73, 88, 145, 16, 110, 325)		// #4  - "???"
+	SpriteFrame(-69, 88, 138, 16, 177, 18)		// #5  - "TIME ATTACK"
+	SpriteFrame(-74, 88, 149, 16, 177, 35)		// #6  - "ACHIEVEMENTS"
+	SpriteFrame(-51, 88, 102, 16, 177, 52)		// #7  - "OPTIONS"
+	SpriteFrame(-54, 88, 108, 16, 1, 325)		// #8  - "???"
+	SpriteFrame(-32, 88, 64, 16, 231, 69)		// #9  - "MODS"
+	SpriteFrame(-27, 88, 53, 16, 177, 69)		// #10 - "EXIT"
 
-	SpriteFrame(-80, 35, 76, 16, 245, 1)		// #4  - Highlighted START
-	SpriteFrame(-97, 77, 93, 16, 245, 18)		// #5  - Highlighted EXTRAS
-	SpriteFrame(-106, 119, 102, 16, 245, 35)	// #6  - Highlighted OPTIONS
-	SpriteFrame(-57, 161, 53, 16, 245, 52)		// #7  - Highlighted EXIT
+	SpriteFrame(-38, 88, 76, 16, 327, 1)		// #11 - "START" (Highlighted)
+	SpriteFrame(-73, 88, 145, 16, 110, 342)		// #12 - "???" (Highlighted)
+	SpriteFrame(-69, 88, 138, 16, 327, 18)		// #13 - "TIME ATTACK" (Highlighted)
+	SpriteFrame(-74, 88, 149, 16, 327, 35)		// #14 - "ACHIEVEMENTS" (Highlighted)
+	SpriteFrame(-51, 88, 102, 16, 327, 52)		// #15 - "OPTIONS" (Highlighted)
+	SpriteFrame(-54, 88, 108, 16, 1, 342)		// #16 - "???" (Highlighted)
+	SpriteFrame(-32, 88, 64, 16, 381, 69)		// #17 - "MODS" (Highlighted)
+	SpriteFrame(-27, 88, 53, 16, 327, 69)		// #18 - "EXIT" (Highlighted)
 
-	SpriteFrame(-80, 35, 76, 16, 348, 1)		// #8  - START Shadow
-	SpriteFrame(-97, 77, 93, 16, 348, 18)		// #9  - EXTRAS Shadow
-	SpriteFrame(-106, 119, 102, 16, 348, 35)	// #10 - OPTIONS Shadow
-	SpriteFrame(-57, 161, 53, 16, 348, 52)		// #11 - EXIT Shadow
+	SpriteFrame(-54, 7, 108, 77, 1, 169)		// #19 - Start Icon
+	SpriteFrame(-54, 7, 108, 77, 110, 247)		// #20 - ??? Icon
+	SpriteFrame(-54, 7, 108, 77, 110, 169)		// #21 - Time Attack Icon
+	SpriteFrame(-54, 7, 108, 77, 154, 91)		// #22 - Achievements Icon
+	SpriteFrame(-54, 7, 108, 77, 219, 169)		// #23 - Options Icon
+	SpriteFrame(-54, 7, 108, 77, 1, 247)		// #24 - ??? Icon
+	SpriteFrame(-54, 7, 108, 77, 328, 178)		// #25 - Mods Icon
+	SpriteFrame(-54, 7, 108, 77, 263, 91)		// #26 - Exit Icon
 
-	object[0].type = TypeName[Main Menu]
+	SpriteFrame(-15, 27, 31, 39, 372, 91)		// #27 - Sonic Outta Here Frame 1
+	SpriteFrame(-15, 27, 31, 39, 404, 91)		// #28 - Sonic Outta Here Frame 2
+	SpriteFrame(-19, 31, 36, 35, 372, 133)		// #29 - Sonic Outta Here Frame 3
+	SpriteFrame(-19, 31, 36, 46, 409, 131)		// #30 - Sonic Outta Here Frame 4
+	
+	SpriteFrame(0, 0, 20, 20, 22, 1)			// #31 - [B]
+	SpriteFrame(23, 7, 32, 7, 85, 9)			// #32 - "BACK"
+	SpriteFrame(-20, 0, 20, 20, 1, 1)			// #33 - [A]
+	SpriteFrame(-79, 7, 56, 7, 85, 1)			// #34 - "CONFIRM"
 
-	SetMusicTrack("MainMenu.ogg", 0, 106596)
+	SetMusicTrack("MainMenu.ogg", 0, 1573298)
 
-	LoadPalette("Achievements.act", 0, 0, 0, 96)
+	arrayPos0 = 0
+	while arrayPos0 <= 64
+		if arrayPos0 != 13
+			ResetObjectEntity(arrayPos0, TypeName[Blank Object], 0, 0, 0)
+		end if
+		arrayPos0++
+	loop
+
+	switch stage.lastMenu
+	case 0
+		CopyObject(0, 1184, 1023)
+
+		if object[0].type < TypeName[Main Menu]
+			ResetObjectEntity(0, TypeName[Main Menu], 0, 0, 0)
+			object[0].priority = PRIORITY_ACTIVE
+		end if
+
+		CopyObject(1184, 32, 1023)
+		break
+		
+	case 1
+		ResetObjectEntity(0, TypeName[Save Select], 0, 0, 0)
+		object[0].priority = PRIORITY_ACTIVE
+
+		temp0 += screen.ysize
+		object[0].state = MAINMENU_STATE_CONTROLS
+		object[0].drawOrder = 3
+		object[0].spikesPos.y = 0
+
+		object[0].ypos = screen.ycenter
+		object[0].ypos /= 2
+		object[0].ypos += screen.ysize
+		object[0].ypos <<= 16
+
+		object[0].currentSelection = options.saveSlot
+		object[0].currentSelection++
+		if options.gameMode != MODE_SAVEGAME
+			object[0].currentSelection = 0
+		end if
+
+		object[0].returning = true
+
+		PlayMusic(0)
+		break
+		
+	case 2
+		ResetObjectEntity(0, TypeName[Time Attack], 0, 0, 0)
+		object[0].priority = PRIORITY_ACTIVE
+
+		object[0].state = 7
+		object[0].drawOrder = 3
+		object[0].spikesPos.y = 0
+
+		object[0].xpos = screen.xsize
+		object[0].xpos <<= 16
+
+		object[0].ypos = screen.ycenter
+		object[0].ypos /= 2
+		object[0].ypos += screen.ysize
+		object[0].ypos <<= 16
+
+		object[0].returning = true
+		
+		PlayMusic(0)
+		break
+
+	end switch
+
+	stage.lastMenu = 0
+	
+	LoadPalette("ZoneIcon_Pal.act", 1, 0, 0, 256)
+	LoadPalette("TimeAttackIcons.act", 2, 0, 0, 256)
+	LoadPalette("Achievements.act", 7, 0, 0, 256)
+
+	arrayPos0 = 72
+	while arrayPos0 < 96
+		GetPaletteEntry(2, arrayPos0, checkResult)
+		SetPaletteEntry(0, arrayPos0, checkResult)
+		arrayPos0++
+	loop
+
+	SetPaletteEntry(0, 74, 0x202020)
+
+	arrayPos0 = 0
+	while arrayPos0 < 96
+		GetPaletteEntry(0, arrayPos0, checkResult)
+		SetPaletteEntry(1, arrayPos0, checkResult)
+		arrayPos0++
+	loop
 
 	ReadSaveRAM()
-end event
 
-
-// ========================
-// Editor Events
-// ========================
-
-event RSDKDraw
-	DrawSprite(0)
-end event
-
-
-event RSDKLoad
-	LoadSpriteSheet("Global/Items.gif")
-	SpriteFrame(-24, -24, 48, 48, 207, 1)
-	
-	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+	options.gameMode = MODE_NOSAVE
+	player.lives = 3
 end event

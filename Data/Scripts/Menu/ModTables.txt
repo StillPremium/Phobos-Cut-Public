@@ -1,0 +1,16 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Mod Tables Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Tables
+// ========================
+
+public table ModTables_SaveTypesTable[256]
+public table ModTables_SaveSelectPlayers[256]
+public table ModTables_SaveSelectLives[256]
+public table ModTables_ModTypesTable[256]
+public table ModTables_ModIconsSmall[256]
+public table ModTables_ModIconsBig[256]

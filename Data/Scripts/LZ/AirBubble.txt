@@ -176,6 +176,16 @@ event ObjectUpdate
 						player[currentPlayer].drownTimer = 0
 						player[currentPlayer].drownLevel = 0
 
+						if player[currentPlayer].state == Player_State_Dropdash
+							player[currentPlayer].state = Player_State_Air
+						end if
+
+#platform: USE_ORIGINS
+						if player[currentPlayer].state == Player_State_HammerJump
+							player[currentPlayer].state = Player_State_Air
+						end if
+#endplatform
+
 						if player[currentPlayer].state == Player_State_RollJump
 							player[currentPlayer].state = Player_State_Air
 						end if

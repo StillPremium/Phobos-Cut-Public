@@ -9,517 +9,723 @@
 // ========================
 
 private alias object.value0  : object.timer
-private alias object.value1  : object.backSelected
+private alias object.value1  : object.fade
 private alias object.value2  : object.currentSelection
 private alias object.value3  : object.flashTimer
 private alias object.value4  : object.spikesPos.x
 private alias object.value5  : object.spikesPos.y
-private alias object.value6  : object.titlePos.y
-private alias object.value7  : object.gradientAlphaOffset
-private alias object.value8  : object.ach1Offset
-private alias object.value9  : object.ach2Offset
-private alias object.value10 : object.ach3Offset
-private alias object.value11 : object.scrollAmount
-private alias object.value12 : object.scrollingUp
-private alias object.value13 : object.pressedLR
-private alias object.value14 : object.pressedUD
+private alias object.value6  : object.optionCount
+private alias object.value7  : object.targetYPos
+private alias object.value8  : object.fauxYPos
+private alias object.value9  : object.charPos.x
+private alias object.value10 : object.charPos.y
+private alias object.value11 : object.prevTouchPos
+private alias object.value12 : object.heldLastFrame
 
 // States
-private alias 0 : ACHIEVEMENTS_INIT
-private alias 1 : ACHIEVEMENTS_SLIDEIN
-private alias 2 : ACHIEVEMENTS_CONTROLS
-private alias 3 : ACHIEVEMENTS_RETURNING
+private alias 0 : ACHIEVEMENTS_STATE_INIT
+private alias 1 : ACHIEVEMENTS_STATE_FADEIN
+private alias 2 : ACHIEVEMENTS_STATE_RETURNING
+private alias 3 : ACHIEVEMENTS_STATE_CONTROLS
 
-// Selections
-private alias  1 : ACHIEVEMENTS_RAMPRINGACRO
-private alias  2 : ACHIEVEMENTS_SECRETOFMZ
-private alias 10 : ACHIEVEMENTS_BEATTHECLOCK
-private alias 12 : ACHIEVEMENTS_BACK
+// Options
+private alias 0  : ACHIEVEMENTS_RAMPRINGACRO
+private alias 1  : ACHIEVEMENTS_BLASTPROCESSING
+private alias 2  : ACHIEVEMENTS_SECRETOFMZ
+private alias 3  : ACHIEVEMENTS_BLOCKBUSTER
+private alias 4  : ACHIEVEMENTS_RINGKING
+private alias 5  : ACHIEVEMENTS_SECRETOFLZ
+private alias 6  : ACHIEVEMENTS_FLAWLESSPURSUIT
+private alias 7  : ACHIEVEMENTS_BOMBSAWAY
+private alias 8  : ACHIEVEMENTS_HIDDENTRANSPORTER
+private alias 9  : ACHIEVEMENTS_CHAOSCONNOISSEUR
+private alias 10 : ACHIEVEMENTS_ONEFORTHEROAD
+private alias 11 : ACHIEVEMENTS_BEATTHECLOCK
 
-// Game Mode Aliases
-private alias 0 : MODE_NOSAVE
-private alias 1 : MODE_SAVEGAME
-private alias 2 : MODE_TIMEATTACK
-
-// "Ramp Ring Acrobatics" 	- "Without touching the ground, collect all the rings in a trapezoid formation in Green Hill Zone Act 1"
-// "Blast Processing" 		- "Clear Green Hill Zone Act 1 in under 30 seconds"
-// "Secret of Marble Zone" 	- "Travel though a secret room in Marble Zone Act 3"
-// "Block Buster" 		- "Break 16 blocks in a row without stopping"
-// "Ring King" 			- "Collect 200 Rings"
+//// S1 Achievements
+// "Ramp Ring Acrobatics" 		- "Without touching the ground, collect all the rings in a trapezoid formation in Green Hill Zone Act 1"
+// "Blast Processing" 			- "Clear Green Hill Zone Act 1 in under 30 seconds"
+// "Secret of Marble Zone"	 	- "Travel though a secret room in Marble Zone Act 3"
+// "Block Buster" 				- "Break 16 blocks in a row without stopping"
+// "Ring King" 					- "Collect 200 Rings"
 // "Secret of Labyrinth Zone" 	- "Activate and ride the hidden platform in Labyrinth Zone Act 1"
-// "Flawless Pursuit" 		- "Clear the boss in Labyrinth Zone without getting hurt"
-// "Bombs Away" 		- "Defeat the boss in Starlight Zone using only the see-saw bombs"
-// "Hidden Transporter" 	- "Collect 50 Rings and take the hidden transporter path in Scrap Brain Act 2"
-// "Chaos Connoisseur" 		- "Collect all the chaos emeralds"
-// "One For the Road" 		- "As a parting gift, land a final hit on Dr. Eggman's escaping Egg Mobile"
-// "Beat The Clock" 		- "Clear the Time Attack mode in less than 45 minutes"
+// "Flawless Pursuit" 			- "Clear the boss in Labyrinth Zone without getting hurt"
+// "Bombs Away" 				- "Defeat the boss in Starlight Zone using only the see-saw bombs"
+// "Hidden Transporter" 		- "Collect 50 Rings and take the hidden transporter path in Scrap Brain Act 2"
+// "Chaos Connoisseur" 			- "Collect all the chaos emeralds"
+// "One For the Road" 			- "As a parting gift, land a final hit on Dr. Eggman's escaping Egg Mobile"
+// "Beat The Clock" 			- "Clear the Time Attack mode in less than 45 minutes"
+
+//// S2 Achievements
+// "Quick Run" 				- "Complete Emerald Hill Zone Act 1 in under 35 seconds"
+// "100% Chemical Free" 	- "Complete Chemical Plant without going underwater"
+// "Early Bird Special" 	- "Collect all the Chaos Emerald before Chemical Plant"
+// "Superstar" 				- "Complete any act as Super Sonic"
+// "Hit it Big" 			- "Get a jackpot on the Casino Night slot machines"
+// "Bop Non-Stop" 			- "Defeat any boss in 8 consecutive hits without touching the ground"
+// "Perfectionist" 			- "Get a 'Perfect Bonus' by collecting every ring in an act"
+// "A Secret Revealed" 		- "Find and complete Hidden Palace Zone"
+// "Head 2 Head" 			- "Win a 2P Versus game against a friend"
+// "Metropolis Master" 		- "Complete any Metropolis Zone act without getting hurt"
+// "Scrambled Egg" 			- "Defeat Dr. Eggman's Boss Attack mode in under 7 minutes"
+// "Beat The Clock" 		- "Complete the Time Attack mode in less than 45 minutes"
+
+
+// Text Menu Info Type Aliases
+private alias 0 : TEXTINFO_TEXTDATA
+private alias 1 : TEXTINFO_TEXTSIZE
+private alias 2 : TEXTINFO_ROWCOUNT
+
+
+// ========================
+// Function Declaratons
+// ========================
+
+reserve function Achievements_DrawText
+reserve function Achievements_HandleText
+
+
+// ========================
+// Function Definitions
+// ========================
+
+private function Achievements_HandleText
+	Sin(temp2, temp7)
+	temp2 /= 128
+	LoadSpriteSheet("Menu/Text.gif")
+
+	SetupMenu(MENU_1, 0, 3, 2)
+	CallNativeFunction2(GetAchievementName, arrayPos0, MENU_1)
+	AddMenuEntry(MENU_1, " ", true)
+	CallNativeFunction2(GetAchievementDescription, arrayPos0, MENU_1)
+
+	CallFunction(Achievements_DrawText)
+end function
+
+
+private function Achievements_DrawText
+	// This function is called instead of the native menu code to draw a line of text
+	
+	GetTextInfo(temp3, MENU_1, TEXTINFO_ROWCOUNT, 0, 0)
+
+	object.charPos.y = temp1
+	object.charPos.y -= 33
+
+	arrayPos1 = 0
+	while arrayPos1 < temp3
+		GetTextInfo(arrayPos7, MENU_1, TEXTINFO_TEXTSIZE, arrayPos1, 0)
+
+		object.charPos.x = temp0
+		object.charPos.x += 76
+
+		arrayPos2 = 0
+		while arrayPos7 > 0
+			GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos2)
+			
+			SetPaletteEntry(7, 6, 0xE0E0E0)
+			SetPaletteEntry(7, 7, 0xA0A0A0)
+			
+			if object.frame > 0
+				if arrayPos1 <= 1
+					// First two lines, color text yellow
+					SetPaletteEntry(7, 6, 0xE0E000)
+					SetPaletteEntry(7, 7, 0xE0A000)
+				end if
+
+				object.frame += 26
+				DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+				object.frame -= 26
+			end if
+
+			CheckEqual(object.frame, 32)
+			arrayPos6 = checkResult
+			CheckEqual(object.frame, 13)
+			arrayPos6 |= checkResult
+			if arrayPos6 == true
+				arrayPos6 = screen.xsize
+				arrayPos6 -= 20
+				arrayPos6 += temp2
+				if object.charPos.x > arrayPos6
+					object.charPos.x = temp0
+					object.charPos.x += 68
+					object.charPos.y += 8
+				else
+					arrayPos3 = arrayPos2
+					arrayPos4 = false
+					arrayPos5 = object.charPos.x
+					while arrayPos4 == false
+						arrayPos3++
+						object.charPos.x += 8
+						GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos3)
+
+						CheckEqual(object.frame, 32)
+						arrayPos6 = checkResult
+						CheckEqual(object.frame, 13)
+						arrayPos6 |= checkResult
+						CheckEqual(object.frame, 0)
+						arrayPos6 |= checkResult
+						if arrayPos6 == true
+							arrayPos4 = true
+
+							arrayPos6 = screen.xsize
+							arrayPos6 -= 40
+							arrayPos6 += temp2
+							if object.charPos.x > arrayPos6
+								object.charPos.x = temp0
+								object.charPos.x += 68
+								object.charPos.y += 8
+							else
+								object.charPos.x = arrayPos5
+							end if
+						end if
+					loop
+				end if
+			end if
+			
+			object.charPos.x += 8
+			
+			arrayPos2++
+			arrayPos7--
+		loop
+
+		object.charPos.y += 8
+
+		arrayPos1++
+	loop
+
+	SetPaletteEntry(2, 6, 0xE0E0E0)
+	SetPaletteEntry(2, 7, 0xA0A0A0)
+end function
+
 
 // ========================
 // Events
 // ========================
 
 event ObjectUpdate
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos7 = checkResult
+	
+	object.targetYPos = object.currentSelection
+	object.targetYPos *= 100
+	object.targetYPos <<= 16
+
+	temp0 = object.targetYPos
+	temp0 -= object.fauxYPos
+	temp0 /= 8
+
+	if object.speed == 0
+		temp1 = temp0
+		Abs(temp1)
+		if temp1 > 0x1000
+			object.fauxYPos += temp0
+
+			temp1 = temp0
+			temp1 /= 4
+			bg[2].skyOffset += temp1
+			bg[2].cloudOffset += temp1
+		else
+			object.fauxYPos = object.targetYPos
+		end if
+	end if
+
 	switch object.state
-	case ACHIEVEMENTS_INIT
-		object.spikesPos.x = screen.xsize
-		object.spikesPos.x += 34
-		object.titlePos.y = -26
-		object.ach1Offset = screen.xsize
-		object.ach1Offset -= 48
-		object.ach2Offset = object.ach1Offset
-		object.ach3Offset = object.ach1Offset
-		object.scrollingUp = true
+	case ACHIEVEMENTS_STATE_INIT
+		object.fade = 256
 		object.state++
 		break
 
-	case ACHIEVEMENTS_SLIDEIN
-		object.spikesPos.x -= 4
-		temp0 = screen.xsize
-		temp0 += 4
-		if screen.xsize <= 320
-			temp0 += 16
-		end if
-		if object.spikesPos.x < temp0
-			object.spikesPos.x = screen.xsize
-			if screen.xsize <= 320
-				object.spikesPos.x += 16
-			end if
-		end if
-
-		temp0 = screen.xsize
-		temp0 /= 17
-		object.ach1Offset -= temp0
-		if object.ach1Offset < temp0
-			object.ach1Offset = 0
-		end if
-
-		if object.ach1Offset <= 240
-			object.ach2Offset -= temp0
-			if object.ach2Offset < temp0
-				object.ach2Offset = 0
-			end if
-		end if
-
-		if object.ach2Offset <= 240
-			object.ach3Offset -= temp0
-			if object.ach3Offset < temp0
-				object.ach3Offset = 0
-				object.state++
-			end if
-		end if
-
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
-		end if
-
-		object.flashTimer++
-		object.flashTimer %= 12
-		break
-
-	case ACHIEVEMENTS_CONTROLS
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
-		end if
-
-		if options.physicalControls == false
-			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-			if checkResult > -1
-				CheckTouchRect(0, 96, screen.xsize, screen.ysize)
-				if checkResult > -1
-					CheckTouchRect(0, 178, screen.xsize, screen.ysize)
-					if checkResult > -1
-						keyDown[0].down = true
-						if object.pressedUD == false
-							keyPress[0].down |= keyDown[0].down
-						end if
-						object.pressedUD = keyDown[0].down
-					else
-						keyDown[0].up = true
-						if object.pressedUD == false
-							keyPress[0].up |= keyDown[0].up
-							end if
-						object.pressedUD = keyDown[0].up
-					end if
-					object.pressedLR = false
-				else
-					temp0 = object.titlePos.y
-					temp0 += 26
-						
-					CheckTouchRect(5, object.titlePos.y, 67, temp0)
-					if checkResult > -1
-						object.backSelected = true
-						object.pressedLR = false
-						object.pressedUD = false
-					else
-						if object.backSelected == true
-							object.backSelected = false
-						end if
-					end if
-				end if
-			else
-				options.physicalControls = true
-
-				if object.backSelected == true
-					object.state = ACHIEVEMENTS_RETURNING
-				end if
-			end if
-		else
-			object.pressedLR = false
-			object.pressedUD = false
-		end if
-
-		temp0 = object.currentSelection
-		temp0--
-		if object.scrollingUp == true
-			temp0++
-		end if
-
-		if temp0 >= ACHIEVEMENTS_BEATTHECLOCK
-			temp0 = ACHIEVEMENTS_BEATTHECLOCK
-		end if
-		object.scrollAmount = temp0
-		object.scrollAmount *= 80
-		object.scrollAmount += temp0
-		object.scrollAmount += temp0
-
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
-		end if
-
-		if keyPress[0].up == true
-			if object.currentSelection >= ACHIEVEMENTS_RAMPRINGACRO
-				options.physicalControls = true
-				object.scrollingUp = true
-
-				object.currentSelection--
-
-				object.flashTimer = 0
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
-		end if
-
-		if keyPress[0].down == true
-			if object.currentSelection <= ACHIEVEMENTS_BEATTHECLOCK
-				options.physicalControls = true
-				object.scrollingUp = false
-
-				object.currentSelection++
-
-				object.flashTimer = 0
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
-		end if
-
-		if keyPress[0].buttonB == true
-			options.physicalControls = true
-			object.state = ACHIEVEMENTS_RETURNING
+	case ACHIEVEMENTS_STATE_FADEIN
+		object.fade -= 8
+		if object.fade < 7
+			object.fade = 0
+			object.state = ACHIEVEMENTS_STATE_CONTROLS
 		end if
 		break
 
-	case ACHIEVEMENTS_RETURNING
-		object.flashTimer++
-		object.flashTimer %= 12
+	case ACHIEVEMENTS_STATE_RETURNING
+		object.drawOrder = 4
 
-		object.alpha -= 24
+		object[26].yvel += 0x1000
+		object[26].ypos += object[26].yvel
 
-		object.spikesPos.x -= 10
-
-		temp5 = screen.xsize
-		temp5 -= 40
-		if object.spikesPos.x == temp5
-			ResetObjectEntity(1, TypeName[Extras], 1, 0, 0)
-			object[1].drawOrder = 6
-			object[1].state = 47
-			object[1].currentSelection = 1
-			object[1].gradientAlphaOffset = 12
+		object[1].type = TypeName[Main Menu]
+		object[1].priority = PRIORITY_ACTIVE
+		object[1].state = MENUS_STATE_NONE
+		object[1].drawOrder = 3
+		object[1].currentSelection = object.type
+		object[1].currentSelection -= TypeName[Main Menu]
+		object[1].currentSelection--
+		object[1].xpos = object[1].currentSelection
+#platform: USE_STANDALONE
+		if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+			object[1].xpos--
 		end if
-
-		if object.spikesPos.x <= temp5
-			screen.xoffset = object.spikesPos.x
-			screen.xoffset -= screen.xsize
-			object[1].gradientAlphaOffset = 12
-
-			object[1].flashTimer++
-			object[1].flashTimer %= 12
+#endplatform
+#platform: USE_ORIGINS
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+				object[1].xpos--
+			end if
 		end if
+#endplatform
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDV
+				object[1].xpos--
+			end if
+		end if
+		object[1].xpos *= 190
+		object[1].xpos <<= 16
+		object[1].targetYPos = object[1].currentSelection
+		object[1].targetYPos *= 190
+		object[1].targetYPos <<= 16
 
-		if object.spikesPos.x <= 0
-			ResetObjectEntity(0, TypeName[Extras], 0, 0, 0)
-			object[0].flashTimer = object[1].flashTimer
-			object[0].currentSelection = object[1].currentSelection
-			object[0].gradientAlphaOffset = 12
-			screen.xoffset = 0
+		temp0 = screen.ycenter
+		temp0 /= 2
+		temp0 += screen.ysize
+		temp0 /= 2
+		temp0 <<= 16
+		if object.ypos < temp0
+			object.yvel += 0x8000
+
+			temp0 = screen.ycenter
+			temp0 /= 2
+			temp0 <<= 16
+			if object.ypos < temp0
+				bg[2].loopClouds = true
+				bg[2].cloudOffset = 0
+			end if
+		else
+			object.yvel -= 0x8000
+		end if
+		object.ypos += object.yvel
+		object[2].ypos += object.yvel
+
+		object.spikesPos.y = object.ypos
+		object.spikesPos.y >>= 16
+
+		if object.spikesPos.y <= 0
+			CopyObject(0, 1, 1)
+			object[0].state = ACHIEVEMENTS_STATE_CONTROLS
+			object[0].drawOrder = 3
+			object[0].spikesPos.y = 0
+			object[0].ypos = 0
 
 			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 		end if
+
+		object[1].ypos = object[0].ypos
 		break
-		
+
+	case ACHIEVEMENTS_STATE_CONTROLS
+		temp0 = 240
+		temp0 <<= 16
+		if object[26].ypos > temp0
+			object[26].ypos = temp0
+		end if
+
+		temp0 = 226
+		temp0 <<= 16
+
+		temp1 = temp0
+		temp1 -= object[26].ypos
+		temp1 /= 8
+
+		object[26].ypos += temp1
+		object[26].propertyValue = 2
+
+		// Handle Touch Controls
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+
+		arrayPos0 = checkResult
+
+		temp7 = touchscreen[arrayPos0].ypos
+
+		if temp7 <= 0
+			temp7 = 0
+		end if
+
+		if temp7 >= screen.ysize
+			temp7 = screen.ysize
+		end if
+
+		if checkResult == -1
+			object.prevTouchPos = temp7
+		end if
+
+		if object.prevTouchPos <= 0
+			object.prevTouchPos = temp7
+		end if
+
+		if object.prevTouchPos >= screen.ysize
+			object.prevTouchPos = temp7
+		end if
+
+		temp6 = checkResult
+
+		if checkResult > -1
+			if temp7 > 0
+				if temp7 < screen.ysize
+					object.speed = temp7
+					object.speed -= object.prevTouchPos
+					object.speed <<= 16
+
+					// Max speed of 48 pixels 
+					if object.speed < -0x300000
+						object.speed = -0x300000
+					end if
+					if object.speed > 0x300000
+						object.speed = 0x300000
+					end if
+
+					object.fauxYPos -= object.speed
+
+					temp1 = object.speed
+					temp1 /= 4
+					bg[2].skyOffset -= temp1
+					bg[2].cloudOffset -= temp1
+
+					object.currentSelection = object.fauxYPos
+					object.currentSelection >>= 16
+					object.currentSelection += 50
+					object.currentSelection /= 100
+
+					if object.currentSelection < ACHIEVEMENTS_RAMPRINGACRO
+						object.currentSelection = ACHIEVEMENTS_RAMPRINGACRO
+					end if
+					if object.currentSelection > ACHIEVEMENTS_BEATTHECLOCK
+						object.currentSelection = ACHIEVEMENTS_BEATTHECLOCK
+					end if
+				end if
+			end if
+
+			object.prevTouchPos = temp7
+		else
+			temp0 = -25
+			temp0 <<= 16
+			if object.fauxYPos < temp0
+				object.speed = -0x8000
+			end if
+
+			temp0 = ACHIEVEMENTS_BEATTHECLOCK
+			temp0 *= 100
+			temp0 += 25
+			temp0 <<= 16
+			if object.fauxYPos > temp0
+				object.speed = 0x8000
+			end if
+
+			if object.speed != 0
+				if object.speed > 0
+					object.speed -= 0x8000
+					if object.speed <= 0
+						object.speed = 0
+					end if
+				else
+					object.speed += 0x8000
+					if object.speed >= 0
+						object.speed = 0
+					end if
+				end if
+
+				object.fauxYPos -= object.speed
+
+				temp1 = object.speed
+				temp1 /= 4
+				bg[2].skyOffset -= temp1
+				bg[2].cloudOffset -= temp1
+
+				object.currentSelection = object.fauxYPos
+				object.currentSelection >>= 16
+				object.currentSelection += 50
+				object.currentSelection /= 100
+
+				if object.currentSelection < ACHIEVEMENTS_RAMPRINGACRO
+					object.currentSelection = ACHIEVEMENTS_RAMPRINGACRO
+				end if
+				if object.currentSelection > ACHIEVEMENTS_BEATTHECLOCK
+					object.currentSelection = ACHIEVEMENTS_BEATTHECLOCK
+				end if
+			end if
+		end if
+
+		bg[2].loopClouds = false
+
+		if object.speed == 0
+			temp0 = object.targetYPos
+			temp0 -= object.fauxYPos
+			Abs(temp0)
+			if temp0 < 0x80000
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, 0)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, 96)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 34)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 60)
+				temp2 &= checkResult
+				if temp2 == true
+					keyPress[0].buttonB = true
+				end if
+			end if
+
+			if keyPress[0].up == true
+				object.currentSelection--
+				if object.currentSelection < 0
+					object.currentSelection = object.optionCount
+					object.currentSelection--
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].down == true
+				object.currentSelection++
+				object.currentSelection %= object.optionCount
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].buttonB == true
+				PlaySfx(SfxName[Kshink], false)
+				ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+				object.state = ACHIEVEMENTS_STATE_RETURNING
+			end if
+		end if
+		break
+
+	case MENUS_STATE_NONE
+		temp7 = saveRAM[SAVE_BUTTONMODE]
+		temp7 *= 21
+		temp7++
+		EditFrame(282, 0, 0, 20, 20, 22, temp7)			// [B]
+		break
+
 	end switch
 
-	object.rotation += 2
-	object.rotation &= 511
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
 
-	object.spikesPos.y--
-	if object.spikesPos.y < 0
-		object.spikesPos.y = 156
-	end if
+	object.angle += 2
+	object.angle &= 511
+
+	CallNativeFunction(GetAchievementCount)
+	object.optionCount = checkResult
+
+	object.heldLastFrame = arrayPos7
 end event
 
 
 event ObjectDraw
-	SetActivePalette(2, 0, screen.ysize)
 	LoadSpriteSheet("Menu/Achievements.gif")
+	object.inkEffect = INK_ALPHA
+	object.alpha = 128
+	object.direction = FLIP_Y
+	
+	temp7 = object.angle
 
-	if object.propertyValue == 0
-		if object.gradientAlphaOffset > 0
-			object.gradientAlphaOffset--
-		else
-			object.gradientAlphaOffset = 0
-		end if
-
-		GetPaletteEntry(0, 201, temp4)
-		temp1 = temp4
-		temp2 = temp4
-		temp3 = temp4
-
-		temp2 &= 0x00FF00
-		temp3 &= 0x0000FF
-  
-		temp1 >>= 16
-		temp2 >>= 8
-
-		DrawRect(0, 0, screen.xsize, screen.ysize, temp1, temp2, temp3, 0xFF)
-
-		arrayPos0 = 0
-		while arrayPos0 < 255
-			temp0 = arrayPos0
-			temp0 *= 24
-			temp0 += screen.yoffset
-			temp1 = arrayPos0
-			temp1 -= object.gradientAlphaOffset
-			DrawRect(0, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, temp1)
-			arrayPos0 += 2
-		loop
-	end if
-
-	temp0 = screen.xcenter
-	temp0 -= 159
-	if screen.xsize <= 384
-		temp0 = 20
-		if screen.xsize <= 320
-			temp0 = 0
-		end if
-	end if
-	temp1 = camera[0].ypos
-	temp1 += 50
-	temp1 -= object.scrollAmount
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
 
 	arrayPos0 = 0
-	while arrayPos0 < 12
-		if arrayPos0 == 0
-			temp0 -= object.ach1Offset
-		end if
-		if arrayPos0 == 1
-			temp0 -= object.ach2Offset
-		end if
-		if arrayPos0 == 2
-			temp0 -= object.ach3Offset
-		end if
-		if object.state == 47
-			temp0 -= screen.xsize
-		end if
-		if object.state >= ACHIEVEMENTS_SLIDEIN
-			DrawSpriteScreenXY(3, temp0, temp1)					// Achievement Box
+	while arrayPos0 < object.optionCount
+		Sin(temp2, temp7)
+		temp2 /= 128
 
+		temp1 = arrayPos0
+		temp1 *= 100
+		temp1 += screen.ycenter
+		temp0 = object.ypos
+		temp0 >>= 16
+		temp0 /= 2
+		temp0 -= temp6
+		temp1 -= temp0
+
+		temp0 = object.fauxYPos
+		temp0 >>= 16
+		temp1 -= temp0
+		temp1 -= 140
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += temp2
+		temp0 += 30
+
+		temp3 = object.ypos
+		temp3 >>= 16
+		temp3 -= temp6
+		FlipSign(temp3)
+		temp3 -= 24
+
+		temp2 = screen.ycenter
+		temp2 /= 2
+		temp2 += screen.ysize
+		temp2 -= 80
+
+		if temp3 < temp1
+			temp2 = temp0
+			temp3 = temp1
+			temp3 -= 39
 			if object.currentSelection == arrayPos0
-				if object.backSelected == false
-					if object.flashTimer < 6
-						DrawSpriteScreenXY(28, temp0, temp1)		// Achievement Box Outline
-					end if
-				end if
+				temp4 = 0x18
+			else
+				temp4 = 0x00
 			end if
+			temp5 = screen.xsize
+			temp5 -= 60
+			DrawRect(temp2, temp3, temp5, 78, temp4, temp4, temp4, 0x80)
 
+			temp2 += 5
+			temp3 += 6
+			DrawRect(temp2, temp3, 66, 66, 0xE0, 0xE0, 0xE0, 0xFF)
+
+			SetActivePalette(7, 0, screen.ysize)
+			LoadSpriteSheet("Menu/AchievementIcons.gif")
+			temp2 = arrayPos0
+			temp2 += 2
 			CallNativeFunction2(GetAchievement, arrayPos0, 0)
 			if checkResult == false
-				LoadSpriteSheet("Menu/AchGreyIcon.gif")
+				temp2 += 12
 			end if
+			DrawSpriteScreenXY(temp2, temp0, temp1)	// Icon
 
-			temp2 = arrayPos0
-			temp2 += 4
-			DrawSpriteScreenXY(temp2, temp0, temp1)					// Icon
+			CallFunction(Achievements_HandleText)
 
-			CallNativeFunction2(GetAchievement, arrayPos0, 0)
-			if checkResult == false
-				LoadSpriteSheet("Menu/Achievements.gif")
-			end if
+			SetActivePalette(0, 0, screen.ysize)
+		end if
 
-			temp2 = arrayPos0
-			temp2 += 16
-			DrawSpriteScreenXY(temp2, temp0, temp1)					// Name & Description
-		end if
-		if arrayPos0 == 0
-			temp0 += object.ach1Offset
-		end if
-		if arrayPos0 == 1
-			temp0 += object.ach2Offset
-		end if
-		if arrayPos0 == 2
-			temp0 += object.ach3Offset
-		end if
-		if object.state == 47
-			temp0 += screen.xsize
-		end if
-		temp1 += 82
+		temp7 += 64
 		arrayPos0++
 	loop
 
-	if object.propertyValue == 0
-		if object.state >= ACHIEVEMENTS_SLIDEIN
-			temp0 = screen.xcenter
-			if screen.xsize <= 320
-				temp0 += 16
-			end if
-			DrawSpriteScreenXY(1, temp0, object.titlePos.y)				// "ACHIEVEMENTS"
 
-			DrawSpriteScreenXY(2, 5, object.titlePos.y)				// B button + "BACK"
+	LoadSpriteSheet("Menu/Achievements.gif")
+	temp2 = screen.ycenter
+	temp2 /= 2
+	temp2 += screen.ysize
 
-			if object.backSelected == true
-				if object.flashTimer < 6
-					DrawRect(5, object.titlePos.y, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-					DrawRect(5, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp2
+	FlipSign(temp1)
+	temp1 /= 3
+	temp1 += 33
+	if temp1 <= 64
+		DrawSpriteScreenXY(1, screen.xcenter, temp1)	// "ACHIEVEMENTS"
+		
+		LoadSpriteSheet("Menu/Buttons.gif")
+		SetActivePalette(7, 0, screen.ysize)
 
-					DrawRect(65, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
+		temp1 += 4
+		DrawSpriteScreenXY(282, 12, temp1)		// [B] Back
+		DrawSpriteScreenXY(283, 12, temp1)
 
-					temp0 = object.titlePos.y
-					temp0 += 24
-					DrawRect(5, temp0, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-				end if
-			end if
+		LoadSpriteSheet("Menu/Achievements.gif")
+		SetActivePalette(0, 0, screen.ysize)
+	end if
 
-			DrawRect(object.spikesPos.x, 0, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 0xFF)
+	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= 200
+	arrayPos0 /= 2
 
-			arrayPos0 = object.spikesPos.y
-			arrayPos0 /= 2
-			arrayPos0 -= 78
-			temp0 = screen.ysize
-			temp0 += 78
-			while arrayPos0 <= temp0
-				DrawSpriteScreenXY(0, object.spikesPos.x, arrayPos0)		// Spikes
-				arrayPos0 += 78
-			loop
+	object.direction = FLIP_Y
+
+	temp0 = object.xpos
+	temp0 /= 2
+	temp0 >>= 16
+	arrayPos0 -= temp0
+
+	temp0 = screen.xsize
+	temp0 += 78
+	while arrayPos0 <= temp0
+		if object.state > ACHIEVEMENTS_STATE_INIT
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
+
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
+
+			temp3 = arrayPos0
+			temp3 -= 10
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp1 /= 8
+			temp1 += screen.ysize
+			temp1 -= 4
+			DrawSpriteScreenXY(0, temp3, temp1)		// Bottom Spikes
 		end if
-	end if
+		arrayPos0 += 20
+	loop
 
-	SetActivePalette(0, 0, screen.ysize)
+	DrawRect(0, temp1, screen.xsize, 80, 0xE0, 0xE0, 0x00, 255)
 
-	object.inkEffect = INK_ALPHA
-	if screen.xsize > 384
-		temp0 = -2
-	else
-		if screen.xsize > 320
-			temp0 = -19
-		else
-			temp0 = screen.xsize
-			temp0 -= 60
-		end if
-	end if
+	temp1 = object[0].ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 += screen.ysize
+	temp1 -= 8
+	DrawRect(0, temp1, screen.xsize, 72, 0xE0, 0xE0, 0x00, 255)
 
-	if engine.deviceType == STANDARD
-		temp0 = -64
-	end if
-
-	LoadSpriteSheet("Menu/Options.gif")
-	DrawSpriteScreenFX(29, FX_INK, temp0, 151)
-
-	if keyDown[0].up == true
-		DrawSpriteScreenFX(30, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].down == true
-		DrawSpriteScreenFX(31, FX_INK, temp0, 151)
+	if object.fade > 2
+		SetScreenFade(0, 0, 0, object.fade)
 	end if
 end event
 
 
 event ObjectStartup
 	LoadSpriteSheet("Menu/Achievements.gif")
+	LoadSpriteSheet("Menu/AchievementIcons.gif")
 	
-	SpriteFrame(-34, 0, 34, 78, 1, 1)			// #0  - Spikes
-	SpriteFrame(-95, 0, 190, 26, 99, 1)			// #1  - "ACHIEVEMENTS"
-	SpriteFrame(0, 0, 62, 26, 36, 1)			// #2  - B button + "BACK"
+	SpriteFrame(0, -26, 20, 26, 1, 1)		// #0  - Spike
+	SpriteFrame(-98, 0, 196, 56, 22, 1)		// #1  - "ACHIEVEMENTS"
 
-	SpriteFrame(0, 0, 313, 76, 36, 28)			// #3  - Achievement Box
+	arrayPos1 = 1
+	while arrayPos1 <= 196
+		arrayPos0 = 1
+		while arrayPos0 <= 131
+			SpriteFrame(6, -32, 64, 64, arrayPos0, arrayPos1)	// Icons
+			arrayPos0 += 65
+		loop
 
-	arrayPos0 = 1
-	while arrayPos0 <= 326
-		SpriteFrame(6, 6, 64, 64, arrayPos0, 105)	// #4 to #9 - Icon Column 1
-		arrayPos0 += 65
+		arrayPos1 += 65
 	loop
 
-	arrayPos0 = 1
-	while arrayPos0 <= 326
-		SpriteFrame(6, 6, 64, 64, arrayPos0, 170)	// #10 to #15 - Icon Column 2
-		arrayPos0 += 65
+	arrayPos1 = 1
+	while arrayPos1 <= 196
+		arrayPos0 = 196
+		while arrayPos0 <= 326
+			SpriteFrame(6, -32, 64, 64, arrayPos0, arrayPos1)	// Icons (Grey)
+			arrayPos0 += 65
+		loop
+
+		arrayPos1 += 65
 	loop
 
-	// Names & Descriptions
-	SpriteFrame(79, 12, 222, 42, 1, 235)			// #16 - Ramp Ring Acrobatics
-	SpriteFrame(79, 12, 215, 26, 224, 235)			// #17 - Blast Processing
-	SpriteFrame(79, 12, 224, 26, 1, 278)			// #18 - Secret of Marble Zone
-	SpriteFrame(79, 12, 192, 26, 226, 278)			// #19 - Block Buster
-	SpriteFrame(79, 12, 137, 18, 1, 305)			// #20 - Ring King
-	SpriteFrame(79, 12, 225, 34, 139, 305)			// #21 - Secret of Labyrinth Zone
-	SpriteFrame(79, 12, 217, 26, 1, 340)			// #22 - Flawless Pursuit
-	SpriteFrame(79, 12, 225, 34, 219, 340)			// #23 - Bombs Away
-	SpriteFrame(79, 12, 201, 34, 1, 375)			// #24 - Hidden Transporter
-	SpriteFrame(79, 12, 168, 26, 203, 375)			// #25 - Chaos Connoisseur
-	SpriteFrame(79, 12, 184, 42, 1, 410)			// #26 - One For The Road
-	SpriteFrame(79, 12, 193, 26, 186, 410)			// #27 - Beat the Clock
+	// Setup the menu frames using spriteframes
+	arrayPos0 = 0
+	while arrayPos0 < 128
+		arrayPos1 = 0
+		while arrayPos1 < 128
+			SpriteFrame(0, 0, 8, 8, arrayPos1, arrayPos0)
 
-	SpriteFrame(0, 0, 313, 76, 186, 436)			// #28 - Achievement Box Outline
+			arrayPos1 += 8
+		loop
 
-	SpriteFrame(0, 0, 58, 58, 339, 1)			// #29 - D-Pad
-	SpriteFrame(20, 0, 18, 18, 359, 60)			// #30 - Lit Up Button
-	SpriteFrame(20, 40, 18, 18, 359, 100)			// #31 - Lit Down Button
-
-	LoadPalette("Achievements.act", 2, 0, 0, 256)
-end event
-
-
-// ========================
-// Editor Events
-// ========================
-
-event RSDKDraw
-	DrawSprite(0)
-end event
-
-
-event RSDKLoad
-	LoadSpriteSheet("Global/Items.gif")
-	SpriteFrame(-24, -24, 48, 48, 207, 1)
+		arrayPos0 += 8
+	loop
 	
-	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+	SpriteFrame(0, 0, 20, 20, 22, 1)			// #282 - [B]
+	SpriteFrame(23, 7, 32, 7, 85, 9)			// #283 - "BACK"
 end event

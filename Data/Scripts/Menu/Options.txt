@@ -14,45 +14,688 @@ private alias object.value2  : object.currentSelection
 private alias object.value3  : object.flashTimer
 private alias object.value4  : object.spikesPos.x
 private alias object.value5  : object.spikesPos.y
-private alias object.value6  : object.titlePos.y
-private alias object.value7  : object.returning
-private alias object.value8  : object.pressedLR
-private alias object.value9  : object.pressedUD
+private alias object.value6  : object.optionCount
+private alias object.value7  : object.categoryCount
+
+private alias object.value8  : object.targetXPos
+private alias object.value9  : object.targetYPos
+private alias object.value10 : object.fauxYPos
+private alias object.value11 : object.charPos.x
+private alias object.value12 : object.charPos.y
+private alias object.value13 : object.prevTouchPos.x
+private alias object.value14 : object.prevTouchPos.y
+
+private alias object.value15 : object.currentCategory
+private alias object.value16 : object.categoryPos
+
+private alias object.value17 : object.fauxScreenWidth
+private alias object.value18 : object.fauxScreenCenter
+private alias object.value19 : object.targetScreenWidth
+private alias object.value20 : object.shiftedScreenWidth
+private alias object.value21 : object.shiftedScreenCenter
+
+private alias object.value22 : object.tomfoolery
+private alias object.value23 : object.tomfooleryAlpha
+private alias object.value24 : object.tomfooleryShake
+private alias object.value25 : object.tomfooleryOptionCount
+
+private alias object.value26 : object.bottomSpikePos.y
+private alias object.value27 : object.fauxSpeed
+
+private alias object.value28 : object.mobileMode
+private alias object.value29 : object.blockedOff
+private alias object.value30 : object.heldLastFrame
 
 // States
-private alias 0 : OPTIONS_INIT
-private alias 1 : OPTIONS_SLIDEIN
-private alias 2 : OPTIONS_CONTROLS
-private alias 3 : OPTIONS_RETURNING
+private alias 0 : OPTIONS_STATE_INIT
+private alias 1 : OPTIONS_STATE_FADEIN
+private alias 2 : OPTIONS_STATE_RETURNING
+private alias 3 : OPTIONS_STATE_HANDLEOPTIONS
+private alias 4 : OPTIONS_STATE_HANDLECATEGORIES
+private alias 5 : OPTIONS_STATE_HANDLEINFO
 
-// Options
-private alias 0  : OPTIONS_MUSIC
-private alias 1  : OPTIONS_SFX
-private alias 2  : OPTIONS_WINDOWSCALE
-private alias 3  : OPTIONS_WINDOWBORDER
-private alias 4  : OPTIONS_SCREENRATIO
-private alias 5  : OPTIONS_SCREENFILTER
-private alias 6  : OPTIONS_FULLSCREEN
-private alias 7  : OPTIONS_VSYNC
-private alias 8  : OPTIONS_BLANK1
-private alias 9  : OPTIONS_BLANK2
-private alias 10 : OPTIONS_SPINDASH
-private alias 11 : OPTIONS_DROPDASH
-private alias 12 : OPTIONS_SUPERPEELOUT
-private alias 13 : OPTIONS_SHIELDTYPE
-private alias 14 : OPTIONS_GSPEEDCAP
-private alias 15 : OPTIONS_ASPEEDCAP
-private alias 16 : OPTIONS_SPIKEBUG
-private alias 17 : OPTIONS_REGION
-private alias 18 : OPTIONS_EXTENDEDCAMERA
-private alias 19 : OPTIONS_EMERALDCOUNT
-private alias 20 : OPTIONS_COINMODE
-private alias 21 : OPTIONS_BACK
+// Categories
+private alias 0 : OPTIONS_CATEGORY_WINDOW
+private alias 1 : OPTIONS_CATEGORY_GAMEPLAY
+private alias 2 : OPTIONS_CATEGORY_MOVESETS
+private alias 3 : OPTIONS_CATEGORY_VISUALS
 
-// Game Mode Aliases
-private alias 0 : MODE_NOSAVE
-private alias 1 : MODE_SAVEGAME
-private alias 2 : MODE_TIMEATTACK
+// Window Options
+private alias 0 : OPTIONS_WINDOW_MUSIC
+private alias 1 : OPTIONS_WINDOW_SOUNDFX
+private alias 2 : OPTIONS_WINDOW_FULLSCREEN
+private alias 3 : OPTIONS_WINDOW_SCALE
+private alias 4 : OPTIONS_WINDOW_BORDER
+private alias 5 : OPTIONS_WINDOW_LENGTH
+private alias 6 : OPTIONS_WINDOW_FILTER
+private alias 7 : OPTIONS_WINDOW_VSYNC
+
+// Gameplay Options
+private alias 0 : OPTIONS_GAMEPLAY_SPINDASH
+private alias 1 : OPTIONS_GAMEPLAY_SHIELDTYPE
+private alias 2 : OPTIONS_GAMEPLAY_GSPEEDCAP
+private alias 3 : OPTIONS_GAMEPLAY_ASPEEDCAP
+private alias 4 : OPTIONS_GAMEPLAY_SPIKEBUG
+private alias 5 : OPTIONS_GAMEPLAY_EMERALDCOUNT
+private alias 6 : OPTIONS_GAMEPLAY_COINMODE
+
+// Moveset Options
+private alias 0 : OPTIONS_MOVESETS_DROPDASH
+private alias 1 : OPTIONS_MOVESETS_PEELOUT
+private alias 2 : OPTIONS_MOVESETS_FLIGHTRECOVERY
+
+// Visuals Options
+private alias 0 : OPTIONS_VISUALS_BUTTONS
+private alias 1 : OPTIONS_VISUALS_CAMERA_HOR
+private alias 2 : OPTIONS_VISUALS_CAMERA_VER
+private alias 3 : OPTIONS_VISUALS_REGION
+
+// SaveRAM Aliases
+private alias 33  : SAVE_MUSIC
+private alias 34  : SAVE_SOUNDFX
+private alias 35  : SAVE_SPINDASH
+private alias 250 : SAVE_DROPDASH
+private alias 251 : SAVE_PEELOUT
+private alias 252 : SAVE_SHIELDTYPE
+private alias 253 : SAVE_GSPEEDCAP
+private alias 254 : SAVE_ASPEEDCAP
+private alias 255 : SAVE_SPIKEBUG
+private alias 256 : SAVE_REGION
+private alias 257 : SAVE_EXTENDEDCAMERA
+private alias 258 : SAVE_EMERALDCOUNT
+private alias 259 : SAVE_COINMODE
+private alias 260 : SAVE_FLIGHTRECOVERY
+private alias 261 : SAVE_BUTTONMODE
+private alias 262 : SAVE_SMOOTHCAMERA
+
+// Text Menu Info Type Aliases
+private alias 0 : TEXTINFO_TEXTDATA
+private alias 1 : TEXTINFO_TEXTSIZE
+private alias 2 : TEXTINFO_ROWCOUNT
+
+
+// ========================
+// Function Declaratons
+// ========================
+
+reserve function Options_DrawWindowInfo
+reserve function Options_DrawGameplayInfo
+reserve function Options_DrawMovesetsInfo
+reserve function Options_DrawVisualsInfo
+reserve function Options_DrawText
+
+
+// ========================
+// Function Definitions
+// ========================
+
+private function Options_DrawWindowInfo
+	menu1.selection = -1
+	menu2.selection = -1
+
+	LoadSpriteSheet("Menu/Text.gif")
+	SetupMenu(MENU_1, 0, 3, 0)
+	switch arrayPos0
+	default;	AddMenuEntry(MENU_1, "???", true);				break
+	case 0;		AddMenuEntry(MENU_1, "MUSIC", true);			break
+	case 1;		AddMenuEntry(MENU_1, "SFX", true);				break
+	case 2;		AddMenuEntry(MENU_1, "FULLSCREEN", true);		break
+	case 3;		AddMenuEntry(MENU_1, "WINDOW SCALE", true);		break
+	case 4;		AddMenuEntry(MENU_1, "BORDERLESS", true);		break
+	case 5;		AddMenuEntry(MENU_1, "ASPECT RATIO", true);		break
+	case 6;		AddMenuEntry(MENU_1, "SCREEN FILTER", true);	break
+	case 7;		AddMenuEntry(MENU_1, "VSYNC", true);			break
+	end switch
+
+	if object.currentSelection == arrayPos0
+		if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+			// First two lines, color text yellow
+			SetPaletteEntry(0, 6, 0xE0E000)
+			SetPaletteEntry(0, 7, 0xE0A000)
+		end if
+	end if
+
+	DrawMenu(MENU_1, temp2, temp3)
+
+
+	SetupMenu(MENU_1, 0, 3, 1)
+	switch arrayPos0
+	default
+		AddMenuEntry(MENU_1, "???", true)
+		break
+
+	case OPTIONS_WINDOW_MUSIC
+	case OPTIONS_WINDOW_SOUNDFX
+		arrayPos1 = arrayPos0
+		arrayPos1 += 33
+		switch saveRAM[arrayPos1]
+		case 0
+			AddMenuEntry(MENU_1, "0%", true)
+			break
+			
+		case 20
+			AddMenuEntry(MENU_1, "20%", true)
+			break
+			
+		case 40
+			AddMenuEntry(MENU_1, "40%", true)
+			break
+			
+		case 60
+			AddMenuEntry(MENU_1, "60%", true)
+			break
+			
+		case 80
+			AddMenuEntry(MENU_1, "80%", true)
+			break
+			
+		default
+		case 100
+			AddMenuEntry(MENU_1, "100%", true)
+			break
+
+		end switch
+
+		if arrayPos0 == OPTIONS_WINDOW_MUSIC
+			engine.bgmVolume = saveRAM[SAVE_MUSIC]
+		else
+			engine.sfxVolume = saveRAM[SAVE_SOUNDFX]
+		end if
+		break
+
+	case OPTIONS_WINDOW_FULLSCREEN
+		CallNativeFunction(GetWindowFullScreen)
+		if checkResult == true
+			AddMenuEntry(MENU_1, "TRUE", true)
+		else
+			AddMenuEntry(MENU_1, "FALSE", true)
+		end if
+		break
+
+	case OPTIONS_WINDOW_SCALE
+		CallNativeFunction(GetWindowScale)
+		switch checkResult
+		case 1
+			AddMenuEntry(MENU_1, "1x", true)
+			break
+			
+		case 2
+			AddMenuEntry(MENU_1, "2x", true)
+			break
+			
+		case 3
+			AddMenuEntry(MENU_1, "3x", true)
+			break
+			
+		case 4
+			AddMenuEntry(MENU_1, "4x", true)
+			break
+			
+		case 5
+			AddMenuEntry(MENU_1, "5x", true)
+			break
+			
+		default
+			AddMenuEntry(MENU_1, "??", true)
+			break
+
+		end switch
+		break
+
+	case OPTIONS_WINDOW_BORDER
+		CallNativeFunction(GetWindowBorderless)
+		if checkResult == true
+			AddMenuEntry(MENU_1, "TRUE", true)
+		else
+			AddMenuEntry(MENU_1, "FALSE", true)
+		end if
+		break
+
+	case OPTIONS_WINDOW_LENGTH
+		arrayPos1 = object.targetScreenWidth
+		arrayPos1 >>= 16
+		switch arrayPos1
+		case 320
+			AddMenuEntry(MENU_1, "4:3", true)
+			break
+
+		case 384
+			AddMenuEntry(MENU_1, "16:10", true)
+			break
+
+		case 424
+			AddMenuEntry(MENU_1, "16:9", true)
+			break
+
+		default
+			AddMenuEntry(MENU_1, "??:??", true)
+			break
+			
+		end switch
+		break
+
+	case OPTIONS_WINDOW_FILTER
+		CallNativeFunction(GetWindowScaleMode)
+		if checkResult == true
+			AddMenuEntry(MENU_1, "BILINEAR", true)
+		else
+			AddMenuEntry(MENU_1, "N. NEIGHBOR", true)
+		end if
+		break
+
+	case OPTIONS_WINDOW_VSYNC
+		CallNativeFunction(GetWindowVSync)
+		if checkResult == true
+			AddMenuEntry(MENU_1, "TRUE", true)
+		else
+			AddMenuEntry(MENU_1, "FALSE", true)
+		end if
+		break
+
+	end switch
+
+	temp5 -= 9
+	temp2 += temp5
+	DrawMenu(MENU_1, temp2, temp3)
+	temp2 -= temp5
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+private function Options_DrawGameplayInfo
+	menu1.selection = -1
+	menu2.selection = -1
+
+	LoadSpriteSheet("Menu/Text.gif")
+	SetupMenu(MENU_1, 0, 3, 0)
+	switch arrayPos0
+	default;	AddMenuEntry(MENU_1, "???", true);				break
+	case 0;		AddMenuEntry(MENU_1, "SPINDASH", true);			break
+	case 1;		AddMenuEntry(MENU_1, "SHIELD TYPE", true);		break
+	case 2;		AddMenuEntry(MENU_1, "G. SPEED CAP", true);		break
+	case 3;		AddMenuEntry(MENU_1, "A. SPEED CAP", true);		break
+	case 4;		AddMenuEntry(MENU_1, "SPIKE BUG", true);		break
+	case 5;		AddMenuEntry(MENU_1, "EMERALD COUNT", true);	break
+	case 6;		AddMenuEntry(MENU_1, "COIN MODE", true);		break
+	end switch
+
+	if object.currentSelection == arrayPos0
+		if object.currentCategory == OPTIONS_CATEGORY_GAMEPLAY
+			// First two lines, color text yellow
+			SetPaletteEntry(0, 6, 0xE0E000)
+			SetPaletteEntry(0, 7, 0xE0A000)
+		end if
+	end if
+
+	DrawMenu(MENU_1, temp2, temp3)
+
+
+	SetupMenu(MENU_1, 0, 3, 1)
+	switch arrayPos0
+	default
+		AddMenuEntry(MENU_1, "???", true)
+		break
+
+	case OPTIONS_GAMEPLAY_SPINDASH
+		switch saveRAM[SAVE_SPINDASH]
+		default
+		case false
+			AddMenuEntry(MENU_1, "OFF", true)
+			break
+			
+		case 1
+			AddMenuEntry(MENU_1, "MD", true)
+			break
+			
+		case 2
+			AddMenuEntry(MENU_1, "CD", true)
+			break
+			
+		end switch
+		break
+
+	case OPTIONS_GAMEPLAY_SHIELDTYPE
+		switch saveRAM[SAVE_SHIELDTYPE]
+		default
+		case 0
+			AddMenuEntry(MENU_1, "S1", true)
+			break
+	
+		case 1
+			AddMenuEntry(MENU_1, "S2", true)
+			break
+
+		case 2
+			AddMenuEntry(MENU_1, "S1+S3", true)
+			break
+
+		case 3
+			AddMenuEntry(MENU_1, "S2+S3", true)
+			break
+			
+		end switch
+		break
+
+	case OPTIONS_GAMEPLAY_GSPEEDCAP
+		if saveRAM[SAVE_GSPEEDCAP] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_GAMEPLAY_ASPEEDCAP
+		if saveRAM[SAVE_ASPEEDCAP] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_GAMEPLAY_SPIKEBUG
+		if saveRAM[SAVE_SPIKEBUG] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_GAMEPLAY_EMERALDCOUNT
+		if saveRAM[SAVE_EMERALDCOUNT] == 1
+			AddMenuEntry(MENU_1, "7", true)
+		else
+			AddMenuEntry(MENU_1, "6", true)
+		end if
+		break
+
+	case OPTIONS_GAMEPLAY_COINMODE
+		if saveRAM[SAVE_COINMODE] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	end switch
+
+	temp5 -= 9
+	temp2 += temp5
+	DrawMenu(MENU_1, temp2, temp3)
+	temp2 -= temp5
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+private function Options_DrawMovesetsInfo
+	menu1.selection = -1
+	menu2.selection = -1
+
+	LoadSpriteSheet("Menu/Text.gif")
+	SetupMenu(MENU_1, 0, 3, 0)
+	switch arrayPos0
+	default;	AddMenuEntry(MENU_1, "???", true);				break
+	case 0;		AddMenuEntry(MENU_1, "DROPDASH", true);			break
+	case 1;		AddMenuEntry(MENU_1, "SUPER PEELOUT", true);	break
+	case 2;		AddMenuEntry(MENU_1, "FLIGHT RECOVERY", true);	break
+	end switch
+
+	if object.currentSelection == arrayPos0
+		if object.currentCategory == OPTIONS_CATEGORY_MOVESETS
+			// First two lines, color text yellow
+			SetPaletteEntry(0, 6, 0xE0E000)
+			SetPaletteEntry(0, 7, 0xE0A000)
+		end if
+	end if
+
+	DrawMenu(MENU_1, temp2, temp3)
+
+
+	SetupMenu(MENU_1, 0, 3, 1)
+	switch arrayPos0
+	default
+		AddMenuEntry(MENU_1, "???", true)
+		break
+
+	case OPTIONS_MOVESETS_DROPDASH
+		if saveRAM[SAVE_DROPDASH] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_MOVESETS_PEELOUT
+		if saveRAM[SAVE_PEELOUT] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_MOVESETS_PEELOUT
+		if saveRAM[SAVE_PEELOUT] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_MOVESETS_FLIGHTRECOVERY
+		switch saveRAM[SAVE_FLIGHTRECOVERY]
+		case false
+			AddMenuEntry(MENU_1, "OFF", true)
+			break
+
+		case 1
+			AddMenuEntry(MENU_1, "DESCENT", true)
+			break
+
+		case 2
+			AddMenuEntry(MENU_1, "CANCEL", true)
+			break
+
+		end switch
+		break
+
+	end switch
+
+	temp5 -= 9
+	temp2 += temp5
+	DrawMenu(MENU_1, temp2, temp3)
+	temp2 -= temp5
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+private function Options_DrawVisualsInfo
+	menu1.selection = -1
+	menu2.selection = -1
+
+	LoadSpriteSheet("Menu/Text.gif")
+	SetupMenu(MENU_1, 0, 3, 0)
+	switch arrayPos0
+	default;	AddMenuEntry(MENU_1, "???", true);					break
+	case 0;		AddMenuEntry(MENU_1, "UI BUTTONS", true);			break
+	case 1;		AddMenuEntry(MENU_1, "EXTENDED CAMERA", true);		break
+	case 2;		AddMenuEntry(MENU_1, "CAMERA SMOOTHING", true);		break
+	case 3;		AddMenuEntry(MENU_1, "REGION", true);				break
+	end switch
+
+	if object.currentSelection == arrayPos0
+		if object.currentCategory == OPTIONS_CATEGORY_VISUALS
+			// First two lines, color text yellow
+			SetPaletteEntry(0, 6, 0xE0E000)
+			SetPaletteEntry(0, 7, 0xE0A000)
+		end if
+	end if
+
+	DrawMenu(MENU_1, temp2, temp3)
+
+
+	SetupMenu(MENU_1, 0, 3, 1)
+	switch arrayPos0
+	default
+		AddMenuEntry(MENU_1, "???", true)
+		break
+
+	case OPTIONS_VISUALS_BUTTONS
+		switch saveRAM[SAVE_BUTTONMODE]
+		case 0
+			AddMenuEntry(MENU_1, "SWITCH", true)
+			break
+
+		case 1
+			AddMenuEntry(MENU_1, "XBOX", true)
+			break
+
+		case 2
+			AddMenuEntry(MENU_1, "PS4", true)
+			break
+
+		case 3
+			AddMenuEntry(MENU_1, "SATURN", true)
+			break
+
+		case 4
+			AddMenuEntry(MENU_1, "SATURN (COL.)", true)
+			break
+
+		end switch
+		break
+
+	case OPTIONS_VISUALS_CAMERA_HOR
+		if saveRAM[SAVE_EXTENDEDCAMERA] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_VISUALS_CAMERA_VER
+		if saveRAM[SAVE_SMOOTHCAMERA] == true
+			AddMenuEntry(MENU_1, "ON", true)
+		else
+			AddMenuEntry(MENU_1, "OFF", true)
+		end if
+		break
+
+	case OPTIONS_VISUALS_REGION
+		if saveRAM[SAVE_REGION] == true
+			AddMenuEntry(MENU_1, "JP", true)
+		else
+			AddMenuEntry(MENU_1, "US", true)
+		end if
+		break
+
+	end switch
+
+	temp5 -= 9
+	temp2 += temp5
+	DrawMenu(MENU_1, temp2, temp3)
+	temp2 -= temp5
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+private function Options_DrawText
+	// This function is called instead of the native menu code to draw a line of text
+	
+	GetTextInfo(temp3, MENU_1, TEXTINFO_ROWCOUNT, 0, 0)
+
+	object.charPos.y = temp1
+	object.charPos.y -= 33
+
+	arrayPos1 = 0
+	while arrayPos1 < temp3
+		GetTextInfo(arrayPos7, MENU_1, TEXTINFO_TEXTSIZE, arrayPos1, 0)
+
+		object.charPos.x = temp0
+		object.charPos.x += 76
+
+		arrayPos2 = 0
+		while arrayPos7 > 0
+			GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos2)
+			
+			SetPaletteEntry(2, 6, 0xE0E0E0)
+			SetPaletteEntry(2, 7, 0xA0A0A0)
+			
+			if object.frame > 0
+				if arrayPos1 <= 1
+					// First two lines, color text yellow
+					SetPaletteEntry(2, 6, 0xE0E000)
+					SetPaletteEntry(2, 7, 0xE0A000)
+				end if
+
+				object.frame += 26
+				DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+				object.frame -= 26
+			end if
+
+			CheckEqual(object.frame, 32)
+			arrayPos6 = checkResult
+			CheckEqual(object.frame, 13)
+			arrayPos6 |= checkResult
+			if arrayPos6 == true
+				arrayPos6 = screen.xsize
+				arrayPos6 -= 20
+				arrayPos6 += temp2
+				if object.charPos.x > arrayPos6
+					object.charPos.x = temp0
+					object.charPos.x += 68
+					object.charPos.y += 8
+				else
+					arrayPos3 = arrayPos2
+					arrayPos4 = false
+					arrayPos5 = object.charPos.x
+					while arrayPos4 == false
+						arrayPos3++
+						object.charPos.x += 8
+						GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos3)
+
+						CheckEqual(object.frame, 32)
+						arrayPos6 = checkResult
+						CheckEqual(object.frame, 13)
+						arrayPos6 |= checkResult
+						if arrayPos6 == true
+							arrayPos4 = true
+
+							arrayPos6 = screen.xsize
+							arrayPos6 -= 40
+							arrayPos6 += temp2
+							if object.charPos.x > arrayPos6
+								object.charPos.x = temp0
+								object.charPos.x += 68
+								object.charPos.y += 8
+							else
+								object.charPos.x = arrayPos5
+							end if
+						end if
+					loop
+				end if
+			end if
+			
+			object.charPos.x += 8
+			
+			arrayPos2++
+			arrayPos7--
+		loop
+
+		object.charPos.y += 8
+
+		arrayPos1++
+	loop
+
+	SetPaletteEntry(2, 6, 0xE0E0E0)
+	SetPaletteEntry(2, 7, 0xA0A0A0)
+end function
 
 
 // ========================
@@ -60,884 +703,2049 @@ private alias 2 : MODE_TIMEATTACK
 // ========================
 
 event ObjectUpdate
+	CheckEqual(engine.deviceType, MOBILE)
+	object.mobileMode = checkResult
+
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos7 = checkResult
+	
+	temp0 = object.shiftedScreenWidth
+	temp0 -= 98
+
+	object.targetXPos = object.currentCategory
+	if object.targetXPos < 0
+		object.targetXPos = 0
+	end if
+	object.targetXPos *= temp0
+	object.targetXPos <<= 16
+
+	temp0 = object.targetXPos
+	temp0 -= object.xpos
+	temp0 /= 8
+
+	temp1 = temp0
+	Abs(temp1)
+	if temp1 > 0x1000
+		object.xpos += temp0
+
+		temp1 = temp0
+		temp1 /= 2
+		object[2].xpos += temp1
+	else
+		object.xpos = object.targetXPos
+	end if
+
+	object.targetYPos = object.currentSelection
+	object.targetYPos--
+	if object.mobileMode == true
+		if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+			if object.currentSelection > OPTIONS_WINDOW_LENGTH
+				object.targetYPos -= 4
+			end if
+		end if
+	end if
+	if object.targetYPos < 0
+		object.targetYPos = 0
+	end if
+	object.targetYPos *= 22
+	object.targetYPos <<= 16
+
+	temp0 = object.targetYPos
+	temp0 -= object.fauxYPos
+	temp0 /= 8
+
+	if object.speed == 0
+		temp1 = temp0
+		Abs(temp1)
+		if temp1 > 0x1000
+			object.fauxYPos += temp0
+
+			temp1 = temp0
+			temp1 /= 4
+			bg[2].skyOffset += temp1
+			bg[2].cloudOffset += temp1
+		else
+			object.fauxYPos = object.targetYPos
+		end if
+	end if
+
+	temp0 = object.targetScreenWidth
+	temp0 -= object.fauxScreenWidth
+	temp0 /= 8
+	
+	temp1 = temp0
+	Abs(temp1)
+	if temp1 > 0x1000
+		object.fauxScreenWidth += temp0
+		object.shiftedScreenWidth = object.fauxScreenWidth
+		object.shiftedScreenWidth >>= 16
+	else
+		object.fauxScreenWidth = object.targetScreenWidth
+	end if
+
 	switch object.state
-	case OPTIONS_INIT
-		object.spikesPos.x = -34
-		object.titlePos.y = -26
+	case OPTIONS_STATE_INIT
+		object.fade = 256
 		object.state++
 		break
 
-	case OPTIONS_SLIDEIN
-		object.spikesPos.x += 4
-		if object.spikesPos.x > -4
-			object.spikesPos.x = 0
-			object.state++
-		end if
-
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
+	case OPTIONS_STATE_FADEIN
+		object.fade -= 8
+		if object.fade < 7
+			object.fade = 0
+			object.state = OPTIONS_STATE_HANDLEOPTIONS
 		end if
 		break
 
-	case OPTIONS_CONTROLS
-		object.flashTimer++
-		object.flashTimer %= 12
+	case OPTIONS_STATE_RETURNING
+		object.drawOrder = 4
 
-		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
+		object[1].type = TypeName[Main Menu]
+		object[1].priority = PRIORITY_ACTIVE
+		object[1].state = MENUS_STATE_NONE
+		object[1].drawOrder = 3
+		object[1].currentSelection = object.type
+		object[1].currentSelection -= TypeName[Main Menu]
+		object[1].currentSelection--
+		object[1].xpos = object[1].currentSelection
+#platform: USE_STANDALONE
+		if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+			object[1].xpos--
 		end if
+#endplatform
+#platform: USE_ORIGINS
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+				object[1].xpos--
+			end if
+		end if
+#endplatform
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDV
+				object[1].xpos--
+			end if
+		end if
+		object[1].xpos *= 190
+		object[1].xpos <<= 16
+		object[1].targetYPos = object[1].currentSelection
+		object[1].targetYPos *= 190
+		object[1].targetYPos <<= 16
 
-		if options.physicalControls == false
-			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-			if checkResult > -1
-				CheckTouchRect(0, 96, 128, screen.ysize)
-				if checkResult > -1
-					CheckTouchRect(0, 178, 128, screen.ysize)
-					if checkResult > -1
-						keyDown[0].down = true
-						if object.pressedUD == false
-							keyPress[0].down |= keyDown[0].down
-						end if
-						object.pressedUD = keyDown[0].down
-					else
-						keyDown[0].up = true
-						if object.pressedUD == false
-							keyPress[0].up |= keyDown[0].up
-							end if
-						object.pressedUD = keyDown[0].up
-					end if
-					object.pressedLR = false
-				else
-					CheckTouchRect(130, 96, screen.xsize, screen.ysize)
-					if checkResult > -1
-						options.physicalControls = true
-						keyDown[0].right = true
-						if object.pressedLR == false
-							keyPress[0].right |= keyDown[0].right
-						end if
-						object.pressedLR = keyDown[0].right
-						object.pressedUD = false
-					else
-						temp0 = object.titlePos.y
-						temp0 += 26
-						
-						CheckTouchRect(36, object.titlePos.y, 98, temp0)
-						if checkResult > -1
-							object.currentSelection = OPTIONS_BACK
-							object.pressedLR = false
-							object.pressedUD = false
-						else
-							if object.currentSelection == OPTIONS_BACK
-								object.currentSelection = OPTIONS_MUSIC
-							end if
-						end if
-					end if
-				end if
-			else
-				options.physicalControls = true	
+		temp0 = screen.ycenter
+		temp0 /= 2
+		temp0 += screen.ysize
+		temp0 /= 2
+		temp0 <<= 16
+		if object.ypos < temp0
+			object.yvel += 0x8000
 
-				if object.currentSelection == OPTIONS_BACK
-					object.state = OPTIONS_RETURNING
-				end if
+			temp0 = screen.ycenter
+			temp0 /= 2
+			temp0 <<= 16
+			if object.ypos < temp0
+				bg[2].loopClouds = true
+				bg[2].cloudOffset = 0
 			end if
 		else
-			object.pressedLR = false
-			object.pressedUD = false
+			object.yvel -= 0x8000
+		end if
+		object.ypos += object.yvel
+		object[2].ypos += object.yvel
+
+		object.spikesPos.y = object.ypos
+		object.spikesPos.y >>= 16
+
+		if object.spikesPos.y <= 0
+			CopyObject(0, 1, 1)
+			object[0].state = OPTIONS_STATE_HANDLEOPTIONS
+			object[0].drawOrder = 3
+			object[0].spikesPos.y = 0
+			object[0].ypos = 0
+
+			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 		end if
 
-		if object.alpha < 250
-			object.alpha += 8
+		object[1].ypos = object[0].ypos
+		break
+
+	case OPTIONS_STATE_HANDLEOPTIONS
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+
+		arrayPos0 = checkResult
+
+		temp7 = touchscreen[arrayPos0].ypos
+
+		if temp7 <= 0
+			temp7 = 0
+		end if
+
+		if temp7 >= screen.ysize
+			temp7 = screen.ysize
+		end if
+
+		if checkResult == -1
+			object.prevTouchPos.y = temp7
+		end if
+
+		if object.prevTouchPos.y <= 0
+			object.prevTouchPos.y = temp7
+		end if
+
+		if object.prevTouchPos.y >= screen.ysize
+			object.prevTouchPos.y = temp7
+		end if
+
+		temp6 = checkResult
+
+		if checkResult > -1
+			if temp7 > 0
+				if temp7 < screen.ysize
+					object.speed = temp7
+					object.speed -= object.prevTouchPos.y
+					object.speed <<= 16
+
+					// Max speed of 48 pixels 
+					if object.speed < -0x300000
+						object.speed = -0x300000
+					end if
+					if object.speed > 0x300000
+						object.speed = 0x300000
+					end if
+
+					object.fauxYPos -= object.speed
+
+					temp1 = object.speed
+					temp1 /= 4
+					bg[2].skyOffset -= temp1
+					bg[2].cloudOffset -= temp1
+
+					object.currentSelection = object.fauxYPos
+					object.currentSelection >>= 16
+					object.currentSelection += 22
+					object.currentSelection /= 22
+
+					if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+						if object.mobileMode == true
+							if object.currentSelection >= OPTIONS_WINDOW_FULLSCREEN
+								object.currentSelection += 4
+							end if
+						end if
+					end if
+
+					if object.currentCategory == OPTIONS_CATEGORY_GAMEPLAY
+						if object.currentSelection == OPTIONS_GAMEPLAY_EMERALDCOUNT
+							if object.tomfoolery >= 670
+								object.currentSelection--
+							end if
+						end if
+					end if
+
+					if object.currentSelection < 0
+						object.currentSelection = 0
+					end if
+
+					temp0 = object.optionCount
+					temp0--
+					if object.currentSelection > temp0
+						object.currentSelection = temp0
+					end if
+				end if
+			end if
+
+			object.prevTouchPos.y = temp7
 		else
-			object.alpha = 255
+			temp0 = -25
+			temp0 <<= 16
+			if object.fauxYPos < temp0
+				object.speed = -0x8000
+			end if
+
+			temp0 = object.optionCount
+			if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+				if object.mobileMode == true
+					temp0 = 4
+				end if
+			end if
+			temp0--
+			temp0 *= 22
+			temp0 += 25
+			temp0 <<= 16
+			if object.fauxYPos > temp0
+				object.speed = 0x8000
+			end if
+
+			if object.speed != 0
+				if object.speed > 0
+					object.speed -= 0x8000
+					if object.speed <= 0
+						object.speed = 0
+					end if
+				else
+					object.speed += 0x8000
+					if object.speed >= 0
+						object.speed = 0
+					end if
+				end if
+
+				object.fauxYPos -= object.speed
+
+				temp1 = object.speed
+				temp1 /= 4
+				bg[2].skyOffset -= temp1
+				bg[2].cloudOffset -= temp1
+				
+				object.currentSelection = object.fauxYPos
+				object.currentSelection >>= 16
+				object.currentSelection += 22
+				object.currentSelection /= 22
+
+				if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+					if object.mobileMode == true
+						if object.currentSelection >= OPTIONS_WINDOW_FULLSCREEN
+							object.currentSelection += 4
+						end if
+					end if
+				end if
+
+				if object.currentCategory == OPTIONS_CATEGORY_GAMEPLAY
+					if object.currentSelection == OPTIONS_GAMEPLAY_EMERALDCOUNT
+						if object.tomfoolery >= 670
+							object.currentSelection--
+						end if
+					end if
+				end if
+
+				if object.currentSelection < 0
+					object.currentSelection = 0
+				end if
+
+				temp0 = object.optionCount
+				temp0--
+				if object.currentSelection > temp0
+					object.currentSelection = temp0
+				end if
+			end if
 		end if
 
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
+		bg[2].loopClouds = false
+
+		if object.speed == 0
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, 0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xcenter)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].left = true
+			end if
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, screen.xcenter)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].right = true
+			end if
+
+			temp3 = object.shiftedScreenWidth
+			temp3 -= screen.xsize
+			FlipSign(temp3)
+			temp3 /= 2
+			temp3 += 96
+			
+			temp4 = object.shiftedScreenWidth
+			temp4 -= screen.xsize
+			temp4 /= 2
+			temp4 += screen.xsize
+			temp4 -= 96
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, 0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 34)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonB = true
+				keyPress[0].left = false
+				keyPress[0].right = false
+			end if
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp4)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 34)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonA = true
+				keyPress[0].left = false
+				keyPress[0].right = false
+			end If
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, 0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 83)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonX = true
+				keyPress[0].left = false
+				keyPress[0].right = false
+			end if
+
+			CheckTouchRect(temp4, 59, screen.xsize, 83)
+			if checkResult > -1
+				keyDown[0].buttonY = true
+				keyPress[0].left = false
+				keyPress[0].right = false
+			end If
+
+			CheckEqual(object.currentCategory, OPTIONS_CATEGORY_WINDOW)
+			temp2 = checkResult
+			CheckEqual(object.currentSelection, OPTIONS_WINDOW_LENGTH)
+			temp2 &= checkResult
+			if temp2 == false
+				keyPress[0].right |= keyPress[0].buttonA
+			end if
+
+			CheckTouchRect(0, 200, screen.xsize, screen.ysize)
+			checkResult++
+			keyDown[0].buttonY |= checkResult
+
+
+
+			if keyPress[0].up == true
+				object.currentSelection--
+
+				if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+					if object.mobileMode == true
+						if object.currentSelection >= OPTIONS_WINDOW_FULLSCREEN
+							if object.currentSelection <= OPTIONS_WINDOW_LENGTH
+								object.currentSelection = OPTIONS_WINDOW_SOUNDFX
+							end if
+						end if
+					end if
+				end if
+
+				if object.currentCategory == OPTIONS_CATEGORY_GAMEPLAY
+					if object.currentSelection == OPTIONS_GAMEPLAY_EMERALDCOUNT
+						if object.tomfoolery >= 670
+							object.currentSelection--
+						end if
+					end if
+				end if
+
+				if object.currentSelection < 0
+					object.currentSelection = object.optionCount
+					object.currentSelection--
+				end if
+
+				if object.currentCategory == OPTIONS_CATEGORY_GAMEPLAY
+					if object.currentSelection == OPTIONS_GAMEPLAY_EMERALDCOUNT
+						if object.tomfoolery >= 670
+							object.currentSelection--
+						end if
+					end if
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].down == true
+				object.currentSelection++
+
+				if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+					if object.mobileMode == true
+						if object.currentSelection >= OPTIONS_WINDOW_FULLSCREEN
+							if object.currentSelection <= OPTIONS_WINDOW_LENGTH
+								object.currentSelection = OPTIONS_WINDOW_FILTER
+							end if
+						end if
+					end if
+				end if
+
+				if object.currentCategory == OPTIONS_CATEGORY_GAMEPLAY
+					if object.currentSelection == OPTIONS_GAMEPLAY_EMERALDCOUNT
+						if object.tomfoolery >= 670
+							object.currentSelection++
+						end if
+					end if
+				end if
+
+				object.currentSelection %= object.optionCount
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].left == true
+				ReadSaveRAM()
+				
+				switch object.currentCategory
+				case OPTIONS_CATEGORY_WINDOW
+					switch object.currentSelection
+					case OPTIONS_WINDOW_MUSIC
+						saveRAM[SAVE_MUSIC] -= 20
+						if saveRAM[SAVE_MUSIC] <= 0
+							saveRAM[SAVE_MUSIC] = 0
+						end if
+
+						if saveRAM[SAVE_MUSIC] >= 100
+							saveRAM[SAVE_MUSIC] = 100
+						end if
+						break
+
+					case OPTIONS_WINDOW_SOUNDFX
+						saveRAM[SAVE_SOUNDFX] -= 20
+						if saveRAM[SAVE_SOUNDFX] <= 0
+							saveRAM[SAVE_SOUNDFX] = 0
+						end if
+
+						if saveRAM[SAVE_SOUNDFX] >= 100
+							saveRAM[SAVE_SOUNDFX] = 100
+						end if
+						break
+
+					case OPTIONS_WINDOW_FULLSCREEN
+						CallNativeFunction(GetWindowFullScreen)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+
+					case OPTIONS_WINDOW_SCALE
+						CallNativeFunction(GetWindowScale)
+						temp0 = checkResult
+						checkResult--
+						if checkResult < 1
+							checkResult = 1
+						end if
+
+						if temp0 != checkResult		// Let's make sure the window actually *changed*
+							CallNativeFunction2(SetWindowScale, checkResult, 0)
+
+							// Prevent the fullscreen option from breaking
+							CallNativeFunction(GetWindowFullScreen)
+							CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+							CallNativeFunction(ApplyWindowChanges)
+						end if
+						break
+
+					case OPTIONS_WINDOW_BORDER
+						CallNativeFunction(GetWindowBorderless)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowBorderless, checkResult, 0)
+
+						// Prevent the fullscreen option from breaking
+						CallNativeFunction(GetWindowFullScreen)
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+
+					case OPTIONS_WINDOW_LENGTH
+						temp0 = object.targetScreenWidth
+						temp0 >>= 16
+
+						if temp0 > 384
+							object.targetScreenWidth = 384
+						else
+							if temp0 > 320
+								object.targetScreenWidth = 320
+							else
+								object.targetScreenWidth = 424
+							end if
+						end if
+
+						object.targetScreenWidth <<= 16
+						break
+
+					case OPTIONS_WINDOW_FILTER
+						CallNativeFunction(GetWindowScaleMode)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowScaleMode, checkResult, 0)
+
+						// Prevent the fullscreen option from breaking
+						CallNativeFunction(GetWindowFullScreen)
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+						
+					case OPTIONS_WINDOW_VSYNC
+						CallNativeFunction(GetWindowVSync)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowVSync, checkResult, 0)
+
+						// Prevent the fullscreen option from breaking
+						CallNativeFunction(GetWindowFullScreen)
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+
+					end switch
+					break
+
+
+
+				case OPTIONS_CATEGORY_GAMEPLAY
+					switch object.currentSelection
+					case OPTIONS_GAMEPLAY_SPINDASH
+						saveRAM[SAVE_SPINDASH]--
+						if saveRAM[SAVE_SPINDASH] < 0
+							saveRAM[SAVE_SPINDASH] = 2
+						end if
+						break
+
+					case OPTIONS_GAMEPLAY_SHIELDTYPE
+						saveRAM[SAVE_SHIELDTYPE]--
+						saveRAM[SAVE_SHIELDTYPE] &= 3
+						break
+
+					case OPTIONS_GAMEPLAY_GSPEEDCAP
+						saveRAM[SAVE_GSPEEDCAP] ^= true
+						break
+
+					case OPTIONS_GAMEPLAY_ASPEEDCAP
+						saveRAM[SAVE_ASPEEDCAP] ^= true
+						break
+
+					case OPTIONS_GAMEPLAY_SPIKEBUG
+						saveRAM[SAVE_SPIKEBUG] ^= true
+						break
+
+					case OPTIONS_GAMEPLAY_EMERALDCOUNT
+						saveRAM[SAVE_EMERALDCOUNT] ^= 1
+
+						object.tomfoolery += 5
+						break
+
+					case OPTIONS_GAMEPLAY_COINMODE
+						saveRAM[SAVE_COINMODE] ^= true
+						break
+
+					end switch
+					break
+
+
+
+				case OPTIONS_CATEGORY_MOVESETS
+					switch object.currentSelection
+					case OPTIONS_MOVESETS_DROPDASH
+						saveRAM[SAVE_DROPDASH] ^= true
+						break
+						
+					case OPTIONS_MOVESETS_PEELOUT
+						saveRAM[SAVE_PEELOUT] ^= true
+						break
+						
+					case OPTIONS_MOVESETS_FLIGHTRECOVERY
+						saveRAM[SAVE_FLIGHTRECOVERY]--
+						if saveRAM[SAVE_FLIGHTRECOVERY] < 0
+							saveRAM[SAVE_FLIGHTRECOVERY] = 2
+						end if
+						break
+
+					end switch
+					break
+
+
+
+				case OPTIONS_CATEGORY_VISUALS
+					switch object.currentSelection
+					case OPTIONS_VISUALS_BUTTONS
+						saveRAM[SAVE_BUTTONMODE]--
+						if saveRAM[SAVE_BUTTONMODE] < 0
+							saveRAM[SAVE_BUTTONMODE] = 4
+						end if
+						break
+
+					case OPTIONS_VISUALS_CAMERA_HOR
+						saveRAM[SAVE_EXTENDEDCAMERA] ^= true
+						break
+
+					case OPTIONS_VISUALS_CAMERA_VER
+						saveRAM[SAVE_SMOOTHCAMERA] ^= true
+						break
+						
+					case OPTIONS_VISUALS_REGION
+						saveRAM[SAVE_REGION] ^= true
+						break
+
+					end switch
+					break
+
+
+
+				default
+					break
+				end switch
+
+				WriteSaveRAM()
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].right == true
+				ReadSaveRAM()
+
+				switch object.currentCategory
+				case OPTIONS_CATEGORY_WINDOW
+					switch object.currentSelection
+					case OPTIONS_WINDOW_MUSIC
+						saveRAM[SAVE_MUSIC] += 20
+						if saveRAM[SAVE_MUSIC] <= 0
+							saveRAM[SAVE_MUSIC] = 0
+						end if
+
+						if saveRAM[SAVE_MUSIC] >= 100
+							saveRAM[SAVE_MUSIC] = 100
+						end if
+						break
+
+					case OPTIONS_WINDOW_SOUNDFX
+						saveRAM[SAVE_SOUNDFX] += 20
+						if saveRAM[SAVE_SOUNDFX] <= 0
+							saveRAM[SAVE_SOUNDFX] = 0
+						end if
+
+						if saveRAM[SAVE_SOUNDFX] >= 100
+							saveRAM[SAVE_SOUNDFX] = 100
+						end if
+						break
+
+					case OPTIONS_WINDOW_FULLSCREEN
+						CallNativeFunction(GetWindowFullScreen)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+
+					case OPTIONS_WINDOW_SCALE
+						CallNativeFunction(GetWindowScale)
+						temp0 = checkResult
+						checkResult++
+						if checkResult > 5
+							checkResult = 5
+						end if
+
+						if temp0 != checkResult		// Let's make sure the window actually *changed*
+							CallNativeFunction2(SetWindowScale, checkResult, 0)
+
+							// Prevent the fullscreen option from breaking
+							CallNativeFunction(GetWindowFullScreen)
+							CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+							CallNativeFunction(ApplyWindowChanges)
+						end if
+						break
+
+					case OPTIONS_WINDOW_BORDER
+						CallNativeFunction(GetWindowBorderless)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowBorderless, checkResult, 0)
+
+						// Prevent the fullscreen option from breaking
+						CallNativeFunction(GetWindowFullScreen)
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+
+					case OPTIONS_WINDOW_LENGTH
+						temp0 = object.targetScreenWidth
+						temp0 >>= 16
+
+						if temp0 < 384
+							object.targetScreenWidth = 384
+						else
+							if temp0 < 424
+								object.targetScreenWidth = 424
+							else
+								object.targetScreenWidth = 320
+							end if
+						end if
+
+						object.targetScreenWidth <<= 16
+						break
+
+					case OPTIONS_WINDOW_FILTER
+						CallNativeFunction(GetWindowScaleMode)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowScaleMode, checkResult, 0)
+
+						// Prevent the fullscreen option from breaking
+						CallNativeFunction(GetWindowFullScreen)
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+
+					case OPTIONS_WINDOW_VSYNC
+						CallNativeFunction(GetWindowVSync)
+						checkResult ^= 1
+						CallNativeFunction2(SetWindowVSync, checkResult, 0)
+
+						// Prevent the fullscreen option from breaking
+						CallNativeFunction(GetWindowFullScreen)
+						CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+						CallNativeFunction(ApplyWindowChanges)
+						break
+						
+					end switch
+					break
+
+
+
+				case OPTIONS_CATEGORY_GAMEPLAY
+					switch object.currentSelection
+					case OPTIONS_GAMEPLAY_SPINDASH
+						saveRAM[SAVE_SPINDASH]++
+						saveRAM[SAVE_SPINDASH] %= 3
+						break
+
+					case OPTIONS_GAMEPLAY_SHIELDTYPE
+						saveRAM[SAVE_SHIELDTYPE]++
+						saveRAM[SAVE_SHIELDTYPE] &= 3
+						break
+
+					case OPTIONS_GAMEPLAY_GSPEEDCAP
+						saveRAM[SAVE_GSPEEDCAP] ^= true
+						break
+
+					case OPTIONS_GAMEPLAY_ASPEEDCAP
+						saveRAM[SAVE_ASPEEDCAP] ^= true
+						break
+
+					case OPTIONS_GAMEPLAY_SPIKEBUG
+						saveRAM[SAVE_SPIKEBUG] ^= true
+						break
+
+					case OPTIONS_GAMEPLAY_EMERALDCOUNT
+						saveRAM[SAVE_EMERALDCOUNT] ^= 1
+
+						object.tomfoolery += 5
+						break
+
+					case OPTIONS_GAMEPLAY_COINMODE
+						saveRAM[SAVE_COINMODE] ^= true
+						break
+
+					end switch
+					break
+
+
+
+				case OPTIONS_CATEGORY_MOVESETS
+					switch object.currentSelection
+					case OPTIONS_MOVESETS_DROPDASH
+						saveRAM[SAVE_DROPDASH] ^= true
+						break
+						
+					case OPTIONS_MOVESETS_PEELOUT
+						saveRAM[SAVE_PEELOUT] ^= true
+						break
+						
+					case OPTIONS_MOVESETS_FLIGHTRECOVERY
+						saveRAM[SAVE_FLIGHTRECOVERY]++
+						saveRAM[SAVE_FLIGHTRECOVERY] %= 3
+						break
+
+					end switch
+					break
+
+
+
+				case OPTIONS_CATEGORY_VISUALS
+					switch object.currentSelection
+					case OPTIONS_VISUALS_BUTTONS
+						saveRAM[SAVE_BUTTONMODE]++
+						saveRAM[SAVE_BUTTONMODE] %= 5
+						break
+
+					case OPTIONS_VISUALS_CAMERA_HOR
+						saveRAM[SAVE_EXTENDEDCAMERA] ^= true
+						break
+
+					case OPTIONS_VISUALS_CAMERA_VER
+						saveRAM[SAVE_SMOOTHCAMERA] ^= true
+						break
+
+					case OPTIONS_VISUALS_REGION
+						saveRAM[SAVE_REGION] ^= true
+						break
+
+					end switch
+					break
+
+
+
+				default
+					break
+
+				end switch
+
+				WriteSaveRAM()
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].buttonA == true
+				if object.currentCategory == OPTIONS_CATEGORY_WINDOW
+					if object.currentSelection == OPTIONS_WINDOW_LENGTH
+						checkResult = object.targetScreenWidth
+						checkResult >>= 16
+						if checkResult != screen.xsize		// Let's make sure the window actually *changed*
+							CallNativeFunction2(SetScreenWidth, checkResult, 0)
+
+							object.shiftedScreenWidth = checkResult
+							
+							object.fauxScreenWidth = checkResult
+							object.fauxScreenWidth <<= 16
+
+							object.targetScreenWidth = checkResult
+							object.targetScreenWidth <<= 16
+
+							// Prevent the fullscreen option from breaking
+							CallNativeFunction(GetWindowFullScreen)
+							CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
+
+							CallNativeFunction(ApplyWindowChanges)
+						end if
+					end if
+				end if
+			end if
+
+			if object.tomfooleryAlpha == 0
+				if keyPress[0].buttonB == true
+					PlaySfx(SfxName[Kshink], false)
+					ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+					object.state = OPTIONS_STATE_RETURNING
+					WriteSaveRAM()
+
+					object.targetScreenWidth = screen.xsize
+					object.targetScreenWidth <<= 16
+				end if
+
+				if keyDown[0].buttonY == true
+					object.state = OPTIONS_STATE_HANDLECATEGORIES
+					PlaySfx(SfxName[Catch], false)
+
+					object.targetScreenWidth = screen.xsize
+					object.targetScreenWidth <<= 16
+				end if
+				
+				if object.bottomSpikePos.y > -0x200000
+					if keyPress[0].buttonX == true
+						object.state = OPTIONS_STATE_HANDLEINFO
+						PlaySfx(SfxName[Woosh], false)
+
+						object.targetScreenWidth = screen.xsize
+						object.targetScreenWidth <<= 16
+					end if
+				end if
+			end if
+		end if
+		break
+
+	case OPTIONS_STATE_HANDLECATEGORIES
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		checkResult++
+		keyDown[0].buttonY |= checkResult
+		checkResult--
+		arrayPos0 = checkResult
+
+		temp7 = touchscreen[arrayPos0].xpos
+
+		if temp7 <= 0
+			temp7 = 0
 		end if
 
-		temp0 = OPTIONS_EMERALDCOUNT
+		if temp7 >= screen.xsize
+			temp7 = screen.xsize
+		end if
+
+		if checkResult == -1
+			object.prevTouchPos.x = temp7
+		end if
+
+		if object.prevTouchPos.x <= 0
+			object.prevTouchPos.x = temp7
+		end if
+
+		if object.prevTouchPos.x >= screen.xsize
+			object.prevTouchPos.x = temp7
+		end if
+
+		temp6 = checkResult
+
+		if checkResult > -1
+			if temp7 > 0
+				if temp7 < screen.xsize
+					object.fauxSpeed = temp7
+					object.fauxSpeed -= object.prevTouchPos.x
+					object.fauxSpeed <<= 16
+					object.fauxSpeed *= 4
+
+					// Max speed of 48 pixels 
+					if object.fauxSpeed < -0x300000
+						object.fauxSpeed = -0x300000
+					end if
+					if object.fauxSpeed > 0x300000
+						object.fauxSpeed = 0x300000
+					end if
+
+					object.xpos -= object.fauxSpeed
+					object.categoryPos -= object.fauxSpeed
+
+					temp1 = object.fauxSpeed
+					temp1 /= 2
+					object[2].xpos -= temp1
+
+					temp2 = object.fauxScreenCenter
+					temp2 /= 4
+					FlipSign(temp2)
+					temp2 += object.fauxScreenCenter
+					temp2 >>= 16
+
+					temp3 = object.currentCategory
+
+					object.currentCategory = object.xpos
+					object.currentCategory >>= 16
+					object.currentCategory += temp2
+					temp2 *= 2
+					object.currentCategory /= temp2
+
+					if temp3 != object.currentCategory
+						object.currentSelection = 0
+					end if
+
+					if object.currentCategory < OPTIONS_CATEGORY_WINDOW
+						object.currentCategory = OPTIONS_CATEGORY_WINDOW
+					end if
+					if object.currentCategory > OPTIONS_CATEGORY_VISUALS
+						object.currentCategory = OPTIONS_CATEGORY_VISUALS
+					end if
+				end if
+			end if
+		end if
+
+		if object.fauxSpeed == 0
+			if keyPress[0].left == true
+				object.currentSelection = 0
+				object.currentCategory--
+				if object.currentCategory < 0
+					object.currentCategory = object.categoryCount
+					object.currentCategory--
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+			
+			if keyPress[0].right == true
+				object.currentSelection = 0
+				object.currentCategory++
+				object.currentCategory %= object.categoryCount
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+		end If
+
+		if keyDown[0].buttonY == false
+			object.state = OPTIONS_STATE_HANDLEOPTIONS
+			PlaySfx(SfxName[Catch], false)
+			object.fauxSpeed = 0
+		end if
+		object.prevTouchPos.x = temp7
+		break
+
+	case OPTIONS_STATE_HANDLEINFO
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		arrayPos0 = checkResult
+
+		temp3 = object.shiftedScreenWidth
+		temp3 -= screen.xsize
+		FlipSign(temp3)
+		temp3 /= 2
+		temp3 += 96
+		
+		temp4 = object.shiftedScreenWidth
+		temp4 -= screen.xsize
+		temp4 /= 2
+		temp4 += screen.xsize
+		temp4 -= 96
+
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, 0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, temp3)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 34)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 59)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonB = true
+			keyPress[0].left = false
+			keyPress[0].right = false
+		end if
+
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp4)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, screen.xsize)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 34)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 59)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonA = true
+			keyPress[0].left = false
+			keyPress[0].right = false
+		end If
+
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, 0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, temp3)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 59)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 83)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonX = true
+			keyPress[0].left = false
+			keyPress[0].right = false
+		end if
+
+		CheckTouchRect(temp4, 59, screen.xsize, 83)
+		if checkResult > -1
+			keyDown[0].buttonY = true
+			keyPress[0].left = false
+			keyPress[0].right = false
+		end If
+
+		temp1 = -72
+		temp1 <<= 16
+
+		temp0 = temp1
+		temp0 -= object.bottomSpikePos.y
+		temp0 /= 8
+
+		object.bottomSpikePos.y += temp0
+
+		temp1 = -71
+		temp1 <<= 16
+		if object.bottomSpikePos.y <= temp1
+			temp0 = keyPress[0].buttonX
+			temp0 |= keyPress[0].buttonB
+			if temp0 == true
+				object.state = OPTIONS_STATE_HANDLEOPTIONS
+				PlaySfx(SfxName[Kshink], false)
+			end if
+		end if
+		break
+
+	case MENUS_STATE_NONE
+		object.shiftedScreenWidth = screen.xsize
+		
+		object.fauxScreenWidth = screen.xsize
+		object.fauxScreenWidth <<= 16
+
+		object.targetScreenWidth = screen.xsize
+		object.targetScreenWidth <<= 16
+		break
+
+	end switch
+
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
+
+	if object.state < OPTIONS_STATE_HANDLEINFO
+		temp0 = 0
+		temp0 -= object.bottomSpikePos.y
+		temp0 /= 8
+
+		object.bottomSpikePos.y += temp0
+	end if
+
+	object[26].xpos = 72
+	object[26].ypos = screen.ysize
+	object[26].ypos <<= 16
+	object[26].ypos += object.bottomSpikePos.y
+	object[26].ypos += object.bottomSpikePos.y
+	object[26].ypos += 0x4C0000
+	object[26].propertyValue = object.currentCategory
+	object[26].propertyValue += 3
+	string[26].subtype = object.currentSelection
+	
+	object.angle += 2
+	object.angle &= 511
+
+	switch object.currentCategory
+	case OPTIONS_CATEGORY_WINDOW
+		object.optionCount = 8
+		break
+		
+	case OPTIONS_CATEGORY_GAMEPLAY
+		object.optionCount = 6
+
 #platform: USE_ORIGINS
-		temp0 = OPTIONS_COINMODE
+		// For coin mode, but let's just leave this for now
+//		object.optionCount++
 #endplatform
+		break
+		
+	case OPTIONS_CATEGORY_MOVESETS
+		object.optionCount = 3
+		break
+		
+	case OPTIONS_CATEGORY_VISUALS
+		object.optionCount = 4
+		break
+		
+	end switch
+	object.categoryCount = 4
 
-		if keyPress[0].up == true
+	object.fauxScreenCenter = object.fauxScreenWidth
+	object.fauxScreenCenter /= 2
+
+	object.shiftedScreenCenter = object.shiftedScreenWidth
+	object.shiftedScreenCenter /= 2
+
+	if object.tomfoolery > 11
+		if object.tomfoolery < 670
+			object.tomfoolery = 670
+			object.tomfooleryAlpha = 48
+			object.tomfooleryShake = 16
 			object.currentSelection--
 
-			if object.currentSelection < OPTIONS_MUSIC
-				object.currentSelection = temp0
-			end if
-
-			if object.currentSelection >= OPTIONS_BLANK1
-				if object.currentSelection <= OPTIONS_BLANK2
-					object.currentSelection -= 2
-				end if
-			end if
-
-			PlaySfx(SfxName[Score Add], false)
+			PlaySfx(SfxName[Impact 5], false)
+			StopSfx(SfxName[Beep 3], false)
 		end if
+	end if
 
-		if keyPress[0].down == true
-			object.currentSelection++
-
-			if object.currentSelection > temp0
-				object.currentSelection = OPTIONS_MUSIC
-			end if
-
-			if object.currentSelection >= OPTIONS_BLANK1
-				if object.currentSelection <= OPTIONS_BLANK2
-					object.currentSelection += 2
+	if object.tomfoolery > 0
+		if object.tomfoolery < 670
+			object.tomfoolery--
+		else
+			if object.tomfooleryAlpha > 2
+				object.tomfoolery++
+				if object.tomfoolery >= 710
+					object.tomfooleryAlpha -= 2
 				end if
-			end if
-
-			PlaySfx(SfxName[Score Add], false)
-		end if
-
-		menu1.selection = object.currentSelection
-		menu2.selection = object.currentSelection
-
-		temp0 = keyPress[0].left
-		temp0 |= keyPress[0].right
-		temp0 |= keyPress[0].start
-		temp0 |= keyPress[0].buttonA
-		if temp0 == true
-			switch object.currentSelection
-			case OPTIONS_MUSIC
-				if keyPress[0].left == true
-					saveRAM[33] -= 20
-				else
-					saveRAM[33] += 20
-				end if
-
-				if saveRAM[33] <= 0
-					saveRAM[33] = 0
-				end if
-
-				if saveRAM[33] >= 100
-					saveRAM[33] = 100
-				end if
-				break
-
-			case OPTIONS_SFX
-				if keyPress[0].left == true
-					saveRAM[34] -= 20
-				else
-					saveRAM[34] += 20
-				end if
-
-				if saveRAM[34] <= 0
-					saveRAM[34] = 0
-				end if
-
-				if saveRAM[34] >= 100
-					saveRAM[34] = 100
-				end if
-				break
-
-			case OPTIONS_WINDOWSCALE
-				CallNativeFunction(GetWindowScale)
-				switch checkResult
-				default
-					temp0 = 2
-					break
-
-				case 1
-					if keyPress[0].left == true
-						temp0 = 1
-					else
-						temp0 = 2
-					end if
-					break
-
-				case 2
-					if keyPress[0].left == true
-						temp0 = 1
-					else
-						temp0 = 3
-					end if
-					break
-
-				case 3
-					if keyPress[0].left == true
-						temp0 = 2
-					else
-						temp0 = 4
-					end if
-					break
-
-				case 4
-					if keyPress[0].left == true
-						temp0 = 3
-					else
-						temp0 = 5
-					end if
-					break
-
-				case 5
-					if keyPress[0].left == true
-						temp0 = 4
-					else
-						temp0 = 5
-					end if
-					break
-
-				end switch
-				CallNativeFunction2(SetWindowScale, temp0, 0)
-
-				// Prevent the fullscreen option from breaking
-				CallNativeFunction(GetWindowFullScreen)
-				CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
-
-				CallNativeFunction(ApplyWindowChanges)
-				break
-
-			case OPTIONS_WINDOWBORDER
-				CallNativeFunction(GetWindowBorderless)
-				temp0 = checkResult
-				temp0 ^= 1
-				CallNativeFunction2(SetWindowBorderless, temp0, 0)
-
-				// Prevent the fullscreen option from breaking
-				CallNativeFunction(GetWindowFullScreen)
-				CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
-
-				CallNativeFunction(ApplyWindowChanges)
-				break
-
-			case OPTIONS_SCREENRATIO
-				CallNativeFunction(GetScreenWidth)
-				switch checkResult
-				default
-					temp0 = 424
-					break
-
-				case 320
-					if keyPress[0].left == true
-						temp0 = 320
-					else
-						temp0 = 384
-					end if
-					break
-
-				case 384
-					if keyPress[0].left == true
-						temp0 = 320
-					else
-						temp0 = 424
-					end if
-					break
-
-				case 424
-					if keyPress[0].left == true
-						temp0 = 384
-					else
-						temp0 = 424
-					end if
-					break
-
-				end switch
-				CallNativeFunction2(SetScreenWidth, temp0, 0)
-
-				// Prevent the fullscreen option from breaking
-				CallNativeFunction(GetWindowFullScreen)
-				CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
-
-				CallNativeFunction(ApplyWindowChanges)
-				break
-
-			case OPTIONS_SCREENFILTER
-				CallNativeFunction(GetWindowScaleMode)
-				temp0 = checkResult
-				temp0 ^= 1
-				CallNativeFunction2(SetWindowScaleMode, temp0, 0)
-
-				// Prevent the fullscreen option from breaking
-				CallNativeFunction(GetWindowFullScreen)
-				CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
-
-				CallNativeFunction(ApplyWindowChanges)
-				break
-
-			case OPTIONS_FULLSCREEN
-				CallNativeFunction(GetWindowFullScreen)
-				temp0 = checkResult
-				temp0 ^= 1
-				CallNativeFunction2(SetWindowFullScreen, temp0, 0)
-
-				CallNativeFunction(ApplyWindowChanges)
-				break
-
-			case OPTIONS_VSYNC
-				CallNativeFunction(GetWindowVSync)
-				temp0 = checkResult
-				temp0 ^= 1
-				CallNativeFunction2(SetWindowVSync, temp0, 0)
-
-				// Prevent the fullscreen option from breaking
-				CallNativeFunction(GetWindowFullScreen)
-				CallNativeFunction2(SetWindowFullScreen, checkResult, 0)
-
-				CallNativeFunction(ApplyWindowChanges)
-				break
-
-			case OPTIONS_SPINDASH
-				if keyPress[0].left == true
-					saveRAM[35]--
-				else
-					saveRAM[35]++
-				end if
-				if saveRAM[35] < 0
-					saveRAM[35] = 2
-				end if
-
-				if saveRAM[35] > 2
-					saveRAM[35] = 0
-				end if
-				break
-
-			case OPTIONS_DROPDASH
-				saveRAM[250] ^= true
-				break
-
-			case OPTIONS_SUPERPEELOUT
-				saveRAM[251] ^= true
-				break
-
-			case OPTIONS_SHIELDTYPE
-				if keyPress[0].left == true
-					saveRAM[252]--
-				else
-					saveRAM[252]++
-				end if
-				if saveRAM[252] < 0
-					saveRAM[252] = 3
-				end if
-
-				if saveRAM[252] > 3
-					saveRAM[252] = 0
-				end if
-				break
-
-			case OPTIONS_GSPEEDCAP
-				saveRAM[253] ^= true
-				break
-
-			case OPTIONS_ASPEEDCAP
-				saveRAM[254] ^= true
-				break
-
-			case OPTIONS_SPIKEBUG
-				saveRAM[255] ^= true
-				break
-
-			case OPTIONS_REGION
-				saveRAM[256] ^= true
-				break
-
-			case OPTIONS_EXTENDEDCAMERA
-				saveRAM[257] ^= true
-				break
-
-			case OPTIONS_EMERALDCOUNT
-				saveRAM[258] ^= true
-				break
-#platform: USE_ORIGINS
-			case OPTIONS_COINMODE
-				saveRAM[259] ^= true
-				break
-#endplatform
-			end switch
-
-			WriteSaveRAM()
-
-			PlaySfx(SfxName[Score Add], false)
-		end if
-
-		if keyPress[0].buttonB == true
-			object.state = OPTIONS_RETURNING
-		end if
-		break
-
-	case OPTIONS_RETURNING
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		object.alpha -= 24
-
-		object.spikesPos.x += 10
-		if object.spikesPos.x >= 80
-			if object.returning == false
-				ResetObjectEntity(1, TypeName[Main Menu], 0, 0, 0)
-				object.returning = true
-				object[1].returning = true
-				object[1].currentSelection = 2
+			else
+				object.tomfooleryAlpha = 0
 			end if
 		end if
-		break
-		
-	end switch
-
-	object.rotation += 2
-	object.rotation &= 511
-
-	object.spikesPos.y++
-	object.spikesPos.y %= 156
-
-	switch saveRAM[33]
-	case 0
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@0%", 0, false)
-		engine.bgmVolume = 0
-		break
-
-	case 20
-		EditMenuEntry(MENU_2, "@@@@@@@@@@20%", 0, false)
-		engine.bgmVolume = 20
-		break
-
-	case 40
-		EditMenuEntry(MENU_2, "@@@@@@@@@@40%", 0, false)
-		engine.bgmVolume = 40
-		break
-
-	case 60
-		EditMenuEntry(MENU_2, "@@@@@@@@@@60%", 0, false)
-		engine.bgmVolume = 60
-		break
-
-	case 80
-		EditMenuEntry(MENU_2, "@@@@@@@@@@80%", 0, false)
-		engine.bgmVolume = 80
-		break
-
-	case 100
-		EditMenuEntry(MENU_2, "@@@@@@@@@100%", 0, false)
-		engine.bgmVolume = 100
-		break
-		
-	end switch
-
-	switch saveRAM[34]
-	case 0
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@0%", 1, false)
-		engine.sfxVolume = 0
-		break
-
-	case 20
-		EditMenuEntry(MENU_2, "@@@@@@@@@@20%", 1, false)
-		engine.sfxVolume = 20
-		break
-
-	case 40
-		EditMenuEntry(MENU_2, "@@@@@@@@@@40%", 1, false)
-		engine.sfxVolume = 40
-		break
-
-	case 60
-		EditMenuEntry(MENU_2, "@@@@@@@@@@60%", 1, false)
-		engine.sfxVolume = 60
-		break
-
-	case 80
-		EditMenuEntry(MENU_2, "@@@@@@@@@@80%", 1, false)
-		engine.sfxVolume = 80
-		break
-
-	case 100
-		EditMenuEntry(MENU_2, "@@@@@@@@@100%", 1, false)
-		engine.sfxVolume = 100
-		break
-		
-	end switch
-
-	CallNativeFunction(GetWindowScale)
-	switch checkResult
-	case 1
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@1X", 2, false)
-		break
-
-	case 2
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@2X", 2, false)
-		break
-
-	case 3
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@3X", 2, false)
-		break
-
-	case 4
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@4X", 2, false)
-		break
-
-	case 5
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@5X", 2, false)
-		break
-		
-	end switch
-
-	CallNativeFunction(GetWindowBorderless)
-	if checkResult == false
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 3, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 3, false)
 	end if
 
-	switch screen.xsize
-	default
-		EditMenuEntry(MENU_2, "@@@@@@@@@@???", 4, false)
-		break
-
-	case 320
-		EditMenuEntry(MENU_2, "@@@@@@@@@@4:3", 4, false)
-		break
-
-	case 384
-		EditMenuEntry(MENU_2, "@@@@@@@@16:10", 4, false)
-		break
-
-	case 424
-		EditMenuEntry(MENU_2, "@@@@@@@@@16:9", 4, false)
-		break
-		
-	end switch
-
-	CallNativeFunction(GetWindowScaleMode)
-	if checkResult == false
-		EditMenuEntry(MENU_2, "NEAREST NEIGHBOR", 5, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@BILINEAR", 5, false)
+	if object.tomfooleryShake > 0
+		object.tomfooleryShake--
 	end if
-
-	CallNativeFunction(GetWindowFullscreen)
-	if checkResult == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 6, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 6, false)
-	end if
-
-	CallNativeFunction(GetWindowVSync)
-	if checkResult == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 7, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 7, false)
-	end if
-
-	switch saveRAM[35]
-	case 0
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 10, false)
-		break
-
-	case 1
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@MD", 10, false)
-		break
-
-	case 2
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@CD", 10, false)
-		break
-		
-	end switch
-
-	if saveRAM[250] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 11, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 11, false)
-	end if
-
-	if saveRAM[251] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 12, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 12, false)
-	end if
-
-	switch saveRAM[252]
-	case 0
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@S1", 13, false)
-		break
-
-	case 1
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@S2", 13, false)
-		break
-
-	case 2
-		EditMenuEntry(MENU_2, "@@@@@@@@S1+S3", 13, false)
-		break
-
-	case 3
-		EditMenuEntry(MENU_2, "@@@@@@@@S2+S3", 13, false)
-		break
-		
-	end switch
-
-	if saveRAM[253] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 14, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 14, false)
-	end if
-
-	if saveRAM[254] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 15, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 15, false)
-	end if
-
-	if saveRAM[255] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 16, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 16, false)
-	end if
-
-	if saveRAM[256] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@JP", 17, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@US", 17, false)
-	end if
-
-	if saveRAM[257] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 18, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 18, false)
-	end if
-
-	if saveRAM[258] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@07", 19, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@06", 19, false)
-	end if
-
-#platform: USE_ORIGINS
-	if saveRAM[259] == true
-		EditMenuEntry(MENU_2, "@@@@@@@@@@YES", 20, false)
-	else
-		EditMenuEntry(MENU_2, "@@@@@@@@@@@NO", 20, false)
-	end if
-#endplatform
+	
+	object.heldLastFrame = arrayPos7
 end event
 
 
 event ObjectDraw
 	LoadSpriteSheet("Menu/Options.gif")
+	object.inkEffect = INK_ALPHA
+	object.alpha = 128
+	object.direction = FLIP_Y
+	
+	temp7 = object.angle
 
-	if object.propertyValue == 0
-		DrawRect(0, 0, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 0xFF)
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
 
-		arrayPos0 = 0
-		while arrayPos0 < 255
-			temp0 = arrayPos0
-			temp0 *= 24
-			temp0 += screen.yoffset
-			DrawRect(0, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-			arrayPos0++
-		loop
+	arrayPos0 = 0
+	while arrayPos0 < 8
+		switch arrayPos0
+		default
+			object.blockedOff = false
+			break
+			
+		case OPTIONS_WINDOW_FULLSCREEN
+		case OPTIONS_WINDOW_SCALE
+		case OPTIONS_WINDOW_BORDER
+		case OPTIONS_WINDOW_LENGTH
+			object.blockedOff = object.mobileMode
+			break
 
-		if object.state >= OPTIONS_SLIDEIN
-			DrawSpriteScreenXY(1, screen.xcenter, object.titlePos.y)		// "OPTIONS"
+		end switch
 
-			DrawSpriteScreenXY(2, 36, object.titlePos.y)				// B button + "BACK"
+		Sin(temp2, temp7)
+		temp2 /= 128
 
-			if object.currentSelection == OPTIONS_BACK
-				if object.flashTimer < 6
-					DrawRect(36, object.titlePos.y, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-					DrawRect(36, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
-
-					DrawRect(96, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
-
-					temp0 = object.titlePos.y
-					temp0 += 24
-					DrawRect(36, temp0, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-				end if
+		temp1 = arrayPos0
+		temp1 *= 22
+		temp1 += screen.ycenter
+		if object.mobileMode == true
+			if arrayPos0 > OPTIONS_WINDOW_LENGTH
+				temp1 -= 88
 			end if
 		end if
-	else
-		arrayPos0 = 0
-		while arrayPos0 < 255
-			temp0 = arrayPos0
-			temp0 *= 24
-			temp0 += screen.yoffset
-			DrawRect(0, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-			arrayPos0++
-		loop
-	end if
+		temp0 = object.ypos
+		temp0 >>= 16
+		temp0 /= 2
+		temp0 -= temp6
+		temp1 -= temp0
 
-	if screen.xsize > 384
-		temp0 = 73
-	else
-		if screen.xsize > 320
-			temp0 = 64
-		else
-			temp0 = 43
+		temp0 = object.fauxYPos
+		temp0 >>= 16
+		temp1 -= temp0
+		temp1 -= 140
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += temp2
+		temp0 += 82
+
+		temp2 = object.shiftedScreenWidth
+		temp2 -= screen.xsize
+		FlipSign(temp2)
+		temp2 /= 4
+		temp0 += temp2
+
+		temp2 = screen.xsize
+		temp2 -= 424
+		temp2 /= 4
+		temp0 += temp2
+
+		temp3 = object.ypos
+		temp3 >>= 16
+		temp3 -= temp6
+		FlipSign(temp3)
+		temp3 -= 24
+
+		temp2 = screen.ycenter
+		temp2 /= 2
+		temp2 += screen.ysize
+		temp2 -= 80
+
+		if temp3 < temp1
+			temp2 = temp0
+			temp3 = temp1
+			temp3 -= 39
+			if object.currentSelection == arrayPos0
+				temp4 = 0x18
+			else
+				temp4 = 0x00
+			end if
+			temp5 = object.shiftedScreenCenter
+			temp5 += 49
+
+			if object.blockedOff == false
+				DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+			end if
+
+			temp2 += 5
+			temp3 += 4
+			CallFunction(Options_DrawWindowInfo)
+			
+			if object.blockedOff == true
+				temp2 -= 5
+				temp3 -= 4
+				temp5 = object.shiftedScreenCenter
+				temp5 += 49
+				DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+			end if
+
+			SetActivePalette(0, 0, screen.ysize)
 		end if
-	end if
-	temp1 = screen.yoffset
-	temp1 += 59
-	DrawSpriteScreenXY(3, temp0, temp1)
-	if screen.xsize <= 320
-		DrawSpriteScreenXY(4, temp0, temp1)
-	end if
 
-	LoadSpriteSheet("Menu/Text.gif")
-	temp0 += 5
-	temp1 += 3
-	DrawMenu(MENU_1, temp0, temp1)
+		temp7 += 64
 
-	if screen.xsize > 384
-		temp0 = 351
-	else
-		if screen.xsize > 320
-			temp0 = 342
-		else
-			temp0 = 300
+		if object.mobileMode == true
+			if arrayPos0 == OPTIONS_WINDOW_SOUNDFX
+				arrayPos0 = OPTIONS_WINDOW_LENGTH
+			end if
 		end if
-	end if
-	DrawMenu(MENU_2, temp0, temp1)
+		arrayPos0++
+	loop
 
-	if screen.xsize > 384
-		temp0 = 351
-	else
-		if screen.xsize > 320
-			temp0 = 342
-		else
-			temp0 = 300
+	object.tomfooleryOptionCount = 6
+#platform: USE_ORIGINS
+	// Not now, sorry
+//	object.tomfooleryOptionCount++
+#endplatform
+
+	arrayPos0 = 0
+	while arrayPos0 < object.tomfooleryOptionCount
+		if arrayPos0 == OPTIONS_GAMEPLAY_EMERALDCOUNT
+			if object.tomfoolery >= 670
+				arrayPos0++
+			end if
 		end if
-	end if
-	DrawMenu(1, temp0, temp1)
+
+		Sin(temp2, temp7)
+		temp2 /= 128
+
+		temp1 = arrayPos0
+		temp1 *= 22
+		temp1 += screen.ycenter
+		temp0 = object.ypos
+		temp0 >>= 16
+		temp0 /= 2
+		temp0 -= temp6
+		temp1 -= temp0
+
+		temp0 = object.fauxYPos
+		temp0 >>= 16
+		temp1 -= temp0
+		temp1 -= 140
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += temp2
+		temp0 += 82
+
+		temp2 = object.shiftedScreenWidth
+		temp2 -= screen.xsize
+		FlipSign(temp2)
+		temp2 /= 4
+		temp0 += temp2
+
+		temp2 = screen.xsize
+		temp2 -= 424
+		temp2 /= 4
+		temp0 += temp2
+
+		temp0 += object.shiftedScreenWidth
+		temp0 -= 98
+
+		temp3 = object.ypos
+		temp3 >>= 16
+		temp3 -= temp6
+		FlipSign(temp3)
+		temp3 -= 24
+
+		temp2 = screen.ycenter
+		temp2 /= 2
+		temp2 += screen.ysize
+		temp2 -= 80
+
+		if arrayPos0 >= object.tomfooleryOptionCount
+			temp3 = temp1
+		end if
+
+		if temp3 < temp1
+			temp2 = temp0
+			temp3 = temp1
+			temp3 -= 39
+			if object.currentSelection == arrayPos0
+				temp4 = 0x18
+			else
+				temp4 = 0x00
+			end if
+			temp5 = object.shiftedScreenCenter
+			temp5 += 49
+			DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+
+			temp2 += 5
+			temp3 += 4
+			CallFunction(Options_DrawGameplayInfo)
+
+			SetActivePalette(0, 0, screen.ysize)
+		end if
+
+		temp7 += 64
+		arrayPos0++
+	loop
+
+	arrayPos0 = 0
+	while arrayPos0 < 3
+		Sin(temp2, temp7)
+		temp2 /= 128
+
+		temp1 = arrayPos0
+		temp1 *= 22
+		temp1 += screen.ycenter
+		temp0 = object.ypos
+		temp0 >>= 16
+		temp0 /= 2
+		temp0 -= temp6
+		temp1 -= temp0
+
+		temp0 = object.fauxYPos
+		temp0 >>= 16
+		temp1 -= temp0
+		temp1 -= 140
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += temp2
+		temp0 += 82
+
+		temp2 = object.shiftedScreenWidth
+		temp2 -= screen.xsize
+		FlipSign(temp2)
+		temp2 /= 4
+		temp0 += temp2
+
+		temp2 = screen.xsize
+		temp2 -= 424
+		temp2 /= 4
+		temp0 += temp2
+
+		temp0 += object.shiftedScreenWidth
+		temp0 -= 98
+		temp0 += object.shiftedScreenWidth
+		temp0 -= 98
+
+		temp3 = object.ypos
+		temp3 >>= 16
+		temp3 -= temp6
+		FlipSign(temp3)
+		temp3 -= 24
+
+		temp2 = screen.ycenter
+		temp2 /= 2
+		temp2 += screen.ysize
+		temp2 -= 80
+
+		if temp3 < temp1
+			temp2 = temp0
+			temp3 = temp1
+			temp3 -= 39
+			if object.currentSelection == arrayPos0
+				temp4 = 0x18
+			else
+				temp4 = 0x00
+			end if
+			temp5 = object.shiftedScreenCenter
+			temp5 += 49
+			DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+
+			temp2 += 5
+			temp3 += 4
+			CallFunction(Options_DrawMovesetsInfo)
+
+			SetActivePalette(0, 0, screen.ysize)
+		end if
+
+		temp7 += 64
+		arrayPos0++
+	loop
+
+	arrayPos0 = 0
+	while arrayPos0 < 4
+		Sin(temp2, temp7)
+		temp2 /= 128
+
+		temp1 = arrayPos0
+		temp1 *= 22
+		temp1 += screen.ycenter
+		temp0 = object.ypos
+		temp0 >>= 16
+		temp0 /= 2
+		temp0 -= temp6
+		temp1 -= temp0
+
+		temp0 = object.fauxYPos
+		temp0 >>= 16
+		temp1 -= temp0
+		temp1 -= 140
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += temp2
+		temp0 += 82
+
+		temp2 = object.shiftedScreenWidth
+		temp2 -= screen.xsize
+		FlipSign(temp2)
+		temp2 /= 4
+		temp0 += temp2
+
+		temp2 = screen.xsize
+		temp2 -= 424
+		temp2 /= 4
+		temp0 += temp2
+
+		temp0 += object.shiftedScreenWidth
+		temp0 -= 98
+		temp0 += object.shiftedScreenWidth
+		temp0 -= 98
+		temp0 += object.shiftedScreenWidth
+		temp0 -= 98
+
+		temp3 = object.ypos
+		temp3 >>= 16
+		temp3 -= temp6
+		FlipSign(temp3)
+		temp3 -= 24
+
+		temp2 = screen.ycenter
+		temp2 /= 2
+		temp2 += screen.ysize
+		temp2 -= 80
+
+		if temp3 < temp1
+			temp2 = temp0
+			temp3 = temp1
+			temp3 -= 39
+			if object.currentSelection == arrayPos0
+				temp4 = 0x18
+			else
+				temp4 = 0x00
+			end if
+			temp5 = object.shiftedScreenCenter
+			temp5 += 49
+			DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+
+			temp2 += 5
+			temp3 += 4
+			CallFunction(Options_DrawVisualsInfo)
+
+			SetActivePalette(0, 0, screen.ysize)
+		end if
+
+		temp7 += 64
+		arrayPos0++
+	loop
 
 	LoadSpriteSheet("Menu/Options.gif")
+	temp2 = screen.ycenter
+	temp2 /= 2
+	temp2 += screen.ysize
 
-	if object.propertyValue == 0
-		if object.state >= OPTIONS_SLIDEIN
-			DrawRect(0, 0, object.spikesPos.x, screen.ysize, 0x20, 0x60, 0xC0, 0xFF)
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp2
+	FlipSign(temp1)
+	temp1 /= 3
+	temp1 += 33
+	if temp1 <= 64
+		DrawSpriteScreenXY(1, screen.xcenter, temp1)	// "ACHIEVEMENTS"
+		
+		LoadSpriteSheet("Menu/Buttons.gif")
+		SetActivePalette(7, 0, screen.ysize)
+		temp7 = saveRAM[SAVE_BUTTONMODE]
+		temp7 *= 21
+		temp7++
+		EditFrame(2, 0, 0, 20, 20, 22, temp7)		// [B]
+		
+		temp0 = object.shiftedScreenWidth
+		temp0 -= screen.xsize
+		FlipSign(temp0)
+		temp0 /= 2
+		temp0 += 12
+		temp1 += 4
+		DrawSpriteScreenXY(2, temp0, temp1)			// [B] Back
+		EditFrame(2, 23, 7, 32, 7, 85, 9)			// "BACK"
+		DrawSpriteScreenXY(2, temp0, temp1)
 
-			arrayPos0 = object.spikesPos.y
-			arrayPos0 /= 2
-			arrayPos0 -= 78
-			temp0 = screen.ysize
-			temp0 += 78
-			while arrayPos0 <= temp0
-				DrawSpriteScreenXY(0, object.spikesPos.x, arrayPos0)		// Spikes
-				arrayPos0 += 78
-			loop
-		end if
+		EditFrame(3, -20, 0, 20, 20, 1, temp7)		// [A]
+		temp0 = object.shiftedScreenWidth
+		temp0 -= screen.xsize
+		temp0 /= 2
+		temp0 += screen.xsize
+		temp0 -= 12
+		DrawSpriteScreenXY(3, temp0, temp1)			// [A] Confirm
+		EditFrame(3, -79, 7, 56, 7, 85, 1)			// "CONFIRM"
+		DrawSpriteScreenXY(3, temp0, temp1)
+		
+		EditFrame(4, 0, 0, 20, 20, 43, temp7)		// [X]
+		temp0 = object.shiftedScreenWidth
+		temp0 -= screen.xsize
+		FlipSign(temp0)
+		temp0 /= 2
+		temp0 += 12
+		temp1 += 24
+		DrawSpriteScreenXY(4, temp0, temp1)			// [X] Info
+		EditFrame(4, 23, 7, 30, 7, 85, 17)			// "INFO"
+		DrawSpriteScreenXY(4, temp0, temp1)
+		
+		EditFrame(5, -20, 0, 20, 20, 64, temp7)		// [Y]
+		temp0 = object.shiftedScreenWidth
+		temp0 -= screen.xsize
+		temp0 /= 2
+		temp0 += screen.xsize
+		temp0 -= 12
+		DrawSpriteScreenXY(5, temp0, temp1)			// [Y] Change Category
+		EditFrame(5, -87, 2, 64, 16, 85, 25)		// "CHANGE CATEGORY"
+		DrawSpriteScreenXY(5, temp0, temp1)
+		
+		LoadSpriteSheet("Menu/Options.gif")
+		SetActivePalette(0, 0, screen.ysize)
 	end if
 
-	object.inkEffect = INK_ALPHA
-	if screen.xsize > 384
-		temp0 = 28
+	if object.state == OPTIONS_STATE_HANDLECATEGORIES
+		DrawRect(0, 0, screen.xsize, screen.ysize, 0x00, 0x00, 0x00, 0x40)
+	end if
+
+	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= 200
+	arrayPos0 /= 2
+
+	object.direction = FLIP_Y
+
+	temp0 = object.xpos
+	temp0 /= 2
+	temp0 >>= 16
+	arrayPos0 -= temp0
+
+	temp0 = screen.xsize
+	temp0 += 78
+	while arrayPos0 <= temp0
+		if object.state > OPTIONS_STATE_INIT
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
+
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
+
+			temp3 = arrayPos0
+			temp3 -= 10
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp1 /= 8
+			temp2 = object.bottomSpikePos.y
+			temp2 >>= 16
+			temp1 += temp2
+			temp1 += screen.ysize
+			temp1 -= 4
+			DrawSpriteScreenXY(0, temp3, temp1)		// Bottom Spikes
+		end if
+		arrayPos0 += 20
+	loop
+
+	DrawRect(0, temp1, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 255)
+
+	temp2 = object.fauxScreenCenter
+	temp2 /= 4
+	FlipSign(temp2)
+	temp2 += object.fauxScreenCenter
+	temp2 *= object.currentCategory
+	temp2 *= 2
+
+	temp0 = temp2
+	temp0 -= object.categoryPos
+	temp0 /= 8
+
+	temp1 = temp0
+	Abs(temp1)
+	if temp1 > 0x1000
+		object.categoryPos += temp0
 	else
-		if screen.xsize > 320
-			temp0 = 20
+		object.categoryPos = temp2
+	end if
+
+	temp0 = object.categoryPos
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 /= 2
+	temp0 += screen.xcenter
+	
+	temp2 = screen.ycenter
+	temp2 /= 2
+	temp2 += screen.ysize
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp2
+	FlipSign(temp1)
+	temp1 /= 4
+	temp1 += screen.ysize
+	temp1 -= 14
+
+	temp2 = object.fauxScreenCenter
+	temp2 /= 4
+	FlipSign(temp2)
+	temp2 += object.fauxScreenCenter
+	temp2 >>= 16
+
+	temp3 = object.bottomSpikePos.y
+	temp3 >>= 16
+	temp1 += temp3
+	
+	arrayPos0 = 0
+	while arrayPos0 < object.categoryCount
+		if arrayPos0 > 0
+			temp0 += temp2
+		end if
+
+		temp4 = temp0
+		temp5 = object.bottomSpikePos.y
+		temp5 /= 2
+		temp5 += object.bottomSpikePos.y
+		temp5 >>= 16
+		if arrayPos0 != object.currentCategory
+			if arrayPos0 < object.currentCategory
+				temp0 += temp5
+			else
+				temp0 -= temp5
+			end if
+		end if
+		
+		temp3 = arrayPos0
+		temp3 += 6
+		DrawSpriteScreenXY(temp3, temp0, temp1)		// Category
+
+		temp0 = temp4
+
+		if object.currentCategory == arrayPos0
+			if object.state == OPTIONS_STATE_HANDLECATEGORIES
+				Sin(temp4, object.angle)
+				temp4 /= 160
+				temp4 += temp0
+				switch arrayPos0
+				default
+					break
+
+				case 0
+					temp4 -= 32
+					break
+
+				case 1
+				case 2
+					temp4 -= 41
+					break
+					
+				case 3
+					temp4 -= 35
+					break
+
+				end switch
+
+				DrawSpriteScreenXY(10, temp4, temp1)		// <
+
+				Sin(temp4, object.angle)
+				temp4 /= 160
+				FlipSign(temp4)
+				temp4 += temp0
+				switch arrayPos0
+				default
+					break
+
+				case 0
+					temp4 += 29
+					break
+
+				case 1
+					temp4 += 37
+					break
+
+				case 2
+					temp4 += 38
+					break
+
+				case 3
+					temp4 += 32
+					break
+
+				end switch
+
+				DrawSpriteScreenXY(11, temp4, temp1)		// >
+			end if
+		end if
+		
+		arrayPos0++
+	loop
+
+	temp1 = object[0].ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 += screen.ysize
+	temp1 -= 8
+	DrawRect(0, temp1, screen.xsize, 72, 0xE0, 0xE0, 0x00, 255)
+
+
+	// Draw the Options Icon
+	LoadSpriteSheet("Menu/OptionsIcons.gif")
+	SetActivePalette(2, 0, screen.ysize)
+
+	temp0 = object.currentSelection
+	temp0 *= 65
+	temp0++
+	temp1 = object.currentCategory
+	temp1 *= 65
+	temp1++
+	EditFrame(18, 0, 0, 64, 64, temp0, temp1)
+
+	temp0 = screen.ysize
+	temp0 <<= 16
+	temp0 += object.bottomSpikePos.y
+	temp0 += object.bottomSpikePos.y
+	temp0 += 0x490000
+	temp0 >>= 16
+	DrawSpriteScreenXY(18, 5, temp0)
+	
+	CheckEqual(object.currentCategory, OPTIONS_CATEGORY_GAMEPLAY)
+	temp1 = checkResult
+	CheckEqual(object.currentSelection, OPTIONS_GAMEPLAY_SPINDASH)
+	temp1 &= checkResult
+
+	CheckEqual(object.currentCategory, OPTIONS_CATEGORY_MOVESETS)
+	temp2 = checkResult
+	CheckEqual(object.currentSelection, OPTIONS_MOVESETS_PEELOUT)
+	temp2 &= checkResult
+
+	CheckEqual(object.currentCategory, OPTIONS_CATEGORY_MOVESETS)
+	temp3 = checkResult
+	CheckEqual(object.currentSelection, OPTIONS_MOVESETS_DROPDASH)
+	temp3 &= checkResult
+
+	temp1 |= temp2
+	temp1 |= temp3
+	if temp1 == true
+		temp0++
+		LoadSpriteSheet("Menu/Buttons.gif")
+		SetActivePalette(7, 0, screen.ysize)
+
+		EditFrame(3, -20, 0, 20, 20, 1, temp7)		// [A]
+		if temp3 == true
+			DrawSpriteScreenXY(3, 26, temp0)			// [A]
 		else
-			temp0 = 10
+			DrawSpriteScreenXY(3, 68, temp0)			// [A]
 		end if
 	end if
 
-	if engine.deviceType == STANDARD
-		temp0 = -64
-	end if
+	LoadSpriteSheet("Menu/Options.gif")
+	SetActivePalette(0, 0, screen.ysize)
 
-	DrawSpriteScreenFX(5, FX_INK, temp0, 151)
+	// Draw screen width borders
+	temp0 = object.shiftedScreenWidth
+	temp0 -= screen.xsize
+	FlipSign(temp0)
+	temp0 /= 2
+	DrawRect(0, 0, temp0, screen.ysize, 0x00, 0x00, 0x00, 0x80)
 
-	if keyDown[0].up == true
-		DrawSpriteScreenFX(6, FX_INK, temp0, 151)
-	end if
+	temp0 = object.shiftedScreenWidth
+	temp0 -= screen.xsize
+	temp0 /= 2
+	temp0 += screen.xsize
+	DrawRect(temp0, 0, screen.xsize, screen.ysize, 0x00, 0x00, 0x00, 0x80)
 
-	if keyDown[0].down == true
-		DrawSpriteScreenFX(7, FX_INK, temp0, 151)
+
+	// Tomfoolery: STOP.
+	object.inkEffect = INK_ADD
+	object.alpha = object.tomfooleryAlpha
+
+	arrayPos0 = 0
+	while arrayPos0 <= 4
+		Rand(temp3, 2)
+
+		temp0 = object.tomfooleryShake
+		temp0 /= 2
+		if temp3 == true
+			FlipSign(temp0)
+		end if
+		temp0 += screen.xcenter
+		temp0 -= 114
+
+		Rand(temp3, 2)
+		temp1 = object.tomfooleryShake
+		temp1 /= 2
+		if temp3 == true
+			FlipSign(temp1)
+		end if
+		temp1 += 83
+
+		temp2 = arrayPos0
+		temp2 += 12
+		DrawSpriteScreenFX(temp2, FX_INK, temp0, temp1)
+		arrayPos0++
+	loop
+
+	object.inkEffect = INK_SUB
+	object.alpha = object.tomfooleryAlpha
+
+	arrayPos0 = 0
+	while arrayPos0 <= screen.xsize
+		arrayPos1 = 0
+		while arrayPos1 <= screen.ysize
+			DrawSpriteScreenFX(17, FX_INK, arrayPos0, arrayPos1)
+
+			arrayPos1 += 16
+		loop
+
+		arrayPos0 += 16
+	loop
+
+	if object.fade > 2
+		SetScreenFade(0, 0, 0, object.fade)
 	end if
 end event
 
 
 event ObjectStartup
 	LoadSpriteSheet("Menu/Options.gif")
+	LoadSpriteSheet("Menu/OptionsIcons.gif")
 	
-	SpriteFrame(0, 0, 34, 78, 1, 1)			// #0 - Spikes
-	SpriteFrame(-57, 0, 114, 26, 99, 1)		// #1 - "OPTIONS"
-	SpriteFrame(0, 0, 62, 26, 36, 1)		// #2 - B button + "BACK"
-
-	SpriteFrame(0, 0, 283, 174, 36, 28)		// #3 - Box
-	SpriteFrame(260, 0, 18, 174, 320, 28)		// #4 - Box Cutoff
-
-	SpriteFrame(0, 0, 58, 58, 339, 1)		// #5 - D-Pad
-	SpriteFrame(20, 0, 18, 18, 359, 60)		// #6 - Lit Up Button
-	SpriteFrame(20, 40, 18, 18, 359, 100)		// #7 - Lit Down Button
-
-	// Setup the menu and its entries
-
-	// Left column
-	SetupMenu(MENU_1, 0, 3, 0)
-	AddMenuEntry(MENU_1, "MUSIC", false)
-	AddMenuEntry(MENU_1, "SFX", false)
-	AddMenuEntry(MENU_1, "WINDOW SCALE", false)
-	AddMenuEntry(MENU_1, "WINDOW BORDER", false)
-	AddMenuEntry(MENU_1, "SCREEN RATIO", false)
-	AddMenuEntry(MENU_1, "SCREEN FILTER", false)
-	AddMenuEntry(MENU_1, "FULLSCREEN", false)
-	AddMenuEntry(MENU_1, "VSYNC", false)
-	AddMenuEntry(MENU_1, " ", false)
-	AddMenuEntry(MENU_1, " ", false)
-	AddMenuEntry(MENU_1, "SPINDASH", false)
-	AddMenuEntry(MENU_1, "DROPDASH", false)
-	AddMenuEntry(MENU_1, "SUPER PEELOUT", false)
-	AddMenuEntry(MENU_1, "SHIELD TYPE", false)
-	AddMenuEntry(MENU_1, "G. SPEED CAP", false)
-	AddMenuEntry(MENU_1, "A. SPEED CAP", false)
-	AddMenuEntry(MENU_1, "SPIKE BUG", false)
-	AddMenuEntry(MENU_1, "REGION", false)
-	AddMenuEntry(MENU_1, "EXTENDED CAMERA", false)
-	AddMenuEntry(MENU_1, "EMERALD COUNT", false)
-	AddMenuEntry(MENU_1, "@@@@@@@@@", false)
-#platform: USE_ORIGINS
-	EditMenuEntry(MENU_1, "COIN MODE", 20, false)
-#endplatform
-
-	// Right column
-	SetupMenu(MENU_2, 0, 3, 1)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, " ", false)
-	AddMenuEntry(MENU_2, " ", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-	AddMenuEntry(MENU_2, "@@@@@@@@@@@@@", false)
-
-	menu1.selection = 0
-	menu2.selection = 0
-end event
-
-
-// ========================
-// Editor Events
-// ========================
-
-event RSDKDraw
-	DrawSprite(0)
-end event
-
-
-event RSDKLoad
-	LoadSpriteSheet("Global/Items.gif")
-	SpriteFrame(-24, -24, 48, 48, 207, 1)
+	SpriteFrame(0, -26, 20, 26, 1, 1)		// #0  - Spike
+	SpriteFrame(-60, 0, 120, 56, 22, 1)		// #1  - "OPTIONS"
+	SpriteFrame(0, 0, 55, 20, 143, 1)		// #2  - [B] Back
+	SpriteFrame(-79, 0, 79, 20, 143, 22)	// #3  - [A] Confirm
+	SpriteFrame(0, 0, 53, 20, 199, 1)		// #4  - [X] Info
+	SpriteFrame(-87, 0, 87, 20, 143, 43)	// #5  - [Y] Change Category
 	
-	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+	SpriteFrame(-22, 0, 45, 10, 6, 64)		// #6  - "WINDOW"
+	SpriteFrame(-31, 0, 62, 10, 52, 64)		// #7  - "GAMEPLAY"
+	SpriteFrame(-31, 0, 63, 10, 115, 64)	// #8  - "MOVESETS"
+	SpriteFrame(-25, 0, 51, 10, 179, 64)	// #9  - "VISUALS"
+	SpriteFrame(0, 0, 4, 10, 1, 64)			// #10 - "<"
+	SpriteFrame(0, 0, 4, 10, 231, 64)		// #11 - ">"
+	
+	SpriteFrame(0, 0, 41, 82, 2, 76)		// #12 - "S"
+	SpriteFrame(48, 0, 47, 82, 50, 76)		// #13 - "T"
+	SpriteFrame(103, 0, 57, 82, 105, 76)	// #14 - "O"
+	SpriteFrame(172, 0, 47, 82, 174, 76)	// #15 - "P"
+	SpriteFrame(228, 0, 18, 82, 230, 76)	// #16 - "."
+	SpriteFrame(0, 0, 16, 16, 239, 58)		// #17 - "Black Square"
+	
+	SpriteFrame(0, 0, 64, 64, 1, 1)			// #18 - Option Icon
 end event

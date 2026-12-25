@@ -1,0 +1,394 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Red Spring Object
+// Script Author: Christian Whitehead/Simon Thomley
+// Unpacked by Rubberduckycooly's script unpacker
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.value0 : object.timer
+private alias object.value1 : object.isPlatform
+private alias object.value2 : object.pullPlayer
+private alias object.value7 : object.enabledInAir
+
+// Player aliases
+private alias object.state : player.state
+private alias object.direction : player.direction
+private alias object.ixpos : player.ixpos
+private alias object.iypos : player.iypos
+private alias object.xvel : player.xvel
+private alias object.yvel : player.yvel
+private alias object.speed : player.speed
+private alias object.angle : player.angle
+private alias object.controlLock : player.controlLock
+private alias object.pushing : player.pushing
+private alias object.animation : player.animation
+private alias object.animationSpeed : player.animationSpeed
+private alias object.gravity  : player.gravity
+private alias object.collisionMode : player.collisionMode
+private alias object.tileCollisions : player.tileCollisions
+private alias object.value1  : player.timer
+private alias object.value10 : player.animationReserve		// Used by springs to store what animation will play after the bounce animation
+private alias object.value17 : debugMode.currentSelection
+
+// ========================
+// Function Declarations
+// ========================
+
+reserve function RedSpring_DebugDraw
+reserve function RedSpring_DebugSpawn
+
+
+// ========================
+// Static Values
+// ========================
+
+private value RedSpring_startDebugID = 0
+
+
+// ========================
+// Function Definitions
+// ========================
+
+private function RedSpring_DebugDraw
+	temp2 = 3
+	temp2++
+	DebugMode_Subtype %= temp2
+
+	temp0 = DebugMode_Subtype
+	DrawSprite(temp0)
+
+	temp0 += 4
+	DrawSprite(temp0)
+end function
+
+
+private function RedSpring_DebugSpawn
+	CreateTempObject(TypeName[Red Spring], DebugMode_Subtype, object.xpos, object.ypos)
+end function
+
+
+// ========================
+// Events
+// ========================
+
+event ObjectUpdate
+	foreach (GROUP_PLAYERS, currentPlayer, ACTIVE_ENTITIES)
+		switch object.propertyValue
+		case 0 // Up
+			temp0 = object.isPlatform
+			if player[currentPlayer].gravity == GRAVITY_AIR
+				temp0 = true
+			end if
+
+			if player[currentPlayer].collisionMode > CMODE_FLOOR
+				if player[currentPlayer].yvel < 0
+					temp0 = true
+				end if
+			end if
+
+			if temp0 == false
+				BoxCollisionTest(C_SOLID, object.entityPos, -14, -8, 14, 8, currentPlayer, C_BOX, C_BOX, C_BOX, C_BOX)
+				if checkResult == COL_TOP
+					player[currentPlayer].animationReserve = ANI_WALKING
+					if player[currentPlayer].animation == ANI_RUNNING
+						player[currentPlayer].animationReserve = ANI_RUNNING
+					end if
+
+					object.timer = 1
+					player[currentPlayer].animation = ANI_BOUNCING
+					player[currentPlayer].state = Player_State_Air
+					player[currentPlayer].tileCollisions = true
+					player[currentPlayer].gravity = GRAVITY_AIR
+					player[currentPlayer].speed = player[currentPlayer].xvel
+					player[currentPlayer].yvel = -0x100000
+					player[currentPlayer].ixpos -= 8
+					player[currentPlayer].timer = 0
+					object.pullPlayer = currentPlayer
+					PlaySfx(SfxName[Spring], false)
+				end if
+			else
+				if player[currentPlayer].yvel >= 0
+					BoxCollisionTest(C_PLATFORM, object.entityPos, -14, -8, 14, 8, currentPlayer, C_BOX, C_BOX, C_BOX, C_BOX)
+					if checkResult == COL_TOP
+						player[currentPlayer].animationReserve = ANI_WALKING
+						if player[currentPlayer].animation == ANI_RUNNING
+							player[currentPlayer].animationReserve = ANI_RUNNING
+						end if
+
+						object.timer = 1
+						player[currentPlayer].animation = ANI_BOUNCING
+						player[currentPlayer].state = Player_State_Air
+						player[currentPlayer].tileCollisions = true
+						player[currentPlayer].gravity = GRAVITY_AIR
+						player[currentPlayer].speed = player[currentPlayer].xvel
+						player[currentPlayer].yvel = -0x100000
+						player[currentPlayer].iypos += 8
+						player[currentPlayer].timer = 0
+						object.pullPlayer = currentPlayer
+						PlaySfx(SfxName[Spring], false)
+					end if
+				end if
+			end if
+			break
+
+		case 1 // Right
+			BoxCollisionTest(C_SOLID, object.entityPos, -8, -14, 8, 14, currentPlayer, C_BOX, C_BOX, C_BOX, C_BOX)
+			temp0 = COL_RIGHT
+			if object.enabledInAir == false
+				if player[currentPlayer].gravity == GRAVITY_AIR
+					temp0 = -47
+				end if
+			end if
+			if checkResult == temp0
+				object.timer = 1
+				player[currentPlayer].tileCollisions = true
+				player[currentPlayer].speed = 0x100000
+				player[currentPlayer].ixpos -= 8
+				player[currentPlayer].collisionMode = CMODE_FLOOR
+				player[currentPlayer].pushing = 0
+				player[currentPlayer].controlLock = 15
+				object.pullPlayer = currentPlayer
+				PlaySfx(SfxName[Spring], false)
+			end if
+			break
+
+		case 2 // Left
+			BoxCollisionTest(C_SOLID, object.entityPos, -8, -14, 8, 14, currentPlayer, C_BOX, C_BOX, C_BOX, C_BOX)
+			temp0 = COL_LEFT
+			if object.enabledInAir == false
+				if player[currentPlayer].gravity == GRAVITY_AIR
+					temp0 = -47
+				end if
+			end if
+			if checkResult == temp0
+				object.timer = 1
+				player[currentPlayer].tileCollisions = true
+				player[currentPlayer].speed = -0x100000
+				player[currentPlayer].ixpos += 8
+				player[currentPlayer].collisionMode = CMODE_FLOOR
+				player[currentPlayer].pushing = 0
+				player[currentPlayer].controlLock = 15
+				object.pullPlayer = currentPlayer
+				PlaySfx(SfxName[Spring], false)
+			end if
+			break
+
+		case 3 // Down
+			BoxCollisionTest(C_SOLID, object.entityPos, -14, -8, 14, 8, currentPlayer, C_BOX, C_BOX, C_BOX, C_BOX)
+			if checkResult == COL_BOTTOM
+				object.timer = 1
+				if player[currentPlayer].collisionMode == CMODE_ROOF
+					FlipSign(player[currentPlayer].speed)
+					FlipSign(player[currentPlayer].xvel)
+				end if
+
+				player[currentPlayer].state = Player_State_Air
+				player[currentPlayer].tileCollisions = true
+				player[currentPlayer].gravity = GRAVITY_AIR
+				player[currentPlayer].speed = player[currentPlayer].xvel
+				player[currentPlayer].yvel = 0x100000
+				player[currentPlayer].timer = 0
+				object.pullPlayer = currentPlayer
+				PlaySfx(SfxName[Spring], false)
+			end if
+			break
+			
+		end switch
+	next
+end event
+
+
+event ObjectDraw
+	if object.timer == 0
+		temp1 = object.propertyValue
+		DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+
+		temp1 += 4
+		DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+	else
+		currentPlayer = object.pullPlayer
+		switch object.timer
+		case 2
+			switch object.propertyValue
+			case 0
+				player[currentPlayer].animation = ANI_BOUNCING
+				player[currentPlayer].iypos -= 8
+				break
+
+			case 1
+				if player[currentPlayer].state != Player_State_Roll
+					player[currentPlayer].direction = FACING_RIGHT
+					player[currentPlayer].state = Player_State_Ground
+					if player[currentPlayer].gravity != GRAVITY_AIR
+						player[currentPlayer].animation = ANI_RUNNING
+					end if
+				end if
+				player[currentPlayer].ixpos += 8
+				break
+
+
+			case 2
+				if player[currentPlayer].state != Player_State_Roll
+					player[currentPlayer].direction = FACING_LEFT
+					player[currentPlayer].state = Player_State_Ground
+					if player[currentPlayer].gravity != GRAVITY_AIR
+						player[currentPlayer].animation = ANI_RUNNING
+					end if
+				end if
+				player[currentPlayer].ixpos -= 8
+				break
+
+			case 3
+				player[currentPlayer].iypos += 8
+				break
+				
+			end switch
+		case 3
+			temp1 = object.propertyValue
+			DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+			temp1 += 4
+			DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+			break
+
+		case 1
+			temp1 = object.propertyValue
+			temp1 += 8
+			DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+			break
+
+		case 4
+		case 5
+		case 6
+		case 7
+		case 8
+		case 9
+			temp1 = object.propertyValue
+			temp1 += 12
+			DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+			temp1 += 4
+			DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+			break
+			
+		end switch
+
+		if stage.state == STAGE_RUNNING
+			object.timer++
+		end if
+		if object.timer >= 10
+			object.timer = 0
+		end if
+	end if
+end event
+
+
+event ObjectStartup
+	LoadSpriteSheet("Global/Items.gif")
+	SpriteFrame(-16, 0, 32, 8, 84, 9)
+	SpriteFrame(-8, -16, 8, 32, 141, 26)
+	SpriteFrame(0, -16, 8, 32, 141, 59)
+	SpriteFrame(-16, -8, 32, 8, 150, 101)
+	SpriteFrame(-16, -8, 32, 8, 84, 1)
+	SpriteFrame(0, -16, 8, 32, 149, 26)
+	SpriteFrame(-8, -16, 8, 32, 133, 59)
+	SpriteFrame(-16, 0, 32, 8, 150, 109)
+	SpriteFrame(-16, 0, 32, 8, 84, 1)
+	SpriteFrame(-8, -16, 8, 32, 149, 26)
+	SpriteFrame(0, -16, 8, 32, 133, 59)
+	SpriteFrame(-16, -8, 32, 8, 150, 109)
+	SpriteFrame(-16, -16, 32, 24, 117, 1)
+	SpriteFrame(-8, -16, 24, 32, 158, 26)
+	SpriteFrame(-16, -16, 24, 32, 158, 59)
+	SpriteFrame(-16, -8, 32, 24, 150, 1)
+	SpriteFrame(-16, -24, 32, 8, 84, 1)
+	SpriteFrame(16, -16, 8, 32, 149, 26)
+	SpriteFrame(-24, -16, 8, 32, 133, 59)
+	SpriteFrame(-16, 16, 32, 8, 150, 109)
+
+	SetTableValue(TypeName[Red Spring], DebugMode_ObjCount, DebugMode_TypesTable)
+	SetTableValue(RedSpring_DebugDraw, DebugMode_ObjCount, DebugMode_DrawTable)
+	SetTableValue(RedSpring_DebugSpawn, DebugMode_ObjCount, DebugMode_SpawnTable)
+	DebugMode_ObjCount++
+end event
+
+
+// ========================
+// Editor Events
+// ========================
+
+event RSDKEdit
+	if editor.returnVariable == true
+		switch editor.variableID
+		case EDIT_VAR_PROPVAL // property value
+			checkResult = object.propertyValue
+			break
+			
+		case 0 // flipFlags
+			checkResult = object.propertyValue
+			break
+			
+		end switch
+	else
+		switch editor.variableID
+		case EDIT_VAR_PROPVAL // property value
+			object.propertyValue = editor.variableValue
+			break
+			
+		case 0 // flipFlags
+			object.propertyValue = editor.variableValue
+			break
+			
+		end switch
+	end if
+end event
+
+
+event RSDKDraw
+	temp1 = object.propertyValue
+	if temp1 == 5
+		temp1 = 0
+	end if
+	
+	DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+	temp1 += 4
+	DrawSpriteFX(temp1, FX_FLIP, object.xpos, object.ypos)
+end event
+
+
+event RSDKLoad
+	LoadSpriteSheet("Global/Items.gif")
+	SpriteFrame(-16, 0, 32, 8, 84, 9)
+	SpriteFrame(-8, -16, 8, 32, 141, 26)
+	SpriteFrame(0, -16, 8, 32, 141, 59)
+	SpriteFrame(-16, -8, 32, 8, 150, 101)
+	SpriteFrame(-16, -8, 32, 8, 84, 18)
+	SpriteFrame(0, -16, 8, 32, 133, 26)
+	SpriteFrame(-8, -16, 8, 32, 149, 59)
+	SpriteFrame(-16, 0, 32, 8, 150, 92)
+	SpriteFrame(-16, 0, 32, 8, 84, 18)
+	SpriteFrame(-8, -16, 8, 32, 133, 26)
+	SpriteFrame(0, -16, 8, 32, 149, 59)
+	SpriteFrame(-16, -8, 32, 8, 150, 92)
+	SpriteFrame(-16, -16, 32, 24, 117, 1)
+	SpriteFrame(-8, -16, 24, 32, 158, 26)
+	SpriteFrame(-16, -16, 24, 32, 158, 59)
+	SpriteFrame(-16, -8, 32, 24, 150, 1)
+	SpriteFrame(-16, -24, 32, 8, 84, 18)
+	SpriteFrame(16, -16, 8, 32, 133, 26)
+	SpriteFrame(-24, -16, 8, 32, 149, 59)
+	SpriteFrame(-16, 16, 32, 8, 150, 92)
+
+	AddEditorVariable("flipFlag")
+	SetActiveVariable("flipFlag")
+	AddEnumVariable("Up", 0)
+	AddEnumVariable("Right", 1)
+	AddEnumVariable("Left", 2)
+	AddEnumVariable("Down", 3)
+	AddEnumVariable("Up (Slightly Stronger)", 5)
+
+	SetVariableAlias(ALIAS_VAR_VAL1, "isPlatform")
+	SetVariableAlias(ALIAS_VAR_VAL2, "extraVelocity")
+end event

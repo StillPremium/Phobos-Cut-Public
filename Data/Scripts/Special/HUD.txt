@@ -97,18 +97,26 @@ event ObjectUpdate
 			end if
 		end if
 
+
 		CheckNotEqual(player[0].controlMode, CONTROLMODE_NONE)
 		temp0 = checkResult
 		CheckEqual(stage.timeEnabled, true)
 		temp0 &= checkResult
-
 		if temp0 == true
-			if object.superOffset >= 8
-				object.superOffset -= 8
-			end if
+			temp0 = 0
+			temp0 -= object.superOffset
+			temp0 /= 8
+			object.superOffset += temp0
+
+			object.speed = 0
 		else
-			if object.superOffset <= 56
-				object.superOffset += 8
+			object.speed += 0x8000
+			object.superOffset += object.speed
+
+			temp0 = 64
+			temp0 <<= 16
+			if object.superOffset >= temp0
+				object.superOffset = temp0
 			end if
 		end if
 	end if
@@ -158,10 +166,11 @@ event ObjectDraw
 	if options.gameMode == MODE_TIMEATTACK
 		LoadSpriteSheet("Global/Items.gif")
 
-		temp0 = screen.xsize
+		temp0 = object.superOffset
+		temp0 >>= 16
+		temp0 += screen.xsize
 		temp0 -= 61
-		temp0 += object.superOffset
-		temp1 = 47
+		temp1 = 12
 		if player[0].type == TypeName[Debug Mode]
 			object.alpha = 0
 		end if
@@ -206,12 +215,16 @@ event ObjectStartup
 
 	foreach (TypeName[HUD], arrayPos0, ALL_ENTITIES)
 		object[arrayPos0].superOffset = 64
+		object[arrayPos0].superOffset <<= 16
 
 		if stage.quickRestart == true
 			object[arrayPos0].alpha = 287
 			player.score = 0
+			object[arrayPos0].superOffset = 0
 		end if
 	next
+
+	SetPaletteEntry(0, 74, 0x202020)
 end event
 
 

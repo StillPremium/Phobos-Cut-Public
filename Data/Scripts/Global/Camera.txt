@@ -1,0 +1,154 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Camera Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.value0 : object.offset.y
+private alias object.value1 : object.disableYOffset
+private alias object.value2 : object.applyJumpOffset
+
+// Player Aliases
+private alias object.propertyValue : player.character
+private alias object.type          : player.type
+private alias object.entityPos     : player.entityPos
+private alias object.animation     : player.animation
+private alias object.gravity       : player.gravity
+private alias object.speed         : player.speed
+private alias object.xpos          : player.xpos
+private alias object.ypos          : player.ypos
+private alias object.value16       : player.isSidekick
+private alias object.value30       : player.jumpOffset
+
+
+// ========================
+// Events
+// ========================
+
+event ObjectDraw
+	CheckCurrentStageFolder("Ending")
+	if checkResult == true
+		ResetObjectEntity(object.entityPos, 0, 0, 0, 0)
+	end if
+	
+	currentPlayer = object.entityPos
+	currentPlayer -= 27
+
+	object.drawOrder = 0
+
+	camera[currentPlayer].adjustY = 0
+
+	if saveRAM[262] == true
+		// Handle the camera smoothing
+		// (This isn't fully accurate to v5 but it does work)
+		if player[currentPlayer].gravity == GRAVITY_AIR
+			object.offset.y = camera[currentPlayer].ypos
+			object.offset.y += 5
+			object.offset.y <<= 16
+			object.offset.y -= player[currentPlayer].ypos
+			object.disableYOffset = true
+		else
+			object.disableYOffset = false
+		end if
+
+		if object.disableYOffset == false
+			temp0 = object.offset.y
+			temp0 >>= 3
+			object.offset.y -= temp0
+
+			temp0 = object.offset.y
+			Abs(temp0)
+			if temp0 < 0x6000
+				object.offset.y = 0
+			end if
+
+			temp0 = object.offset.y
+			temp0 >>= 16
+
+			camera[currentPlayer].adjustY = temp0
+		end if
+	end if
+			
+	// Handle the jump offset
+	if object.applyJumpOffset == false
+		if player[currentPlayer].entityPos == camera[currentPlayer].target
+			CheckEqual(player[currentPlayer].animation, ANI_JUMPING)
+			temp0 = checkResult
+			CheckEqual(player[currentPlayer].animation, ANI_DROPDASH)
+			temp0 |= checkResult
+#platform: USE_ORIGINS
+			if player[currentPlayer].character == PLAYER_AMY_A
+				CheckEqual(player[currentPlayer].animation, ANI_HAMMER_JUMP)
+				temp0 |= checkResult
+			end if
+#endplatform
+
+			if temp0 == true
+				camera[currentPlayer].adjustY += player[currentPlayer].jumpOffset
+			end if
+		end if
+	else
+		if object.applyJumpOffset == 2
+			if player[currentPlayer].gravity == GRAVITY_GROUND
+				screen.yoffset -= player[currentPlayer].jumpOffset
+
+				temp0 = stage.curYBoundary2
+				temp0 -= screen.ysize
+				if screen.yoffset > temp0
+					screen.yoffset = temp0
+				else
+					CheckCurrentStageFolder("Zone02")
+					if checkResult == true
+						if screen.yoffset > 458
+							temp0 = player[currentPlayer].jumpOffset
+							if player[currentPlayer].jumpOffset != -1
+								temp0++
+							end if
+							temp0 <<= 16
+							tileLayer[1].scrollPos -= temp0
+						end if
+					end if
+				end if
+			end if
+		else
+			if player[currentPlayer].gravity == GRAVITY_GROUND
+				temp0 = stage.curYBoundary2
+				temp0 -= screen.ysize
+				if screen.yoffset < temp0
+					screen.yoffset += player[currentPlayer].jumpOffset
+					camera[currentPlayer].adjustY += player[currentPlayer].jumpOffset
+
+					CheckCurrentStageFolder("Zone02")
+					if checkResult == true
+						if screen.yoffset > 458
+							temp0 = player[currentPlayer].jumpOffset
+							if player[currentPlayer].jumpOffset != -1
+								temp0++
+							end if
+							temp0 <<= 16
+							tileLayer[1].scrollPos += temp0
+						end if
+					end if
+				end if
+			end if
+		end if
+	end if
+
+	camera[0].target = 0
+end event
+
+
+event ObjectStartup
+	arrayPos0 = 0
+	while arrayPos0 < playerCount
+		arrayPos1 = 27
+		arrayPos1 += arrayPos0
+		object[arrayPos1].type = TypeName[Camera]
+		object[arrayPos1].priority = PRIORITY_ALWAYS
+		arrayPos0++
+	loop
+end event

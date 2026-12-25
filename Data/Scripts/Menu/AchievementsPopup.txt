@@ -1,0 +1,575 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Achievements Popup Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.propertyValue : object.achID
+
+private alias object.value0 : object.timer
+private alias object.value1 : object.fauxState
+private alias object.value2 : object.fauxAchievement
+private alias object.value3 : object.charPos.x
+private alias object.value4 : object.charPos.y
+
+private alias 0 : ACHPOPUP_STATE_INACTIVE
+private alias 1 : ACHPOPUP_STATE_INIT
+private alias 2 : ACHPOPUP_STATE_SLIDEIN
+private alias 3 : ACHPOPUP_STATE_WAIT
+private alias 4 : ACHPOPUP_STATE_SLIDEOUT
+
+public alias  0 : ACHIEVEMENT_RAMPRINGACRO
+public alias  1 : ACHIEVEMENT_BLASTPROCESSING
+public alias  2 : ACHIEVEMENT_SECRETOFMZ
+public alias  3 : ACHIEVEMENT_BLOCKBUSTER
+public alias  4 : ACHIEVEMENT_RINGKING
+public alias  5 : ACHIEVEMENT_SECRETOFLZ
+public alias  6 : ACHIEVEMENT_FLAWLESSPURSUIT
+public alias  7 : ACHIEVEMENT_BOMBSAWAY
+public alias  8 : ACHIEVEMENT_HIDDENTRANSPORTER
+public alias  9 : ACHIEVEMENT_CHAOSCONNOISSEUR
+public alias 10 : ACHIEVEMENT_ONEFORTHEROAD
+public alias 11 : ACHIEVEMENT_BEATTHECLOCK
+
+// "Ramp Ring Acrobatics" 	- "Without touching the ground, collect all the rings in a trapezoid formation in Green Hill Zone Act 1"
+// "Blast Processing" 		- "Clear Green Hill Zone Act 1 in under 30 seconds"
+// "Secret of Marble Zone" 	- "Travel though a secret room in Marble Zone Act 3"
+// "Block Buster" 		- "Break 16 blocks in a row without stopping"
+// "Ring King" 			- "Collect 200 Rings"
+// "Secret of Labyrinth Zone" 	- "Activate and ride the hidden platform in Labyrinth Zone Act 1"
+// "Flawless Pursuit" 		- "Clear the boss in Labyrinth Zone without getting hurt"
+// "Bombs Away" 		- "Defeat the boss in Starlight Zone using only the see-saw bombs"
+// "Hidden Transporter" 	- "Collect 50 Rings and take the hidden transporter path in Scrap Brain Act 2"
+// "Chaos Connoisseur" 		- "Collect all the chaos emeralds"
+// "One For the Road" 		- "As a parting gift, land a final hit on Dr. Eggman's escaping Egg Mobile"
+// "Beat The Clock" 		- "Clear the Time Attack mode in less than 45 minutes"
+
+// "Quick Run" 			- "Complete Emerald Hill Zone Act 1 in under 35 seconds"
+// "100% Chemical Free" 	- "Complete Chemical Plant without going underwater"
+// "Early Bird Special" 	- "Collect all the Chaos Emerald before Chemical Plant"
+// "Superstar" 			- "Complete any act as Super Sonic"
+// "Hit it Big" 		- "Get a jackpot on the Casino Night slot machines"
+// "Bop Non-Stop" 		- "Defeat any boss in 8 consecutive hits without touching the ground"
+// "Perfectionist" 		- "Get a 'Perfect Bonus' by collecting every ring in an act"
+// "A Secret Revealed" 		- "Find and complete Hidden Palace Zone"
+// "Head 2 Head" 		- "Win a 2P Versus game against a friend"
+// "Metropolis Master" 		- "Complete any Metropolis Zone act without getting hurt"
+// "Scrambled Egg" 		- "Defeat Dr. Eggman's Boss Attack mode in under 7 minutes"
+// "Beat The Clock" 		- "Complete the Time Attack mode in less than 45 minutes"
+
+// Text Menu Info Type Aliases
+private alias 0 : TEXTINFO_TEXTDATA
+private alias 1 : TEXTINFO_TEXTSIZE
+private alias 2 : TEXTINFO_ROWCOUNT
+
+// Object Slots (need incase of special stage)
+private alias 13 : SLOT_ACHPOPUP
+
+// SaveRAM Aliases
+private alias 33  : SAVE_MUSIC
+private alias 34  : SAVE_SOUNDFX
+
+
+// ========================
+// Tables
+// ========================
+
+private table AchievementsPopup_XPos[8]
+private table AchievementsPopup_State[8]
+private table AchievementsPopup_Timer[8]
+private table AchievementsPopup_ID[8]
+private table AchievementsPopup_CharPosX[8]
+
+
+// ========================
+// Function Declarations
+// ========================
+
+reserve function AchievementsPopup_InitAchievements
+reserve function AchievementsPopup_HandleText
+reserve function AchievementsPopup_DrawText
+reserve function AchievementsPopup_AddPopup
+reserve function AchievementsPopup_HandlePopup
+
+
+// ========================
+// Function Definitions
+// ========================
+
+private function AchievementsPopup_InitAchievements
+	CallNativeFunction(ClearAchievements)
+
+	CallNativeFunction2(AddAchievement, "Ramp Ring Acrobatics", 0)
+	CallNativeFunction2(SetAchievementDescription, "Without touching the ground, collect all the rings in a trapezoid formation in Green Hill Zone Act 1 ", ACHIEVEMENT_RAMPRINGACRO)
+
+	CallNativeFunction2(AddAchievement, "Blast Processing", 0)
+	CallNativeFunction2(SetAchievementDescription, "Clear Green Hill Zone Act 1 in under 30 seconds ", ACHIEVEMENT_BLASTPROCESSING)
+
+	CallNativeFunction2(AddAchievement, "Secret of Marble Zone", 0)
+	CallNativeFunction2(SetAchievementDescription, "Travel though a secret room in Marble Zone Act 3 ", ACHIEVEMENT_SECRETOFMZ)
+
+	CallNativeFunction2(AddAchievement, "Block Buster", 0)
+	CallNativeFunction2(SetAchievementDescription, "Break 16 blocks in a row without stopping ", ACHIEVEMENT_BLOCKBUSTER)
+
+	CallNativeFunction2(AddAchievement, "Ring King", 0)
+	CallNativeFunction2(SetAchievementDescription, "Collect 200 rings at once ", ACHIEVEMENT_RINGKING)
+
+	CallNativeFunction2(AddAchievement, "Secret of Labyrinth Zone", 0)
+	CallNativeFunction2(SetAchievementDescription, "Activate and ride the hidden platform in Labyrinth Zone Act 1 ", ACHIEVEMENT_SECRETOFLZ)
+
+	CallNativeFunction2(AddAchievement, "Flawless Pursuit", 0)
+	CallNativeFunction2(SetAchievementDescription, "Clear the boss in Labyrinth Zone without getting hurt ", ACHIEVEMENT_FLAWLESSPURSUIT)
+
+	CallNativeFunction2(AddAchievement, "Bombs Away", 0)
+	CallNativeFunction2(SetAchievementDescription, "Defeat the boss in Starlight Zone using only the see-saw bombs ", ACHIEVEMENT_BOMBSAWAY)
+
+	CallNativeFunction2(AddAchievement, "Hidden Transporter", 0)
+	CallNativeFunction2(SetAchievementDescription, "Collect 50 Rings and take the hidden transporter path in Scrap Brain Act 2 ", ACHIEVEMENT_HIDDENTRANSPORTER)
+
+	CallNativeFunction2(AddAchievement, "Chaos Connoisseur", 0)
+	CallNativeFunction2(SetAchievementDescription, "Collect all the chaos emeralds ", ACHIEVEMENT_CHAOSCONNOISSEUR)
+
+	CallNativeFunction2(AddAchievement, "One for the Road", 0)
+	CallNativeFunction2(SetAchievementDescription, "As a parting gift, land a final hit on Dr. Eggman's escaping Egg Mobile ", ACHIEVEMENT_ONEFORTHEROAD)
+
+	CallNativeFunction2(AddAchievement, "Beat the Clock", 0)
+	CallNativeFunction2(SetAchievementDescription, "Clear the Time Attack mode as any character in less than 45 minutes ", ACHIEVEMENT_BEATTHECLOCK)
+end function
+
+
+private function AchievementsPopup_HandleText
+	LoadSpriteSheet("Menu/Text.gif")
+
+	SetupMenu(MENU_1, 0, 3, 2)
+	CallNativeFunction2(GetAchievementName, object.fauxAchievement, MENU_1)
+
+	CallFunction(AchievementsPopup_DrawText)
+end function
+
+
+private function AchievementsPopup_DrawText
+	// This function is called instead of the native menu code to draw a line of text
+	
+	GetTextInfo(temp3, MENU_1, TEXTINFO_ROWCOUNT, 0, 0)
+
+	object.charPos.y = temp3
+	object.charPos.y *= -4
+	object.charPos.y += temp0
+	object.charPos.y--
+	object.charPos.y += 42
+
+	arrayPos1 = 0
+	while arrayPos1 < temp3
+		GetTextInfo(temp7, MENU_1, TEXTINFO_TEXTSIZE, arrayPos1, 0)
+
+		object.charPos.x = object.ixpos
+		object.charPos.x += 72
+
+		temp5 = object.ixpos
+		temp5 += 72
+
+		arrayPos2 = 0
+		while temp7 > 0
+			GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos2)
+			
+			if object.frame > 0
+				SetPaletteEntry(0, 6, 0xE0E000)
+				SetPaletteEntry(0, 7, 0xE0A000)
+
+				object.frame += 15
+				DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+				object.frame -= 15
+			end if
+
+			CheckEqual(object.frame, 32)
+			temp6 = checkResult
+			CheckEqual(object.frame, 13)
+			temp6 |= checkResult
+			if temp6 == true
+				temp6 = temp5
+				temp6 += 112
+				if object.charPos.x > temp6
+					object.charPos.x = object.ixpos
+					object.charPos.x += 64
+					object.charPos.y += 8
+				else
+					arrayPos3 = arrayPos2
+					arrayPos4 = false
+					arrayPos5 = object.charPos.x
+					while arrayPos4 == false
+						arrayPos3++
+						object.charPos.x += 8
+						GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos3)
+
+						CheckEqual(object.frame, 32)
+						temp6 = checkResult
+						CheckEqual(object.frame, 13)
+						temp6 |= checkResult
+						if temp6 == true
+							arrayPos4 = true
+
+							temp6 = temp5
+							temp6 += 112
+							if object.charPos.x > temp6
+								object.charPos.x = object.ixpos
+								object.charPos.x += 64
+								object.charPos.y += 8
+							else
+								object.charPos.x = arrayPos5
+							end if
+						end if
+					loop
+				end if
+			end if
+			
+			object.charPos.x += 8
+			
+			arrayPos2++
+			temp7--
+		loop
+
+		object.charPos.y += 8
+
+		arrayPos1++
+	loop
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+private function AchievementsPopup_AddPopup
+	object.state = 0
+	object.fauxAchievement = object.propertyValue
+	object.propertyValue = 255
+end function
+
+
+
+private function AchievementsPopup_HandlePopup
+	switch object.fauxState
+	case ACHPOPUP_STATE_INACTIVE
+		break
+
+	case ACHPOPUP_STATE_INIT
+		PlaySfx(SfxName[Event], false)
+
+		object.xpos = screen.xsize
+		object.xpos <<= 16
+		object.ypos = 150
+		object.ypos <<= 16
+
+		object.fauxState = ACHPOPUP_STATE_SLIDEIN
+		break
+
+	case ACHPOPUP_STATE_SLIDEIN
+		temp0 = screen.xsize
+		temp0 -= 190
+		temp0 <<= 16
+		temp0 -= object.xpos
+		temp0 /= 8
+		object.xpos += temp0
+
+		temp0 = screen.xsize
+		temp0 -= 190
+		temp1 = object.xpos
+		temp1 >>= 16
+		if temp1 <= temp0
+			object.xpos = temp0
+			object.xpos <<= 16
+			object.timer = 0
+			object.fauxState = ACHPOPUP_STATE_WAIT
+		end if
+		break
+
+	case ACHPOPUP_STATE_WAIT
+		object.timer++
+		if object.timer >= 90
+			object.timer = 0
+			object.fauxState = ACHPOPUP_STATE_SLIDEOUT
+		end if
+		break
+
+	case ACHPOPUP_STATE_SLIDEOUT
+		temp0 = screen.xsize
+		temp0 -= 200
+		temp0 <<= 16
+		temp0 -= object.xpos
+		temp0 /= 8
+		object.xpos -= temp0
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		if temp0 >= screen.xsize
+			object.xpos = screen.xsize
+			object.xpos <<= 16
+
+			object.fauxState = ACHPOPUP_STATE_INACTIVE
+		end if
+		break
+		
+	end switch
+end function
+
+
+// ========================
+// Events
+// ========================
+
+event ObjectUpdate
+	arrayPos0 = 0
+	while arrayPos0 < 8
+		GetTableValue(object.fauxState, arrayPos0, AchievementsPopup_State)
+		GetTableValue(object.xpos, arrayPos0, AchievementsPopup_XPos)
+		GetTableValue(object.timer, arrayPos0, AchievementsPopup_Timer)
+
+		CallFunction(AchievementsPopup_HandlePopup)
+
+		SetTableValue(object.fauxState, arrayPos0, AchievementsPopup_State)
+		SetTableValue(object.xpos, arrayPos0, AchievementsPopup_XPos)
+		SetTableValue(object.timer, arrayPos0, AchievementsPopup_Timer)
+		arrayPos0++
+	loop
+
+	if object.propertyValue != 255
+		CallFunction(AchievementsPopup_AddPopup)
+	end if
+
+	if object.state == 0
+		arrayPos0 = 0
+		while arrayPos0 < 3
+			GetTableValue(checkResult, arrayPos0, AchievementsPopup_State)
+
+			if checkResult == ACHPOPUP_STATE_INACTIVE
+				SetTableValue(ACHPOPUP_STATE_INIT, arrayPos0, AchievementsPopup_State)
+
+				temp0 = screen.xsize
+				temp0 <<= 16
+
+				SetTableValue(temp0, arrayPos0, AchievementsPopup_XPos)
+				
+				SetTableValue(object.fauxAchievement, arrayPos0, AchievementsPopup_ID)
+
+				// found one, stop here
+				arrayPos0 = 16	
+			end if
+
+			arrayPos0++
+		loop
+
+		object.state = 1
+	end if
+
+	object.angle += 2
+	object.angle &= 511
+
+	object.animationTimer++
+	while object.animationTimer > 60
+		object.animationTimer -= 60
+	loop
+end event
+
+
+event ObjectDraw
+	SetActivePalette(0, 0, screen.ysize)
+
+	object.alpha = 0x20
+	object.inkEffect = INK_ADD
+	
+	arrayPos0 = 0
+	while arrayPos0 < 8
+		GetTableValue(object.fauxState, arrayPos0, AchievementsPopup_State)
+		GetTableValue(object.xpos, arrayPos0, AchievementsPopup_XPos)
+		GetTableValue(object.fauxAchievement, arrayPos0, AchievementsPopup_ID)
+		GetTableValue(object.charPos.x, arrayPos0, AchievementsPopup_CharPosX)
+
+		Sin(temp0, object.angle)
+		temp0 /= 128
+		temp0 += object.iypos
+
+		temp1 = arrayPos0
+		temp1 *= 84
+		temp0 -= temp1
+
+		if object.fauxState > ACHPOPUP_STATE_INACTIVE
+			LoadSpriteSheet("Menu/Background.gif")
+			temp7 = object.ixpos
+			temp6 = temp0
+		
+			temp1 = 258
+			temp1 += object.animationTimer
+			temp2 = 1
+			temp2 += object.animationTimer
+			EditFrame(1, 0, 0, 60, 60, temp1, temp2)		// #1 - Checkerboard
+
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			object.ixpos += 120
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			temp1 = 258
+			temp1 += object.animationTimer
+			temp2 = 61
+			temp2 += object.animationTimer
+			EditFrame(1, 0, 0, 60, 60, temp1, temp2)		// #1 - Checkerboard
+
+			object.ixpos -= 60
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			object.ixpos += 120
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			object.ixpos = temp7
+			temp0 += 60
+
+			temp1 = 258
+			temp1 += object.animationTimer
+			temp2 = 61
+			temp2 += object.animationTimer
+			EditFrame(1, 0, 0, 60, 21, temp1, temp2)		// #1 - Checkerboard
+
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			object.ixpos += 120
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			temp1 = 258
+			temp1 += object.animationTimer
+			temp2 = 1
+			temp2 += object.animationTimer
+			EditFrame(1, 0, 0, 60, 21, temp1, temp2)		// #1 - Checkerboard
+
+			object.ixpos -= 60
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			object.ixpos += 120
+			DrawSpriteScreenFX(1, FX_INK, object.ixpos, temp0)
+
+			object.ixpos = temp7
+			temp0 = temp6
+
+
+
+
+			DrawRect(object.ixpos, temp0, screen.xsize, 81, 0x00, 0x00, 0x00, 0x80)
+
+			LoadSpriteSheet("Global/Items.gif")
+
+			LoadSpriteSheet("Menu/AchievementIcons.gif")
+			SetActivePalette(7, 0, screen.ysize)
+
+			temp1 = object.ixpos
+			temp1 += 2
+			temp2 = temp0
+			temp2 += 12
+			DrawRect(temp1, temp2, 66, 66, 0xE0, 0xE0, 0xE0, 0xFF)
+
+			temp1 = object.fauxAchievement
+			temp1 += 3
+			DrawSpriteScreenXY(temp1, object.ixpos, temp0)
+
+
+			LoadSpriteSheet("Global/Items.gif")
+			SetActivePalette(0, 0, screen.ysize)
+
+			CallFunction(AchievementsPopup_HandleText)
+
+			LoadSpriteSheet("Menu/Achievements.gif")
+			DrawSpriteScreenXY(2, object.ixpos, temp0)
+		end if
+		
+		SetTableValue(object.charPos.x, arrayPos0, AchievementsPopup_CharPosX)
+
+		arrayPos0++
+	loop
+end event
+
+
+event ObjectStartup
+	LoadSpriteSheet("Menu/Achievements.gif")
+	LoadSpriteSheet("Menu/AchievementIcons.gif")
+
+	SpriteFrame(0, 0, 194, 83, 256, 115)	// #0 - Main Element
+	SpriteFrame(0, 0, 120, 120, 258, 1)		// #1 - Checkerboard
+	SpriteFrame(3, 2, 182, 7, 1, 58)		// #2 - *ACHIEVEMENT UNLOCKED!*
+
+	arrayPos1 = 1
+	while arrayPos1 <= 196
+		arrayPos0 = 1
+		while arrayPos0 <= 131
+			SpriteFrame(3, 13, 64, 64, arrayPos0, arrayPos1)	// Icons
+			arrayPos0 += 65
+		loop
+
+		arrayPos1 += 65
+	loop
+
+	// Setup the menu frames using spriteframes
+	arrayPos0 = 0
+	while arrayPos0 < 128
+		arrayPos1 = 0
+		while arrayPos1 < 128
+			SpriteFrame(0, 0, 8, 8, arrayPos1, arrayPos0)
+
+			arrayPos1 += 8
+		loop
+
+		arrayPos0 += 8
+	loop
+
+	// Achievement Names
+	SpriteFrame(91, 40, 80, 17, 256, 199)	// #14 - Ramp Ring Acrobatics
+	SpriteFrame(91, 40, 80, 17, 337, 199)	// #15 - Blast Processing
+	SpriteFrame(87, 40, 88, 17, 256, 217)	// #16 - Secret of Marble Zone
+	SpriteFrame(83, 45, 96, 7, 345, 217)	// #17 - Block Buster
+	SpriteFrame(95, 45, 72, 7, 345, 227)	// #18 - Ring King
+	SpriteFrame(75, 40, 112, 17, 256, 235)	// #19 - Secret of Labyrinth Zone
+	SpriteFrame(99, 40, 64, 17, 369, 235)	// #20 - Flawless Pursuit
+	SpriteFrame(91, 45, 80, 7, 265, 253)	// #21 - Bombs Away
+	SpriteFrame(87, 40, 88, 17, 346, 253)	// #22 - Hidden Transporter
+	SpriteFrame(87, 40, 88, 17, 265, 271)	// #23 - Chaos Connoisseur
+	SpriteFrame(99, 40, 64, 17, 354, 271)	// #24 - One for the Road
+	SpriteFrame(95, 40, 72, 17, 419, 271)	// #25 - Beat the Clock
+
+	SetPaletteEntry(0, 240, 0x2060C0)
+	SetPaletteEntry(0, 255, 0xFFFFFF)
+
+	LoadPalette("Achievements.act", 7, 0, 0, 256)
+
+	ResetObjectEntity(SLOT_ACHPOPUP, TypeName[Achievements Popup], 255, 0, 0)
+	object[SLOT_ACHPOPUP].priority = PRIORITY_ALWAYS
+	object[SLOT_ACHPOPUP].drawOrder = 6
+	object[SLOT_ACHPOPUP].state = 1
+
+	object[SLOT_ACHPOPUP].ixpos = screen.xsize
+	object[SLOT_ACHPOPUP].ixpos -= 196
+
+	object[SLOT_ACHPOPUP].iypos = screen.ysize
+
+	CallFunction(AchievementsPopup_InitAchievements)
+
+	// This is a nigh universal object so we're putting this here
+	engine.bgmVolume = saveRAM[SAVE_MUSIC]
+	engine.sfxVolume = saveRAM[SAVE_SOUNDFX]
+end event
+
+
+// ========================
+// Editor Events
+// ========================
+
+event RSDKDraw
+	DrawSprite(0)
+end event
+
+
+event RSDKLoad
+	LoadSpriteSheet("Global/Items.gif")
+	SpriteFrame(-34, -34, 68, 68, 260, 128)
+	
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end event

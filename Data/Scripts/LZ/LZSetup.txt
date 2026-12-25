@@ -726,19 +726,19 @@ end function
 private function LZSetup_InitSuperAmyPal
 #platform: USE_ORIGINS
 	temp0 = 0
-	GetPaletteEntry(1, 66, temp1)
+	GetPaletteEntry(1, 48, temp1)
 	SetTableValue(temp1, temp0, Player_AmySuperAltPal)
 	temp0++
-	GetPaletteEntry(1, 67, temp1)
+	GetPaletteEntry(1, 49, temp1)
 	SetTableValue(temp1, temp0, Player_AmySuperAltPal)
 	temp0++
-	GetPaletteEntry(1, 68, temp1)
+	GetPaletteEntry(1, 50, temp1)
 	SetTableValue(temp1, temp0, Player_AmySuperAltPal)
 	temp0++
-	GetPaletteEntry(1, 64, temp1)
+	GetPaletteEntry(1, 51, temp1)
 	SetTableValue(temp1, temp0, Player_AmySuperAltPal)
 	temp0++
-	GetPaletteEntry(1, 65, temp1)
+	GetPaletteEntry(1, 52, temp1)
 	SetTableValue(temp1, temp0, Player_AmySuperAltPal)
 	temp0++
 	while temp0 < 30
@@ -747,21 +747,21 @@ private function LZSetup_InitSuperAmyPal
 		GetTableValue(temp1, temp4, Player_AmySuperAltPal)
 		temp2 = temp1
 		temp2 >>= 8
-		temp2 &= 255
+		temp2 &= 0xF0
 		temp3 = temp1
-		temp3 &= 255
+		temp3 &= 0xF0
 		temp1 >>= 16
 		temp1 += 32
-		if temp1 > 255
-			temp1 = 255
+		if temp1 > 224
+			temp1 = 224
 		end if
 		temp2 += 32
-		if temp2 > 255
-			temp2 = 255
+		if temp2 > 224
+			temp2 = 224
 		end if
 		temp3 += 32
-		if temp3 > 255
-			temp3 = 255
+		if temp3 > 224
+			temp3 = 224
 		end if
 		temp1 <<= 16
 		temp2 <<= 8

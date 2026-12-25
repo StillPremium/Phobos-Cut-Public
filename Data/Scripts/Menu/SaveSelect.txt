@@ -14,52 +14,201 @@ private alias object.value2  : object.currentSelection
 private alias object.value3  : object.flashTimer
 private alias object.value4  : object.spikesPos.x
 private alias object.value5  : object.spikesPos.y
-private alias object.value6  : object.titlePos.y
-private alias object.value7  : object.returning
-private alias object.value8  : object.save1Char
-private alias object.value9  : object.save2Char
-private alias object.value10 : object.save3Char
-private alias object.value11 : object.save4Char
-private alias object.value12 : object.nSaveChar
-private alias object.value13 : object.arrowFlash
-private alias object.value14 : object.deleteSel
-private alias object.value15 : object.pressedUD
-private alias object.value16 : object.pressedLR
-private alias object.value17 : object.pressedA
-private alias object.value18 : object.deleteSelected
+private alias object.value6  : object.optionCount
+private alias object.value7  : object.targetXPos
+
+private alias object.value8  : object.nSaveChar
+private alias object.value9  : object.save1Char
+private alias object.value10 : object.save2Char
+private alias object.value11 : object.save3Char
+private alias object.value12 : object.save4Char
+private alias object.value13 : object.save5Char
+private alias object.value14 : object.save6Char
+private alias object.value15 : object.save7Char
+private alias object.value16 : object.save8Char
+private alias object.value17 : object.arrowFlash
+
+private alias object.value18 : object.eggFrame
+private alias object.value19 : object.eggAniTimer
+private alias object.value20 : object.eggPos.x
+private alias object.value21 : object.eggPos.y
+private alias object.value22 : object.eggVel.x
+private alias object.value23 : object.eggShake.x
+private alias object.value24 : object.eggShake.timer
+
+private alias object.value25 : object.deleteMode
+private alias object.value26 : object.bottomSpikePos.y
+
+private alias object.value27 : object.heldLastFrame
+
+private alias object.value28 : object.returning
+private alias object.value29 : object.spikeOffset
+
+private alias object[1023].value47 : object.playerCount
 
 // States
-private alias 0 : SAVESEL_INIT
-private alias 1 : SAVESEL_SLIDEIN
-private alias 2 : SAVESEL_CONTROLS
-private alias 3 : SAVESEL_FLASHOPTION
-private alias 4 : SAVESEL_CREATESAVE
-private alias 5 : SAVESEL_LOADSAVE
-private alias 6 : SAVESEL_RETURNING
-private alias 7 : SAVESEL_DELETING
-private alias 8 : SAVESEL_FADEIN
+private alias 0 : SAVESELECT_STATE_INIT
+private alias 1 : SAVESELECT_STATE_FADEIN
+private alias 2 : SAVESELECT_STATE_RETURNING
+private alias 3 : SAVESELECT_STATE_CONTROLS
+private alias 4 : SAVESELECT_STATE_FLASHOPTION
+private alias 5 : SAVESELECT_STATE_CREATESAVE
+private alias 6 : SAVESELECT_STATE_LOADSAVE
+private alias 7 : SAVESELECT_STATE_ASKDELETE
+private alias 8 : SAVESELECT_STATE_DELETING
 
-// Saves
-private alias 0 : SAVESEL_NOSAVE
-private alias 1 : SAVESEL_SAVE1
-private alias 2 : SAVESEL_SAVE2
-private alias 3 : SAVESEL_SAVE3
-private alias 4 : SAVESEL_SAVE4
-private alias 5 : SAVESEL_BACK
+// Options
+private alias 0 : SAVESELECT_NOSAVE
+private alias 1 : SAVESELECT_SAVE1
+private alias 2 : SAVESELECT_SAVE2
+private alias 3 : SAVESELECT_SAVE3
+private alias 4 : SAVESELECT_SAVE4
+private alias 5 : SAVESELECT_SAVE5
+private alias 6 : SAVESELECT_SAVE6
+private alias 7 : SAVESELECT_SAVE7
+private alias 8 : SAVESELECT_SAVE8
 
-// Player List Pos Aliases
-public alias 0 : PLAYER_SONIC_A
-public alias 1 : PLAYER_TAILS_A
-public alias 2 : PLAYER_KNUCKLES_A
-public alias 3 : PLAYER_SONIC_TAILS_A
-public alias 4 : PLAYER_KNUCKLES_TAILS_A
-public alias 5 : PLAYER_AMY_A
-public alias 6 : PLAYER_AMY_TAILS_A
+private alias 5 : SAVESELECT_DELETE
 
-// Game Mode Aliases
-private alias 0 : MODE_NOSAVE
-private alias 1 : MODE_SAVEGAME
-private alias 2 : MODE_TIMEATTACK
+
+// ========================
+// Tables
+// ========================
+
+private table SaveSelect_ShakeOffsets[256]
+
+
+// ========================
+// Function Declarations
+// ========================
+
+reserve function SaveSelect_RegChar
+reserve function SaveSelect_RegLife
+
+
+// ========================
+// Function Definitions
+// ========================
+
+private function SaveSelect_RegChar
+	switch temp2
+	default
+		temp2 += 15
+		if temp2 > 18
+			// Invalid, just draw Sonic
+			temp2 = 15
+			temp3 = FX_INK
+		else
+			temp3 = FX_ROTOZOOM	// Nothing special is actually being done, placeholder
+		end if
+		
+		DrawSpriteScreenFX(temp2, temp3, temp0, temp1)		// Character
+		break
+
+	case PLAYER_SONIC_TAILS_A
+		temp0 -= 10
+		DrawSpriteScreenXY(16, temp0, temp1)		// Tails
+		temp0 += 10
+
+		object.direction = FLIP_X
+		temp0 += 7
+		DrawSpriteScreenFX(15, FX_FLIP, temp0, temp1)		// Sonic
+		temp0 -= 7
+		object.direction = FLIP_Y
+		break
+
+	case PLAYER_KNUCKLES_TAILS_A
+		temp0 -= 10
+		DrawSpriteScreenXY(16, temp0, temp1)		// Tails
+		temp0 += 10
+
+		temp0 += 10
+		DrawSpriteScreenXY(17, temp0, temp1)		// Knuckles
+		temp0 -= 10
+		break
+
+	case PLAYER_AMY_A
+		temp3 = false
+#platform: USE_ORIGINS
+		temp3 = game.hasPlusDLC
+#endplatform
+		if temp3 == false
+			// No Plus, no play
+			temp2 = FX_INK
+		else
+			temp2 = FX_ROTOZOOM	// Nothing special is actually being done, placeholder
+		end if
+
+		DrawSpriteScreenFX(18, temp2, temp0, temp1)		// Amy
+		break
+
+	case PLAYER_AMY_TAILS_A
+		temp3 = false
+#platform: USE_ORIGINS
+		temp3 = game.hasPlusDLC
+#endplatform
+		if temp3 == false
+			// No Plus, no play
+			temp2 = FX_INK
+		else
+			temp2 = FX_ROTOZOOM	// Nothing special is actually being done, placeholder
+		end if
+
+		temp0 -= 10
+		DrawSpriteScreenFX(16, temp2, temp0, temp1)		// Tails
+		temp0 += 10
+
+		temp0 += 10
+		DrawSpriteScreenFX(18, temp2, temp0, temp1)		// Amy
+		temp0 -= 10
+		break
+
+	end switch
+end function
+
+
+private function SaveSelect_RegLife
+	temp3 = FX_ROTOZOOM	// Nothing special is actually being done, placeholder
+	switch saveRAM[arrayPos2]
+	default
+		temp3 = FX_INK
+
+	case PLAYER_SONIC_A
+	case PLAYER_SONIC_TAILS_A
+		temp2 = 20
+		break
+
+	case PLAYER_TAILS_A
+		temp2 = 21
+		break
+
+	case PLAYER_KNUCKLES_A
+	case PLAYER_KNUCKLES_TAILS_A
+		temp2 = 22
+		break
+
+	case PLAYER_AMY_A
+	case PLAYER_AMY_TAILS_A
+		temp3 = false
+#platform: USE_ORIGINS
+		temp3 = game.hasPlusDLC
+#endplatform
+		if temp3 == false
+			// No Plus, no play
+			temp3 = FX_INK
+		else
+			temp3 = FX_ROTOZOOM	// Nothing special is actually being done, placeholder
+		end if
+
+		temp2 = 23
+		break
+
+	end switch
+
+	if saveRAM[arrayPos1] > 0
+		DrawSpriteScreenFX(temp2, temp3, temp0, temp1)				// Character life icon
+	end if
+end function
 
 
 // ========================
@@ -67,450 +216,781 @@ private alias 2 : MODE_TIMEATTACK
 // ========================
 
 event ObjectUpdate
-	if object.state != SAVESEL_RETURNING
-		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
-		end if
-	else
-		options.physicalControls = true
+	if object.returning == true
+		object.spikeOffset = screen.ycenter
+		object.spikeOffset -= 21
+		object.spikeOffset <<= 16
+
+		object.targetXPos = object.currentSelection
+		object.targetXPos--
+		object.targetXPos *= 100
+		object.targetXPos <<= 16
+
+		object.xpos = object.targetXPos
+
+		temp7 = saveRAM[SAVE_BUTTONMODE]
+		temp7 *= 21
+		temp7++
+		EditFrame(77, 0, 0, 20, 20, 22, temp7)			// [B]
+		EditFrame(79, -20, 0, 20, 20, 1, temp7)			// [A]
+
+		object.returning = false
 	end if
 
-	if options.physicalControls == false
-		temp0 = screen.xcenter
-		temp0 -= 56
-		CheckTouchRect(0, 96, temp0, screen.ysize)
-		if checkResult > -1
-			arrayPos0 = checkResult
-			temp0 = touchscreen[arrayPos0].xpos
-			temp0 -= 60	
-			temp1 = touchscreen[arrayPos0].ypos
-			temp1 -= 184
-			ATan2(temp2, temp0, temp1)
-			temp2 += 0x20
-			temp2 &= 0xFF
-			temp2 >>= 6
-			switch temp2
-			case 0
-				keyDown[0].right = true
-				if object.pressedLR == false
-					keyPress[0].right |= keyDown[0].right
-				end if
-				object.pressedLR = keyDown[0].right
-				break
+	temp0 = 0
+	temp0 -= object.spikeOffset
+	temp0 /= 8
+	object.spikeOffset += temp0
 
-			case 1
-				keyDown[0].down = true
-				if object.pressedUD == false
-					keyPress[0].down |= keyDown[0].down
-				end if
-				object.pressedUD = keyDown[0].down
-				break
+	temp0 = object.spikeOffset
+	Abs(temp0)
+	if temp0 < 0x8000
+		object.spikeOffset = 0
+	end if
 
-			case 2
-				keyDown[0].left = true
-				if object.pressedLR == false
-					keyPress[0].left |= keyDown[0].left
-				end if
-				object.pressedLR = keyDown[0].left
-				break
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos7 = checkResult
 
-			case 3
-				keyDown[0].up = true
-				if object.pressedUD == false
-				keyPress[0].up |= keyDown[0].up
-				end if
-				object.pressedUD = keyDown[0].up
-				break
-				
-			end switch
+	object.targetXPos = object.currentSelection
+	object.targetXPos--
+	object.targetXPos *= 100
+	object.targetXPos <<= 16
+
+	temp0 = object.targetXPos
+	temp0 -= object.xpos
+	temp0 /= 8
+
+	if object.speed == 0
+		temp1 = temp0
+		Abs(temp1)
+		if temp1 > 0x1000
+			object.xpos += temp0
+
+			temp1 = temp0
+			temp1 /= 2
+			object[2].xpos += temp1
 		else
-			object.pressedLR = false
-			object.pressedUD = false
-		end if
-
-		temp0 = screen.xsize
-		temp0 -= 128
-		CheckTouchRect(temp0, 96, screen.xsize, screen.ysize)
-		if checkResult > -1
-			keyDown[0].buttonA = true
-			if object.pressedA == false
-				keyPress[0].buttonA |= keyDown[0].buttonA
-			end if
-			object.pressedA = keyDown[0].buttonA
-		else
-			object.pressedA = false
+			object.xpos = object.targetXPos
 		end if
 	end if
+
+	arrayPos1 = 0
+	while arrayPos1 < 256
+		temp0 = 0x00000
+		GetTableValue(temp2, arrayPos1, SaveSelect_ShakeOffsets)
+		temp0 -= temp2
+		temp0 /= 4
+
+		temp2 += temp0
+		SetTableValue(temp2, arrayPos1, SaveSelect_ShakeOffsets)
+
+		arrayPos1++
+	loop
+	
+#platform: USE_ORIGINS
+	recRing = 0
+	recScore = 0
+#endplatform
+	lampPostID = 0
 
 	switch object.state
-	case SAVESEL_INIT
-		object.spikesPos.x = -34
-		object.titlePos.y = -26
-		object.currentSelection = SAVESEL_SAVE1
-		stage.playerListPos = PLAYER_SONIC_A
-		stage.player2Enabled = false
-
-		if screen.xsize > 320
-			EditFrame(1, -91, 0, 182, 26, 99, 1)		// "SAVE SELECT"
-		else
-			EditFrame(1, -61, 0, 136, 26, 105, 173)		// "SAVE SEL"
-		end if
-		object.state++
-		if stage.lastMenu == 1
-			stage.lastMenu = 0
-
-			object.spikesPos.x = 0
-			object.titlePos.y = 5
-
-			object.state = SAVESEL_FADEIN
-			object.fade = 256
-
-			object.currentSelection = options.saveSlot
-			object.currentSelection++
-
-			SetScreenFade(0, 0, 0, 255)
-		end if
+	case SAVESELECT_STATE_INIT
 		break
 
-	case SAVESEL_SLIDEIN
-		object.spikesPos.x += 4
-		if object.spikesPos.x > -4
-			object.spikesPos.x = 0
+	case SAVESELECT_STATE_FADEIN
+		object.fade -= 8
+		if object.fade < 7
+			object.fade = 0
 			object.state++
 		end if
-
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
-		end if
 		break
 
-	case SAVESEL_CONTROLS
-		object.flashTimer++
-		object.flashTimer %= 12
+	case SAVESELECT_STATE_RETURNING
+		object.drawOrder = 4
 
-		object.arrowFlash++
-		object.arrowFlash %= 32
+		object[1].type = TypeName[Main Menu]
+		object[1].priority = PRIORITY_ACTIVE
+		object[1].state = MENUS_STATE_NONE
+		object[1].drawOrder = 3
+		object[1].currentSelection = object.type
+		object[1].currentSelection -= TypeName[Main Menu]
+		object[1].currentSelection--
 
-		if options.physicalControls == false
-			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-			if checkResult > -1
-				temp0 = object.titlePos.y
-				temp0 += 26
-				
-				CheckTouchRect(36, object.titlePos.y, 98, temp0)
-				if checkResult > -1
-					object.currentSelection = SAVESEL_BACK
-				else
-					if object.currentSelection == SAVESEL_BACK
-						object.currentSelection = SAVESEL_SAVE1
+		temp0 = screen.ycenter
+		temp0 /= 2
+		temp0 += screen.ysize
+		temp0 /= 2
+		temp0 <<= 16
+		if object.ypos < temp0
+			object.yvel += 0x8000
+		else
+			object.yvel -= 0x8000
+		end if
+		object.ypos += object.yvel
+		object[2].ypos += object.yvel
+
+		object.spikesPos.y = object.ypos
+		object.spikesPos.y >>= 16
+
+		if object.spikesPos.y <= 0
+			CopyObject(0, 1, 1)
+			object[0].state = SAVESELECT_STATE_CONTROLS
+			object[0].drawOrder = 3
+			object[0].spikesPos.y = 0
+			object[0].ypos = 0
+
+			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+		end if
+
+		object[1].ypos = object[0].ypos
+		break
+
+	case SAVESELECT_STATE_CONTROLS
+		arrayPos0 = 0
+		while arrayPos0 < 6
+			temp0 = arrayPos0
+			temp0 += 8
+			GetObjectValue(checkResult, temp0, object.entityPos)
+
+			if checkResult < PLAYER_SONIC_A
+				checkResult = PLAYER_SONIC_A
+			end if
+
+			SetObjectValue(checkResult, temp0, object.entityPos)
+
+			arrayPos0++
+		loop
+
+		// Handle Touch Controls
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		arrayPos0 = checkResult
+
+		temp7 = touchscreen[arrayPos0].xpos
+
+		if temp7 <= 0
+			temp7 = 0
+		end if
+
+		if temp7 >= screen.xsize
+			temp7 = screen.xsize
+		end if
+
+		if checkResult == -1
+			arrayPos6 = temp7
+		end if
+
+		if arrayPos6 <= 0
+			arrayPos6 = temp7
+		end if
+
+		if arrayPos6 >= screen.xsize
+			arrayPos6 = temp7
+		end if
+
+		temp6 = checkResult
+
+		if checkResult > -1
+			if temp7 > 0
+				if temp7 < screen.xsize
+					object.speed = temp7
+					object.speed -= arrayPos6
+					object.speed <<= 16
+
+					// Max speed of 48 pixels 
+					if object.speed < -0x300000
+						object.speed = -0x300000
+					end if
+					if object.speed > 0x300000
+						object.speed = 0x300000
+					end if
+
+					object.xpos -= object.speed
+
+					temp1 = object.speed
+					temp1 /= 2
+					object[2].xpos -= temp1
+
+					if object.deleteMode == true
+						temp0 = object.xpos
+						temp0 >>= 16
+						temp0 += 100
+						temp0 += 50
+						temp0 /= 100
+
+						arrayPos1 = temp0	// Get the save
+						arrayPos1--
+						arrayPos1 <<= 3				// Get the character of that save
+						arrayPos1 += 4				// Get the stage of that save
+
+						if temp0 > SAVESELECT_SAVE4
+							arrayPos1 += 300
+						end if
+
+						if saveRAM[arrayPos1] == 0
+							checkResult = false
+						else
+							checkResult = true
+						end if
+
+						if temp0 == SAVESELECT_DELETE
+							checkResult = true
+						end if
+					else
+						checkResult = true
+					end if
+
+					if checkResult == true
+						object.currentSelection = object.xpos
+						object.currentSelection >>= 16
+						object.currentSelection += 100
+						object.currentSelection += 50
+						object.currentSelection /= 100
+					end if
+
+					if object.deleteMode == false
+						if object.currentSelection < SAVESELECT_NOSAVE
+							object.currentSelection = SAVESELECT_NOSAVE
+						end if
+					else
+						if object.currentSelection < SAVESELECT_SAVE1
+							object.currentSelection = SAVESELECT_SAVE1
+						end if
+					end if
+					if object.currentSelection > SAVESELECT_DELETE
+						object.currentSelection = SAVESELECT_DELETE
 					end if
 				end if
+			end if
+
+			arrayPos6 = temp7
+		else
+			temp0 = -125
+			temp0 <<= 16
+			if object.xpos < temp0
+				object.speed = -0x8000
+			end if
+
+			temp0 = SAVESELECT_DELETE
+			temp0 *= 100
+			temp0 -= 100
+			temp0 += 25
+			temp0 <<= 16
+			if object.xpos > temp0
+				object.speed = 0x8000
+			end if
+
+			if object.speed != 0
+				if object.speed > 0
+					object.speed -= 0x8000
+					if object.speed <= 0
+						object.speed = 0
+					end if
+				else
+					object.speed += 0x8000
+					if object.speed >= 0
+						object.speed = 0
+					end if
+				end if
+
+				object.xpos -= object.speed
+
+				temp1 = object.speed
+				temp1 /= 2
+				object[2].xpos -= temp1
+
+				if object.deleteMode == true
+					temp0 = object.xpos
+					temp0 >>= 16
+					temp0 += 100
+					temp0 += 50
+					temp0 /= 100
+
+					arrayPos1 = temp0	// Get the save
+					arrayPos1--
+					arrayPos1 <<= 3				// Get the character of that save
+					arrayPos1 += 4				// Get the stage of that save
+
+					if temp0 > SAVESELECT_SAVE4
+						arrayPos1 += 300
+					end if
+
+					if saveRAM[arrayPos1] == 0
+						checkResult = false
+					else
+						checkResult = true
+					end if
+
+					if temp0 == SAVESELECT_DELETE
+						checkResult = true
+					end if
+				else
+					checkResult = true
+				end if
+
+				if checkResult == true
+					object.currentSelection = object.xpos
+					object.currentSelection >>= 16
+					object.currentSelection += 100
+					object.currentSelection += 50
+					object.currentSelection /= 100
+				end if
+
+				if object.deleteMode == false
+					if object.currentSelection < SAVESELECT_NOSAVE
+						object.currentSelection = SAVESELECT_NOSAVE
+					end if
+				else
+					if object.currentSelection < SAVESELECT_SAVE1
+						object.currentSelection = SAVESELECT_SAVE1
+					end if
+				end if
+				if object.currentSelection > SAVESELECT_DELETE
+					object.currentSelection = SAVESELECT_DELETE
+				end if
+			end if
+		end if
+
+		if object.speed == 0
+			temp0 = object.targetXPos
+			temp0 -= object.xpos
+			Abs(temp0)
+			if temp0 < 0x80000
+				temp0 = screen.xcenter
+				temp0 -= 36
+				temp1 = temp0
+				temp1 += 71
+
+				temp5 = false
 
 				arrayPos1 = object.currentSelection	// Get the save
 				arrayPos1--
-				arrayPos1 *= 8				// Get the character of that save
+				arrayPos1 <<= 3				// Get the character of that save
 				arrayPos1 += 4				// Get the stage of that save
+
+				if object.currentSelection > SAVESELECT_SAVE4
+					arrayPos1 += 300
+				end if
+
 				CheckEqual(saveRAM[arrayPos1], 0)
-				temp1 = checkResult
-				CheckEqual(object.currentSelection, SAVESEL_NOSAVE)
-				temp1 |= checkResult
-				if temp1 == false
-					temp1 = screen.xsize
-					temp1 -= 83
-					temp2 = screen.xsize
-					temp2 -= 5
-					CheckTouchRect(temp1, object.titlePos.y, temp2, temp0)
-					if checkResult > -1
-						object.deleteSelected = true
-					else
-						object.deleteSelected = false
+				temp2 = checkResult
+				CheckEqual(object.currentSelection, SAVESELECT_NOSAVE)
+				temp2 |= checkResult
+				if temp2 == true
+					temp3 = 80
+					if object.currentSelection == SAVESELECT_NOSAVE
+						temp3 -= 20
 					end if
-				else
-					object.deleteSelected = false
+					temp4 = temp3
+					temp4 += 25
+					CheckEqual(arrayPos0, -1)
+					temp2 = checkResult
+					CheckNotEqual(object.heldLastFrame, arrayPos0)
+					temp2 &= checkResult
+					CheckGreater(touchscreen[0].xpos, temp0)
+					temp2 &= checkResult
+					CheckLower(touchscreen[0].xpos, temp1)
+					temp2 &= checkResult
+					CheckGreater(touchscreen[0].ypos, temp3)
+					temp2 &= checkResult
+					CheckLower(touchscreen[0].ypos, temp4)
+					temp2 &= checkResult
+					if temp2 == true
+						keyPress[0].up = true
+						temp5 = true
+					end if
+
+					temp3 = 150
+					if object.currentSelection == SAVESELECT_NOSAVE
+						temp3 -= 20
+					end if
+					temp4 = temp3
+					temp4 += 25
+					CheckEqual(arrayPos0, -1)
+					temp2 = checkResult
+					CheckNotEqual(object.heldLastFrame, arrayPos0)
+					temp2 &= checkResult
+					CheckGreater(touchscreen[0].xpos, temp0)
+					temp2 &= checkResult
+					CheckLower(touchscreen[0].xpos, temp1)
+					temp2 &= checkResult
+					CheckGreater(touchscreen[0].ypos, temp3)
+					temp2 &= checkResult
+					CheckLower(touchscreen[0].ypos, temp4)
+					temp2 &= checkResult
+					if temp2 == true
+						keyPress[0].down = true
+						temp5 = true
+					end if
 				end if
-			else
-				options.physicalControls = true
 
-				if object.currentSelection == SAVESEL_BACK
-					object.state = SAVESEL_RETURNING
+				if object.currentSelection == SAVESELECT_DELETE
+					temp5 = false
 				end if
 
-				if object.deleteSelected == true
-					object.state = SAVESEL_DELETING
-					object.deleteSelected = false
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, temp0)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, temp1)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 70)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 220)
+				temp2 &= checkResult
+				if temp2 == true
+					if temp5 == false
+						keyPress[0].start = true
+					end if
+				end if
 
-					PlaySfx(SfxName[Lamp Post], false)
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, 0)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, 96)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 34)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 60)
+				temp2 &= checkResult
+				if temp2 == true
+					keyPress[0].buttonB = true
+				end if
+
+				temp3 = screen.xsize
+				temp3 -= 96
+				CheckEqual(arrayPos0, -1)
+				temp2 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].xpos, temp3)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].xpos, screen.xsize)
+				temp2 &= checkResult
+				CheckGreater(touchscreen[0].ypos, 34)
+				temp2 &= checkResult
+				CheckLower(touchscreen[0].ypos, 60)
+				temp2 &= checkResult
+				if temp2 == true
+					keyPress[0].buttonA = true
 				end if
 			end if
-		end if
 
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
+			if keyPress[0].left == true
+				object.currentSelection--
+				if object.currentSelection < object.deleteMode
+					object.currentSelection = object.optionCount
+					object.currentSelection--
+				end if
 
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
-		end if
+				if object.deleteMode == true
+					if object.currentSelection != SAVESELECT_DELETE
+						arrayPos3 = false
+						while arrayPos3 == false
+							arrayPos1 = object.currentSelection	// Get the save
+							arrayPos1--
+							arrayPos1 <<= 3				// Get the character of that save
+							arrayPos1 += 4				// Get the stage of that save
 
-		if keyPress[0].left == true
-			object.currentSelection--
-			if object.currentSelection < SAVESEL_NOSAVE
-				object.currentSelection = SAVESEL_SAVE4
+							if object.currentSelection > SAVESELECT_SAVE4
+								arrayPos1 += 300
+							end if
+
+							if saveRAM[arrayPos1] == 0
+								object.currentSelection--
+								if object.currentSelection < object.deleteMode
+									object.currentSelection = object.optionCount
+									object.currentSelection--
+								end if
+							else
+								arrayPos3 = true
+							end if
+						loop
+					end if
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
 			end if
 
-			options.physicalControls = true
-			object.flashTimer = 0
-			object.arrowFlash = 0
+			if keyPress[0].right == true
+				object.currentSelection++
+				object.currentSelection %= object.optionCount
+				if object.currentSelection < object.deleteMode
+					object.currentSelection = object.deleteMode
+				end if
 
-			PlaySfx(SfxName[Score Add], false)
-		end if
+				if object.deleteMode == true
+					if object.currentSelection != SAVESELECT_DELETE
+						arrayPos3 = false
+						while arrayPos3 == false
+							arrayPos1 = object.currentSelection	// Get the save
+							arrayPos1--
+							arrayPos1 <<= 3				// Get the character of that save
+							arrayPos1 += 4				// Get the stage of that save
 
-		if keyPress[0].right == true
-			object.currentSelection++
-			if object.currentSelection > SAVESEL_SAVE4
-				object.currentSelection = SAVESEL_NOSAVE
+							if object.currentSelection > SAVESELECT_SAVE4
+								arrayPos1 += 300
+							end if
+
+							if saveRAM[arrayPos1] == 0
+								if object.currentSelection != SAVESELECT_DELETE
+									object.currentSelection++
+								else
+									arrayPos3 = true
+								end if
+
+								// No need for an option check, it's impossible to loop here
+							else
+								arrayPos3 = true
+							end if
+						loop
+					end if
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
 			end if
 
-			options.physicalControls = true
-			object.flashTimer = 0
-			object.arrowFlash = 0
-
-			PlaySfx(SfxName[Score Add], false)
-		end if
-
-		arrayPos1 = object.currentSelection	// Get the save
-		arrayPos1--
-		arrayPos1 *= 8				// Get the character of that save
-		arrayPos1 += 4				// Get the stage of that save
-		CheckEqual(saveRAM[arrayPos1], 0)
-		temp0 = checkResult
-		CheckEqual(object.currentSelection, SAVESEL_NOSAVE)
-		temp0 |= checkResult
-		if temp0 == true
-			temp0 = PLAYER_KNUCKLES_TAILS_A
+			temp7 = false
 #platform: USE_ORIGINS
-			if game.hasPlusDLC == true
-				temp0 = PLAYER_AMY_TAILS_A
-			end if
+			temp7 = game.hasPlusDLC
 #endplatform
 
-			if keyPress[0].up == true
-				switch object.currentSelection
-				case SAVESEL_NOSAVE
-					object.nSaveChar++
-					if object.nSaveChar > temp0
-						object.nSaveChar = PLAYER_SONIC_A
-					end if
-					break
-
-				case SAVESEL_SAVE1
-					object.save1Char++
-					if object.save1Char > temp0
-						object.save1Char = PLAYER_SONIC_A
-					end if
-					break
-
-				case SAVESEL_SAVE2
-					object.save2Char++
-					if object.save2Char > temp0
-						object.save2Char = PLAYER_SONIC_A
-					end if
-					break
-
-				case SAVESEL_SAVE3
-					object.save3Char++
-					if object.save3Char > temp0
-						object.save3Char = PLAYER_SONIC_A
-					end if
-					break
-
-				case SAVESEL_SAVE4
-					object.save4Char++
-					if object.save4Char > temp0
-						object.save4Char = PLAYER_SONIC_A
-					end if
-					break
-					
-				end switch
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
-
-			if keyPress[0].down == true
-				switch object.currentSelection
-				case SAVESEL_NOSAVE
-					object.nSaveChar--
-					if object.nSaveChar < PLAYER_SONIC_A
-						object.nSaveChar = temp0
-					end if
-					break
-
-				case SAVESEL_SAVE1
-					object.save1Char--
-					if object.save1Char < PLAYER_SONIC_A
-						object.save1Char = temp0
-					end if
-					break
-
-				case SAVESEL_SAVE2
-					object.save2Char--
-					if object.save2Char < PLAYER_SONIC_A
-						object.save2Char = temp0
-					end if
-					break
-
-				case SAVESEL_SAVE3
-					object.save3Char--
-					if object.save3Char < PLAYER_SONIC_A
-						object.save3Char = temp0
-					end if
-					break
-
-				case SAVESEL_SAVE4
-					object.save4Char--
-					if object.save4Char < PLAYER_SONIC_A
-						object.save4Char = temp0
-					end if
-					break
-					
-				end switch
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
-		else
-			if keyPress[0].buttonX == true
-				object.state = SAVESEL_DELETING
-
-				PlaySfx(SfxName[Lamp Post], false)
-			end if
-		end if
-
-		object.deleteSel = false
-
-		temp0 = keyPress[0].start
-		temp0 |= keyPress[0].buttonA
-		if temp0 == true
-			object.state++
-			StopMusic()
-
-			PlaySfx(SfxName[Menu Select], false)
-		end if
-
-		if keyPress[0].buttonB == true
-			options.physicalControls = true
-			object.state = SAVESEL_RETURNING
-		end if
-		break
-
-	case SAVESEL_FLASHOPTION
-		object.flashTimer += 3
-		object.flashTimer %= 12
-
-		object.arrowFlash++
-		object.arrowFlash %= 32
-
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		object.timer++
-		if object.timer >= 36
-			object.flashTimer = 0
-			object.timer = 0
 			arrayPos1 = object.currentSelection	// Get the save
 			arrayPos1--
-			arrayPos1 *= 8				// Get the character of that save
+			arrayPos1 <<= 3				// Get the character of that save
 			arrayPos1 += 4				// Get the stage of that save
+
+			if object.currentSelection > SAVESELECT_SAVE4
+				arrayPos1 += 300
+			end if
 
 			CheckEqual(saveRAM[arrayPos1], 0)
 			temp0 = checkResult
-			CheckEqual(object.currentSelection, SAVESEL_NOSAVE)
+			CheckEqual(object.currentSelection, SAVESELECT_NOSAVE)
 			temp0 |= checkResult
 			if temp0 == true
-				object.state = SAVESEL_CREATESAVE
-			else
-				object.state = SAVESEL_LOADSAVE
+				if keyPress[0].up == true
+					temp0 = object.currentSelection
+					temp0 += 8
+					GetObjectValue(checkResult, temp0, object.entityPos)
+					checkResult++
+
+					if temp7 == false
+						if checkResult == PLAYER_AMY_A
+							// Player just hit Amy and doesn't have plus,
+							// skip both Amy Alone and Amy & Tails
+							checkResult += 2
+						end if
+					end if
+
+					if checkResult > object.playerCount
+						checkResult = PLAYER_SONIC_A
+					end if
+					SetObjectValue(checkResult, temp0, object.entityPos)
+
+					PlaySfx(SfxName[Beep 3], false)
+				end if
+
+				if keyPress[0].down == true
+					temp0 = object.currentSelection
+					temp0 += 8
+					GetObjectValue(checkResult, temp0, object.entityPos)
+					checkResult--
+
+					if checkResult < PLAYER_SONIC_A
+						checkResult = object.playerCount
+					end if
+
+					if temp7 == false
+						if checkResult == PLAYER_AMY_TAILS_A
+							// Player just hit Amy & Tails and doesn't have plus,
+							// skip both Amy & Tails and Amy Alone
+							checkResult -= 2
+						end if
+					end if
+
+					SetObjectValue(checkResult, temp0, object.entityPos)
+
+					PlaySfx(SfxName[Beep 3], false)
+				end if
+			end if
+
+			temp0 = keyPress[0].start
+			temp0 |= keyPress[0].buttonA
+			if temp0 == true
+				if object.currentSelection != MENUS_STATE_NONE
+					temp6 = true
+
+					// Find the stage of the selected save
+					arrayPos1 = object.currentSelection
+					arrayPos1--
+					arrayPos1 <<= 3
+					arrayPos1 += 4
+
+					if object.currentSelection > SAVESELECT_SAVE4
+						arrayPos1 += 300
+					end if
+
+					CheckEqual(saveRAM[arrayPos1], 0)
+					temp0 = checkResult
+					CheckEqual(object.currentSelection, SAVESELECT_NOSAVE)
+					temp0 |= checkResult
+					if temp0 == true
+						temp0 = object.currentSelection
+						temp0 += 8
+						GetObjectValue(checkResult, temp0, object.entityPos)
+					else
+						arrayPos1 = object.currentSelection	// Get the save
+						arrayPos1--
+
+						arrayPos1 <<= 3				// Get the character of that save
+
+						if object.currentSelection > SAVESELECT_SAVE4
+							arrayPos1 += 300
+						end if
+
+						checkResult = saveRAM[arrayPos1]
+					end if
+
+					if checkResult >= PLAYER_AMY_A
+						if checkResult <= PLAYER_AMY_TAILS_A
+							temp6 = temp7
+						end if
+					end if
+					
+					if checkResult > object.playerCount
+						temp6 = false
+					end if
+
+					if temp6 == true
+						if object.currentSelection != SAVESELECT_DELETE
+							if object.deleteMode == true
+								object.state = SAVESELECT_STATE_ASKDELETE
+								PlaySfx(SfxName[Woosh], false)
+
+								object.eggShake.x = 3
+								object.eggShake.x <<= 16
+							else
+								object.state++
+								PlaySfx(SfxName[Beep 4], false)
+								object.timer = 0
+							end if
+						else
+							object.deleteMode ^= true
+							PlaySfx(SfxName[Beep 4], false)
+						end if
+					else
+						if object.deleteMode == true
+							object.state = SAVESELECT_STATE_ASKDELETE
+							PlaySfx(SfxName[Woosh], false)
+
+							object.eggShake.x = 3
+							object.eggShake.x <<= 16						
+						else
+							SetTableValue(0x80000, object.currentSelection, SaveSelect_ShakeOffsets)
+							PlaySfx(SfxName[Impact 5], false)
+						end if
+					end if
+				end if
+			end if
+
+			if keyPress[0].buttonB == true
+				PlaySfx(SfxName[Kshink], false)
+				if object.deleteMode == false
+					ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+					object.state = SAVESELECT_STATE_RETURNING
+				else
+					object.deleteMode = false
+				end if
 			end if
 		end if
 		break
 
-	case SAVESEL_CREATESAVE
-		object.flashTimer += 3
-		object.flashTimer %= 12
+	case SAVESELECT_STATE_FLASHOPTION
+		object.flashTimer++
+		object.flashTimer %= 8
 
-		object.arrowFlash++
-		object.arrowFlash %= 32
+		object.timer++
+		if object.timer >= 24
+			object.flashTimer = 0
+			object.timer = 0
 
+			// Find the stage of the selected save
+			arrayPos1 = object.currentSelection
+			arrayPos1--
+			arrayPos1 <<= 3
+			arrayPos1 += 4
+
+			if object.currentSelection > SAVESELECT_SAVE4
+				arrayPos1 += 300
+			end if
+			
+			CheckEqual(saveRAM[arrayPos1], 0)
+			temp0 = checkResult
+			CheckEqual(object.currentSelection, SAVESELECT_NOSAVE)
+			temp0 |= checkResult
+			if temp0 == true
+				// Save doesn't exist or No Save is selected, go to create save
+				object.state = SAVESELECT_STATE_CREATESAVE
+			else
+				// Save is present, let's load it!
+				object.state = SAVESELECT_STATE_LOADSAVE
+			end if
+		end if
+		break
+
+	case SAVESELECT_STATE_CREATESAVE
+		music.volume -= 4
 		object.fade += 8
 
 		if object.fade >= 256
-			arrayPos1 = object.currentSelection	// Get the save
+			// Get the save
+			arrayPos1 = object.currentSelection
 			arrayPos1--
+			
+			// Set the character of that save
+			arrayPos1 <<= 3
 
-			arrayPos1 *= 8				// Get the character of that save
+			if object.currentSelection > SAVESELECT_SAVE4
+				arrayPos1 += 300
+			end if
+			
+			temp0 = object.currentSelection
+			temp0 += 8
+			GetObjectValue(saveRAM[arrayPos1], temp0, object.entityPos)
+			GetObjectValue(stage.playerListPos, temp0, object.entityPos)
 
-			switch object.currentSelection
-			case SAVESEL_NOSAVE
-				temp0 = object.nSaveChar
-				break
-
-			case SAVESEL_SAVE1
-				temp0 = object.save1Char
-				break
-
-			case SAVESEL_SAVE2
-				temp0 = object.save2Char
-				break
-
-			case SAVESEL_SAVE3
-				temp0 = object.save3Char
-				break
-
-			case SAVESEL_SAVE4
-				temp0 = object.save4Char
-				break
-				
-			end switch
-
-			saveRAM[arrayPos1] = temp0
-			stage.playerListPos = temp0
-
-			arrayPos1++				// Get the lives of that save
+			// Set the lives of that save
+			arrayPos1++
 			saveRAM[arrayPos1] = 3
 			player.lives = 3
 
-			arrayPos1++				// Get the score of that save
+			// Set the score of that save
+			arrayPos1++
 			saveRAM[arrayPos1] = 0
 			player.score = 0
 
-			arrayPos1++				// Get the score bonus of that save
+			// Set the score bonus of that save
+			arrayPos1++
 			saveRAM[arrayPos1] = 50000
 			player.scoreBonus = 50000
 
-			arrayPos1++				// Get the stage of that save
+			// Set the stage of that save
+			arrayPos1++
 			saveRAM[arrayPos1] = 1
 			stage.listPos = 0
 
-			arrayPos1++				// Get the emerald count of that save
+			// Set the emerald count of that save
+			arrayPos1++
 			saveRAM[arrayPos1] = 0
 			specialStage.emeralds = 0
 
-			arrayPos1++				// Get the special stage of that save
+			// Set the special stage of that save
+			arrayPos1++
 			saveRAM[arrayPos1] = 0
 			specialStage.listPos = 0
 
@@ -518,7 +998,7 @@ event ObjectUpdate
 
 			options.saveSlot = object.currentSelection
 			options.saveSlot--
-			if object.currentSelection == SAVESEL_NOSAVE
+			if object.currentSelection == SAVESELECT_NOSAVE
 				options.gameMode = MODE_NOSAVE
 			else
 				options.gameMode = MODE_SAVEGAME
@@ -533,17 +1013,20 @@ event ObjectUpdate
 		SetScreenFade(0, 0, 0, object.fade)
 		break
 
-	case SAVESEL_LOADSAVE
-		object.flashTimer += 3
-		object.flashTimer %= 12
-
+	case SAVESELECT_STATE_LOADSAVE
+		music.volume -= 4
 		object.fade += 8
 
 		if object.fade >= 256
 			arrayPos1 = object.currentSelection	// Get the save
 			arrayPos1--
 
-			arrayPos1 *= 8				// Get the character of that save
+			arrayPos1 <<= 3				// Get the character of that save
+
+			if object.currentSelection > SAVESELECT_SAVE4
+				arrayPos1 += 300
+			end if
+
 			stage.playerListPos = saveRAM[arrayPos1]
 
 			arrayPos1++				// Get the lives of that save
@@ -574,8 +1057,13 @@ event ObjectUpdate
 
 			arrayPos1 = object.currentSelection	// Get the save
 			arrayPos1--
-			arrayPos1 *= 8				// Get the character of that save
+			arrayPos1 <<= 3				// Get the character of that save
 			arrayPos1 += 4				// Get the stage of that save
+
+			if object.currentSelection > SAVESELECT_SAVE4
+				arrayPos1 += 300
+			end if
+
 			if saveRAM[arrayPos1] >= 80 		// Check if the save is on a special stage
 				specialStage.nextZone = saveRAM[arrayPos1]
 				specialStage.nextZone -= 129
@@ -601,626 +1089,857 @@ event ObjectUpdate
 		SetScreenFade(0, 0, 0, object.fade)
 		break
 
-	case SAVESEL_RETURNING
-		object.flashTimer++
-		object.flashTimer %= 12
+	case SAVESELECT_STATE_ASKDELETE
+		temp1 = -24
+		temp1 <<= 16
 
-		object.arrowFlash++
-		object.arrowFlash %= 32
+		temp0 = temp1
+		temp0 -= object.bottomSpikePos.y
+		temp0 /= 8
 
-		object.alpha -= 24
+		object.bottomSpikePos.y += temp0
 
-		object.spikesPos.x += 10
-		if object.spikesPos.x >= 80
-			if object.returning == false
-				ResetObjectEntity(1, TypeName[Main Menu], 0, 0, 0)
-				object.returning = true
-				object[1].returning = true
+		temp1 = -23
+		temp1 <<= 16
+		if object.bottomSpikePos.y <= temp1
+			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+			arrayPos0 = checkResult
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, 0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xcenter)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonA = true
 			end if
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, screen.xcenter)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonB = true
+			end if
+
+			temp0 = keyPress[0].left
+			temp0 |= keyPress[0].buttonA
+			if temp0 == true
+				object.state = SAVESELECT_STATE_DELETING
+				PlaySfx(SfxName[Bounce], false)
+
+				temp0 = object.currentSelection
+				temp0 -= SAVESELECT_DELETE
+				temp0 *= 100
+				temp0 <<= 16
+				temp0 /= 32
+				object.eggVel.x = temp0
+
+				object.eggAniTimer = 0
+			end if
+
+			temp0 = keyPress[0].right
+			temp0 |= keyPress[0].buttonB
+			if temp0 == true
+				object.state = SAVESELECT_STATE_CONTROLS
+				object.deleteMode = false
+				PlaySfx(SfxName[Woosh], false)
+
+				object.eggShake.x = 3
+				object.eggShake.x <<= 16
+			end if
+			
+			object.timer = 0	
 		end if
 		break
 
-	case SAVESEL_DELETING
-		object.flashTimer++
-		object.flashTimer %= 12
+	case SAVESELECT_STATE_DELETING
+		object.timer++
+		if object.timer == 32
+			arrayPos3 = object.currentSelection
+			arrayPos3 += 128
+			SetTableValue(0x100000, arrayPos3, SaveSelect_ShakeOffsets)
+			PlaySfx(SfxName[Lose Rings], false)
+			object.eggPos.y = -0x3F0000
+			
+			object.deleteMode = false
 
-		object.arrowFlash++
-		object.arrowFlash %= 32
-
-		temp0 = keyPress[0].up
-		temp0 |= keyPress[0].down
-		temp0 |= keyPress[0].left
-		temp0 |= keyPress[0].right
-		if temp0 == true
-			object.deleteSel ^= true
-
-			PlaySfx(SfxName[Score Add], false)
-		end if
-
-		temp0 = keyPress[0].start
-		temp0 |= keyPress[0].buttonA
-		if temp0 == true
-			if object.deleteSel == true
-				PlaySfx(SfxName[Lose Rings], false)
-
-				arrayPos1 = object.currentSelection	// Get the save
-				arrayPos1--
-
-				arrayPos1 *= 8				// Get the character of that save
-
-				switch object.currentSelection
-				case SAVESEL_SAVE1
-					object.save1Char = PLAYER_SONIC_A
-					break
-
-				case SAVESEL_SAVE2
-					object.save2Char = PLAYER_SONIC_A
-					break
-
-				case SAVESEL_SAVE3
-					object.save3Char = PLAYER_SONIC_A
-					break
-
-				case SAVESEL_SAVE4
-					object.save4Char = PLAYER_SONIC_A
-					break
-					
-				end switch
-
-				saveRAM[arrayPos1] = PLAYER_SONIC_A
-
-				arrayPos1++				// Get the lives of that save
-				saveRAM[arrayPos1] = 3
-
-				arrayPos1++				// Get the score of that save
-				saveRAM[arrayPos1] = 0
-
-				arrayPos1++				// Get the score bonus of that save
-				saveRAM[arrayPos1] = 50000
-
-				arrayPos1++				// Get the stage of that save
-				saveRAM[arrayPos1] = 0
-
-				arrayPos1++				// Get the emerald count of that save
-				saveRAM[arrayPos1] = 0
-
-				arrayPos1++				// Get the special stage of that save
-				saveRAM[arrayPos1] = 0
-
-				WriteSaveRAM()
-			else
-				PlaySfx(SfxName[Lamp Post], false)
-			end if
-
-			object.state = SAVESEL_CONTROLS
-		end if
-		break
-
-	case SAVESEL_FADEIN
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		if object.fade > 3
-			object.fade -= 8
-			SetScreenFade(0, 0, 0, object.fade)
-		else
-			object.fade = 0
-			object.state = SAVESEL_CONTROLS
-		end if
-		break
-		
-	end switch
-
-	object.rotation += 2
-	object.rotation &= 511
-
-	object.spikesPos.y++
-	object.spikesPos.y %= 156
-
-	object.rotation = 256
-end event
-
-
-event ObjectDraw
-	LoadSpriteSheet("Menu/SaveSelect.gif")
-
-	if object.propertyValue == 0
-		DrawRect(0, 0, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 0xFF)
-
-		arrayPos0 = 0
-		while arrayPos0 < 255
-			temp0 = arrayPos0
-			temp0 *= 24
-			DrawRect(0, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-			arrayPos0++
-		loop
-
-		if object.state >= SAVESEL_SLIDEIN
-			DrawSpriteScreenXY(1, screen.xcenter, object.titlePos.y)		// "SAVE SELECT"
-
-			DrawSpriteScreenXY(18, 36, object.titlePos.y)				// B button + "BACK"
-
-			if object.currentSelection == SAVESEL_BACK
-				if object.flashTimer < 6
-					DrawRect(36, object.titlePos.y, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-					DrawRect(36, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
-
-					DrawRect(96, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
-
-					temp0 = object.titlePos.y
-					temp0 += 24
-					DrawRect(36, temp0, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-				end if
-			end if
-
-			arrayPos1 = object.currentSelection	// Get the save
+			// Get the save
+			arrayPos1 = object.currentSelection
 			arrayPos1--
-			arrayPos1 *= 8				// Get the character of that save
-			arrayPos1 += 4				// Get the stage of that save
-			CheckEqual(saveRAM[arrayPos1], 0)
-			temp0 = checkResult
-			CheckEqual(object.currentSelection, SAVESEL_NOSAVE)
-			temp0 |= checkResult
-			if temp0 == false
-				DrawSpriteScreenXY(69, screen.xsize, object.titlePos.y)			// X button + "DELETE"
+			
+			// Set the character of that save
+			arrayPos1 <<= 3
 
-				if object.deleteSelected == true
-					if object.flashTimer < 6
-						temp1 = screen.xsize
-						temp1 -= 83
-						temp2 = screen.xsize
-						temp2 -= 7
+			if object.currentSelection > SAVESELECT_SAVE4
+				arrayPos1 += 300
+			end if
+			
+			temp0 = object.currentSelection
+			temp0 += 8
+			GetObjectValue(saveRAM[arrayPos1], temp0, object.entityPos)
+			GetObjectValue(stage.playerListPos, temp0, object.entityPos)
 
-						DrawRect(temp1, object.titlePos.y, 78, 2, 0xF8, 0x00, 0x00, 0xFF)
-						DrawRect(temp1, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
+			// Set the lives of that save
+			arrayPos1++
+			saveRAM[arrayPos1] = 3
 
-						DrawRect(temp2, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
+			// Set the score of that save
+			arrayPos1++
+			saveRAM[arrayPos1] = 0
 
-						temp0 = object.titlePos.y
-						temp0 += 24
-						DrawRect(temp1, temp0, 78, 2, 0xF8, 0x00, 0x00, 0xFF)
+			// Set the score bonus of that save
+			arrayPos1++
+			saveRAM[arrayPos1] = 50000
+
+			// Set the stage of that save
+			arrayPos1++
+			saveRAM[arrayPos1] = 0
+
+			// Set the emerald count of that save
+			arrayPos1++
+			saveRAM[arrayPos1] = 0
+
+			// Set the special stage of that save
+			arrayPos1++
+			saveRAM[arrayPos1] = 0
+
+			WriteSaveRAM()
+		end if
+
+		object.eggPos.x += object.eggVel.x
+
+		temp1 = -100
+		if object.timer > 34
+			temp1 = -150
+		end if
+		temp1 <<= 16
+
+		temp0 = temp1
+		temp0 -= object.eggPos.y
+		temp0 /= 8
+
+		// I'm sorry
+		if object.timer < 24
+			object.eggPos.y += temp0
+		else
+			if object.timer <= 34
+				temp0 *= 2
+				object.eggPos.y -= temp0
+
+				if object.eggPos.y >= -0x3F0000
+					object.eggPos.y = -0x3F0000
+				end if
+			else
+				if object.timer <= 50
+					object.eggPos.y += temp0
+				else
+					object.eggPos.y -= temp0
+
+					object.eggPos.x = 0
+					if object.eggPos.y >= 0
+						object.eggPos.y = 0
+						object.state = SAVESELECT_STATE_CONTROLS
+						PlaySfx(SfxName[Impact 3], false)
+
+						object.eggShake.x = 3
+						object.eggShake.x <<= 16
 					end if
 				end if
 			end if
 		end if
-	else
-		arrayPos0 = 0
-		while arrayPos0 < 255
-			temp0 = arrayPos0
-			temp0 *= 24
-			temp0 += screen.yoffset
-			DrawRect(0, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-			arrayPos0++
-		loop
-	end if
 
-	temp0 = screen.xcenter
-	temp0 -= 167
-	temp0 = 45
-	temp1 = screen.yoffset
-	temp1 += 62
-	if screen.xsize <= 384
-		temp0 = screen.xcenter
-		temp0 -= 34
-		temp1 = screen.yoffset
-		temp1 += 33
-	end if
-	DrawSpriteScreenXY(2, temp0, temp1)							// No Save Box
+		if object.timer >= 32
+			temp1 = 0
+			temp1 <<= 16
 
-	if object.currentSelection == SAVESEL_NOSAVE
-		if object.flashTimer < 6
-			DrawSpriteScreenXY(15, temp0, temp1)					// No Save Box Outline
+			temp0 = temp1
+			temp0 -= object.bottomSpikePos.y
+			temp0 /= 8
+
+			object.bottomSpikePos.y += temp0
 		end if
-		DrawSpriteScreenXY(81, temp0, temp1)						// Selected No Save Header
+		break
+
+	case MENUS_STATE_NONE
+		temp7 = saveRAM[SAVE_BUTTONMODE]
+		temp7 *= 21
+		temp7++
+		EditFrame(77, 0, 0, 20, 20, 22, temp7)			// [B]
+		EditFrame(79, -20, 0, 20, 20, 1, temp7)			// [A]
+		break
+
+	end switch
+
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
+
+	if object.state < SAVESELECT_STATE_ASKDELETE
+		temp0 = 0
+		temp0 -= object.bottomSpikePos.y
+		temp0 /= 8
+
+		object.bottomSpikePos.y += temp0
 	end if
 
-	temp2 = object.nSaveChar
-	temp2 += 8
-	temp1 -= 38
+	object[26].ypos = screen.ysize
+	object[26].ypos <<= 16
+	object[26].ypos += object.bottomSpikePos.y
+	object[26].ypos += object.bottomSpikePos.y
+	object[26].ypos += 0x100000
+	object[26].propertyValue = 1
 
-	if object.currentSelection == SAVESEL_NOSAVE
-		if object.arrowFlash < 16
-			temp0 += 33
-			temp1 += 30
-			DrawSpriteScreenXY(17, temp0, temp1)					// Blue Arrow
-			temp1 += 34
-			temp1 += 28
+	object.angle += 2
+	object.angle &= 511
 
-			DrawSpriteScreenFX(17, FX_ROTATE, temp0, temp1)				// Blue Arrow
-			temp0 -= 33
-			temp1 -= 34
-			temp1 -= 30
-			temp1 -= 28
-		end if
+	object.arrowFlash++
+	object.arrowFlash %= 64
+
+	object.optionCount = 10	// 8 saves, no save, and delete
+	
+	object.optionCount = 6	// 4 saves, no save, and delete
+
+	object.eggShake.timer++
+	object.eggShake.timer &= 1
+
+	temp0 = 0
+	temp0 -= object.eggShake.x
+	temp0 /= 8
+
+	object.eggShake.x += temp0
+
+	if object.eggShake.timer == 1
+		FlipSign(object.eggShake.x)
 	end if
 
-	DrawSpriteScreenXY(temp2, temp0, temp1)							// Character portrait
-	temp1 += 38
-
-	if screen.xsize <= 384
-		if screen.xsize > 320
-			temp0 = 50
-		else
-			temp0 = 40
-		end if
-		temp1 = screen.yoffset
-		temp1 += 109
-	else
-		temp3 = screen.xsize
-		temp3 /= 96
-		temp2 = screen.xsize
-		temp2 /= 6
-		temp2 += temp3
-		temp0 += temp2
+	Abs(temp0)
+	if temp0 < 0x1000
+		object.eggShake.x = 0
 	end if
+	
+	object.heldLastFrame = arrayPos7
+end event
+
+
+event ObjectDraw
+	object.inkEffect = INK_ALPHA
+	object.alpha = 128
+	object.direction = FLIP_Y
+	
+	temp7 = object.angle
+
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
 
 	arrayPos0 = 0
-	while arrayPos0 < 4
-		DrawSpriteScreenXY(3, temp0, temp1)						// Save Box
-
-		arrayPos0++
-		if object.currentSelection == arrayPos0
-			if object.deleteSelected == false
-				if object.flashTimer < 6
-					DrawSpriteScreenXY(16, temp0, temp1)			// Save Box Outline
-				end if
+	while arrayPos0 < object.optionCount
+		CheckEqual(object.currentSelection, arrayPos0)
+		temp0 = checkResult
+		CheckLower(object.flashTimer, 4)
+		temp0 &= checkResult
+		CheckGreater(object.state, SAVESELECT_STATE_FLASHOPTION)
+		temp0 |= checkResult
+		CheckNotEqual(object.currentSelection, arrayPos0)
+		temp0 |= checkResult
+		if temp0 == true
+			object.alpha = 128
+			CheckEqual(arrayPos0, 0)
+			temp0 = checkResult
+			temp1 = object.optionCount
+			temp1--
+			CheckEqual(arrayPos0, temp1)
+			temp0 |= checkResult
+			if temp0 == true
+				EditFrame(4, -35, 0, 70, 66, 1, 58)
 			end if
-		end if
-		arrayPos0--
 
-		arrayPos1 = arrayPos0			// Get the save
-		arrayPos1 *= 8				// Get the character of that save
-		arrayPos1 += 4				// Get the stage of that save
-		if saveRAM[arrayPos1] == 0
-			temp1 -= 18
-
-			temp0 += 16
-			temp1 += 20
-			DrawRect(temp0, temp1, 37, 20, 0xAD, 0xAD, 0xAD, 0xFF)
-			temp0 -= 16
-			temp1 -= 20
-
-			arrayPos0++
 			if object.currentSelection == arrayPos0
-				if object.arrowFlash < 16
-					temp0 += 33
-					temp1 += 30
-					DrawSpriteScreenXY(17, temp0, temp1)			// Blue Arrow
-					temp1 += 34
-					temp1 += 28
+				temp2 = 24
 
-					DrawSpriteScreenFX(17, FX_ROTATE, temp0, temp1)		// Blue Arrow
-					temp0 -= 33
-					temp1 -= 34
-					temp1 -= 30
-					temp1 -= 28
+				temp5 = temp2
+				temp5 <<= 16
+				temp0 = temp2
+				temp0 <<= 8
+
+				temp5 += temp0
+				temp5 += temp2
+
+				if object.deleteMode == true
+					temp5 = 0x200000
+					object.alpha = 192
 				end if
-			end if
-			arrayPos0--
-		end if
 
-		arrayPos2 = arrayPos0			// Get the save
-		arrayPos2 *= 8				// Get the character of that save
-
-		temp2 = saveRAM[arrayPos2]
-		if saveRAM[arrayPos1] == 0
-			arrayPos0++
-			switch arrayPos0
-			case SAVESEL_SAVE1
-				temp2 = object.save1Char
-				break
-
-			case SAVESEL_SAVE2
-				temp2 = object.save2Char
-				break
-
-			case SAVESEL_SAVE3
-				temp2 = object.save3Char
-				break
-
-			case SAVESEL_SAVE4
-				temp2 = object.save4Char
-				break
-				
-			end switch
-			arrayPos0--
-		else
-			temp1 -= 16
-		end if
-		temp2 += 8
-		DrawSpriteScreenXY(temp2, temp0, temp1)						// Character portrait
-		if saveRAM[arrayPos1] == 0
-			temp1 += 18
-		else
-			temp1 += 16
-		end if
-
-		temp2 = saveRAM[arrayPos1]				// Get the stage the save is at
-		temp2--							// Offset it by -1 (Makes up for NEW SAVE taking up stage slot 0)
-		temp2 /= 3						// Divide it by 3 so one zone icon sprite covers three stages
-		temp2 += 20						// Offset it to where the zone icon spriteframes are
-
-		if saveRAM[arrayPos1] == 0				// Is this save unused?
-			temp2 = 19					// Force the icon to the NEW SAVE Icon
-		end if
-
-		if saveRAM[arrayPos1] >= 20				// Has the player completed the game?
-			temp2 = 28					// Force the icon to the COMPLETE Icon
-		end if
-
-		if saveRAM[arrayPos1] >= 80 				// Is the save is on a special stage?
-			temp2 = 27					// Force the icon to the SPECIAL STAGE Icon
-		end if
-
-		if temp2 >= 20
-			if temp2 <= 27
-				LoadSpriteSheet("LevelSelect/Icons.gif")
-				SetActivePalette(1, 0, screen.ysize)
-			end if
-		end if
-
-		DrawSpriteScreenXY(temp2, temp0, temp1)						// Zone Icon
-
-		LoadSpriteSheet("Menu/SaveSelect.gif")
-		SetActivePalette(0, 0, screen.ysize)
-
-		temp2 = saveRAM[arrayPos1]				// Get the stage the save is at
-		temp2--							// Offset it by -1 (Makes up for NEW SAVE taking up stage slot 0)
-		temp2 /= 3						// Divide it by 3 so one zone name sprite covers three stages
-		temp2 += 30						// Offset it to where the zone name spriteframes are
-
-		if saveRAM[arrayPos1] == 0				// Is this save unused?
-			temp2 = 29					// Force the icon to the NEW SAVE Name
-		end if
-
-		if saveRAM[arrayPos1] >= 20				// Has the player completed the game?
-			temp2 = 38					// Force the icon to the COMPLETE Name
-		end if
-
-		if saveRAM[arrayPos1] >= 80 				// Is the save is on a special stage?
-			temp2 = 37					// Force the icon to the SPECIAL STAGE Name
-		end if
-
-		DrawSpriteScreenXY(temp2, temp0, temp1)						// Zone Name
-
-		if saveRAM[arrayPos1] > 0
-			temp1++
-			// Act Number
-			CheckLower(saveRAM[arrayPos1], 19)
-			temp2 = checkResult
-			CheckGreater(saveRAM[arrayPos1], 79)
-			temp2 |= checkResult
-			if temp2 == true
-				if saveRAM[arrayPos1] >= 80
-					// Special Stage - Do the process for loading special stage numbers
-					arrayPos1 += 2			// Get the special stage of that save
-					temp2 = saveRAM[arrayPos1]	// Get the special stage the save is at
-					temp3 = 6
-					temp3 += saveRAM[258]
-					temp2 %= temp3			// Prevent the act number from going over the Chaos Emerald count
-					arrayPos1 -= 2			// Get the special stage of that save
-				else
-					// Regular Stage - Do the process for loading act numbers
-					temp2 = saveRAM[arrayPos1]	// Get the stage the save is at
-					temp2--				// Offset it by -1 (Makes up for NEW SAVE taking up stage slot 0)
-					temp2 %= 3			// Prevent the act number from going over 3
-				end if
-				temp2 += 39				// Offset it to where the act number spriteframes are
-
-				DrawSpriteScreenXY(temp2, temp0, temp1)				// Act Number
+				SetPaletteEntry(0, 1, temp5)
 			end if
 
-			temp1 -= 3
-			switch saveRAM[arrayPos2]
-			case PLAYER_SONIC_A
-			case PLAYER_SONIC_TAILS_A
-				temp2 = 46
-				break
+			Sin(temp2, temp7)
+			temp2 /= 128
 
-			case PLAYER_TAILS_A
-				temp2 = 47
-				break
+			temp0 = arrayPos0
+			temp0--
+			temp0 *= 100
+			temp0 += screen.xcenter
+			temp1 = object.xpos
+			temp1 >>= 16
+			temp0 -= temp1
 
-			case PLAYER_KNUCKLES_A
-			case PLAYER_KNUCKLES_TAILS_A
-				temp2 = 48
-				break
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp6
+			temp1 /= 2
+			FlipSign(temp1)
+			temp1 += temp2
+			temp1 += 73
 
-#platform: USE_ORIGINS
-			case PLAYER_AMY_A
-			case PLAYER_AMY_TAILS_A
-				temp2 = 49
-				break
-#endplatform
-			end switch
-
-			if saveRAM[arrayPos1] > 0
-				DrawSpriteScreenXY(temp2, temp0, temp1)				// Character life icon
-			end if
-
-			LoadSpriteSheet("Global/Display.gif")
-
-			DrawSpriteScreenXY(50, temp0, temp1)					// White small x icon
-
-			arrayPos2 = arrayPos0				// Get the save
-			arrayPos2 *= 8					// Get the character of that save
-			arrayPos2++					// Get the lives of that save
-			DrawNumbers(51, temp0, temp1, saveRAM[arrayPos2], 2, 8, true)		// Lives Counter
-
-			LoadSpriteSheet("Menu/SaveSelect.gif")
-
-			arrayPos1 = arrayPos0			// Get the save
-			arrayPos1 *= 8				// Get the character of that save
-			arrayPos1 += 5				// Get the emerald count of that save
-
-			// With 7 Emeralds, the third emeralds's color changes
-			if saveRAM[258] == false
-				EditFrame(63, 5, 74, 8, 8, 192, 121) 	// Pink Emerald
+			GetTableValue(temp2, arrayPos0, SaveSelect_ShakeOffsets)
+			temp2 >>= 16
+			temp2 /= 2
+			GetBit(temp3, temp2, 0)
+			if temp3 == 0
+				temp1 -= temp2
 			else
-				EditFrame(63, 5, 74, 8, 8, 201, 121) 	// Purple Emerald
+				temp1 += temp2
 			end if
 
-			if saveRAM[258] == true
-				temp0 -= 2
+			arrayPos3 = arrayPos0
+			arrayPos3 += 128
+			GetTableValue(temp2, arrayPos3, SaveSelect_ShakeOffsets)
+			temp2 >>= 16
+			temp2 /= 2
+			GetBit(temp3, temp2, 0)
+			if temp3 == 0
+				temp0 -= temp2
+			else
+				temp0 += temp2
 			end if
 
-			temp2 = saveRAM[258]
-			temp2 += 6
-			arrayPos2 = 0
-			while arrayPos2 < temp2
-				// Chaos Emeralds
-				DrawSpriteScreenXY(68, temp0, temp1)				// Emerald Container
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
+			temp2 -= 80
 
-				switch arrayPos2
-				case 0				// One Chaos Emerald
-					temp3 = 0x1
+			if temp1 < 200
+				DrawSpriteScreenFX(4, FX_INK, temp0, temp1)	// Option Slab
+				object.alpha = 128
+
+				SetPaletteEntry(0, 1, 0x000000)
+
+				temp2 = arrayPos0
+				temp3 = object.optionCount
+				temp3--
+				if arrayPos0 == temp3
+					temp2 = 9
+				end if
+				temp2 += 5
+				if object.currentSelection == arrayPos0
+					if object.deleteMode == false
+						SetPaletteEntry(0, 6, 0xE0E000)
+						SetPaletteEntry(0, 7, 0xE0C000)
+					else
+						SetPaletteEntry(0, 6, 0xE08000)
+						SetPaletteEntry(0, 7, 0xE06020)
+					end if
+				end if
+				DrawSpriteScreenXY(temp2, temp0, temp1)	// Option Slab
+				SetPaletteEntry(0, 6, 0xE0E0E0)
+				SetPaletteEntry(0, 7, 0xA0A0A0)
+
+				switch arrayPos0
+				case SAVESELECT_NOSAVE
+					temp1 -= 15
+
+					if object.currentSelection == SAVESELECT_NOSAVE
+						if object.arrowFlash < 32
+							temp1 += 20
+							DrawSpriteScreenXY(19, temp0, temp1)			// Blue Arrow
+							temp1 += 65
+
+							DrawSpriteScreenFX(19, FX_FLIP, temp0, temp1)		// Blue Arrow
+							temp1 -= 85
+						end if
+					end if
+
+					temp2 = object.nSaveChar
+
+					// Look at the slot functions to draw the appropriate character
+					GetTableValue(object.type, temp2, ModTables_SaveTypesTable)
+					GetTableValue(temp4, temp2, ModTables_SaveSelectPlayers)
+					CallFunction(temp4)
+
+					// Proceed as normal
+					object.type = TypeName[Save Select]
+
+					temp1 += 15
 					break
 
-				case 1				// Two Chaos Emeralds
-					temp3 = 0x3
+				default
+					arrayPos1 = arrayPos0			// Get the save
+					arrayPos1--
+					arrayPos1 <<= 3				// Get the character of that save
+					arrayPos1 += 4				// Get the stage of that save
+					if arrayPos0 > SAVESELECT_SAVE4
+						arrayPos1 += 300
+					end if
+
+					if saveRAM[arrayPos1] == 0
+						if object.currentSelection == arrayPos0
+							if object.arrowFlash < 32
+								temp1 += 20
+								DrawSpriteScreenXY(19, temp0, temp1)			// Blue Arrow
+								temp1 += 65
+
+								DrawSpriteScreenFX(19, FX_FLIP, temp0, temp1)		// Blue Arrow
+								temp1 -= 85
+							end if
+						end if
+					end if
+
+					arrayPos2 = arrayPos0			// Get the save
+					arrayPos2--
+					arrayPos2 *= 8				// Get the character of that save
+					if arrayPos0 > SAVESELECT_SAVE4
+						arrayPos2 += 300
+					end if
+
+					temp2 = saveRAM[arrayPos2]
+					if saveRAM[arrayPos1] == 0
+						temp3 = arrayPos0
+						temp3 += 8
+						GetObjectValue(temp2, temp3, object.entityPos)
+					end if
+
+					if temp2 < 0
+						temp2 = 0
+					end if
+
+					// Look at the slot functions to draw the appropriate character
+					GetTableValue(object.type, temp2, ModTables_SaveTypesTable)
+					GetTableValue(temp4, temp2, ModTables_SaveSelectPlayers)
+					CallFunction(temp4)
+
+					// Proceed as normal
+					object.type = TypeName[Save Select]
+
+					temp0 -= 34
+					temp1 += 8
+
+					DrawSpriteScreenXY(45, temp0, temp1)						// Zone Icon Outline
+
+					temp2 = saveRAM[arrayPos1]				// Get the stage the save is at
+					temp2--							// Offset it by -1 (Makes up for NEW SAVE taking up stage slot 0)
+					temp2 /= 3						// Divide it by 3 so one zone icon sprite covers three stages
+					temp2 += 36						// Offset it to where the zone icon spriteframes are
+
+					if saveRAM[arrayPos1] == 0				// Is this save unused?
+						temp2 = 35					// Force the icon to the NEW SAVE Icon
+					end if
+
+					if saveRAM[arrayPos1] >= 20				// Has the player completed the game?
+						temp2 = 44					// Force the icon to the COMPLETE Icon
+					end if
+
+					if saveRAM[arrayPos1] >= 80 				// Is the save is on a special stage?
+						temp2 = 43					// Force the icon to the SPECIAL STAGE Icon
+					end if
+
+					if temp2 >= 36
+						if temp2 <= 43
+							LoadSpriteSheet("LevelSelect/Icons.gif")
+							SetActivePalette(1, 0, screen.ysize)
+						end if
+					end if
+
+					DrawSpriteScreenXY(temp2, temp0, temp1)						// Zone Icon
+
+					LoadSpriteSheet("Menu/SaveSelect.gif")
+					SetActivePalette(0, 0, screen.ysize)
+
+					temp2 = saveRAM[arrayPos1]				// Get the stage the save is at
+					temp2--							// Offset it by -1 (Makes up for NEW SAVE taking up stage slot 0)
+					temp2 /= 3						// Divide it by 3 so one zone name sprite covers three stages
+					temp2 += 47						// Offset it to where the zone name spriteframes are
+
+					if saveRAM[arrayPos1] == 0				// Is this save unused?
+						temp2 = 46					// Force the icon to the NEW SAVE Name
+					end if
+
+					if saveRAM[arrayPos1] >= 20				// Has the player completed the game?
+						temp2 = 55					// Force the icon to the COMPLETE Name
+					end if
+
+					if saveRAM[arrayPos1] >= 80 				// Is the save is on a special stage?
+						temp2 = 54					// Force the icon to the SPECIAL STAGE Name
+					end if
+
+					DrawSpriteScreenXY(temp2, temp0, temp1)						// Zone Name
+
+					if saveRAM[arrayPos1] > 0
+						temp1++
+						// Act Number
+						CheckLower(saveRAM[arrayPos1], 19)
+						temp2 = checkResult
+						CheckGreater(saveRAM[arrayPos1], 79)
+						temp2 |= checkResult
+						if temp2 == true
+							if saveRAM[arrayPos1] >= 80
+								// Special Stage - Do the process for loading special stage numbers
+								arrayPos1 += 2			// Get the special stage of that save
+								temp2 = saveRAM[arrayPos1]	// Get the special stage the save is at
+								temp3 = 6
+								temp3 += saveRAM[258]
+								temp2 %= temp3			// Prevent the act number from going over the Chaos Emerald count
+								arrayPos1 -= 2			// Get the special stage of that save
+							else
+								// Regular Stage - Do the process for loading act numbers
+								temp2 = saveRAM[arrayPos1]	// Get the stage the save is at
+								temp2--				// Offset it by -1 (Makes up for NEW SAVE taking up stage slot 0)
+								temp2 %= 3			// Prevent the act number from going over 3
+							end if
+							temp2 += 56				// Offset it to where the act number spriteframes are
+
+							DrawSpriteScreenXY(temp2, temp0, temp1)				// Act Number
+						end if
+
+						temp0 += 34
+						temp1 -= 8
+
+						temp0 -= 33
+						temp1 += 66
+
+						// Look at the slot functions to draw the appropriate life icon
+						GetTableValue(object.type, saveRAM[arrayPos2], ModTables_SaveTypesTable)
+						GetTableValue(temp4, saveRAM[arrayPos2], ModTables_SaveSelectLives)
+						CallFunction(temp4)
+
+						// Proceed as normal
+						object.type = TypeName[Save Select]
+
+						LoadSpriteSheet("Global/Display.gif")
+
+						DrawSpriteScreenXY(24, temp0, temp1)					// White small x icon
+
+						arrayPos2 = arrayPos0				// Get the save
+						arrayPos2--
+						arrayPos2 *= 8					// Get the character of that save
+						arrayPos2++					// Get the lives of that save
+						if arrayPos0 > SAVESELECT_SAVE4
+							arrayPos2 += 300
+						end if
+						temp2 = saveRAM[arrayPos2]
+						if temp2 > 99
+							temp2 = 99
+						end if
+						DrawNumbers(25, temp0, temp1, temp2, 2, 8, true)		// Lives Counter
+
+						LoadSpriteSheet("Menu/SaveSelect.gif")
+						temp0 += 33
+						temp1 -= 66
+
+						if saveRAM[258] == false	// 7 Emerald option
+							DrawSpriteScreenXY(63, temp0, temp1)
+							EditFrame(67, -4, 16, 8, 8, 90, 133) 	// Pink Emerald
+						else
+							DrawSpriteScreenXY(64, temp0, temp1)
+							EditFrame(67, -4, 16, 8, 8, 99, 133) 	// Purple Emerald
+						end if
+
+						arrayPos2 = arrayPos0			// Get the save
+						arrayPos2--
+						arrayPos2 *= 8				// Get the character of that save
+						arrayPos2 += 5				// Get the emerald count of that save
+						switch saveRAM[arrayPos2]
+						case 0x7F	// 7 Emeralds
+							if saveRAM[258] == false	// 7 Emerald option
+								// Do nothing, 6 emerald option should obviously never show the 7th emerald
+							else
+								temp0 += 26
+								temp1 += 8
+								DrawSpriteScreenXY(71, temp0, temp1)
+								temp0 -= 26
+								temp1 -= 8
+							end if
+							// [Fallthrough]
+
+						case 0x3F	// 6 Emeralds
+							if saveRAM[258] == false	// 7 Emerald option
+								temp0 += 22
+								temp1 += 8
+								DrawSpriteScreenXY(70, temp0, temp1)
+								temp0 -= 22
+								temp1 -= 8
+							else
+								temp0 += 18
+								temp1 += 2
+								DrawSpriteScreenXY(70, temp0, temp1)
+								temp0 -= 18
+								temp1 -= 2
+							end if
+							// [Fallthrough]
+
+						case 0x1F	// 5 Emeralds
+							if saveRAM[258] == false	// 7 Emerald option
+								temp0 += 14
+								temp1 += 2
+								DrawSpriteScreenXY(69, temp0, temp1)
+								temp0 -= 14
+								temp1 -= 2
+							else
+								temp0 += 9
+								DrawSpriteScreenXY(69, temp0, temp1)
+								temp0 -= 9
+							end if
+							// [Fallthrough]
+
+						case 0xF	// 4 Emeralds
+							if saveRAM[258] == false	// 7 Emerald option
+								temp0 += 5
+								DrawSpriteScreenXY(68, temp0, temp1)
+								temp0 -= 5
+							else
+								temp1--
+								DrawSpriteScreenXY(68, temp0, temp1)
+								temp1++
+							end if
+							// [Fallthrough]
+
+						case 0x7	// 3 Emeralds
+							if saveRAM[258] == false	// 7 Emerald option
+								temp0 -= 4
+								DrawSpriteScreenXY(67, temp0, temp1)
+								temp0 += 4
+							else
+								temp0 -= 9
+								DrawSpriteScreenXY(67, temp0, temp1)
+								temp0 += 9
+							end if
+							// [Fallthrough]
+
+						case 0x3	// 2 Emeralds
+							if saveRAM[258] == false	// 7 Emerald option
+								temp0 -= 13
+								temp1 += 2
+								DrawSpriteScreenXY(66, temp0, temp1)
+								temp0 += 13
+								temp1 -= 2
+							else
+								temp0 -= 18
+								temp1 += 2
+								DrawSpriteScreenXY(66, temp0, temp1)
+								temp0 += 18
+								temp1 -= 2
+							end if
+							// [Fallthrough]
+
+						case 0x1	// 1 Emerald
+							if saveRAM[258] == false	// 7 Emerald option
+								temp0 -= 21
+								temp1 += 8
+								DrawSpriteScreenXY(65, temp0, temp1)
+								temp0 += 21
+								temp1 -= 8
+							else
+								temp0 -= 26
+								temp1 += 8
+								DrawSpriteScreenXY(65, temp0, temp1)
+								temp0 += 26
+								temp1 -= 8
+							end if
+							break
+
+						end switch
+					end if
 					break
 
-				case 2				// Three Chaos Emeralds
-					temp3 = 0x7
-					break
+				case SAVESELECT_DELETE
+					if object.state < SAVESELECT_STATE_ASKDELETE
+						if object.deleteMode == true
+							object.eggAniTimer++
+							object.eggAniTimer %= 32
+						else
+							object.eggAniTimer = 0
+						end if
+						object.eggFrame = object.eggAniTimer
+						object.eggFrame /= 16
+						object.eggFrame += 72
+					else
+						object.eggFrame = 74
+						if object.state == SAVESELECT_STATE_DELETING
+							object.eggAniTimer++
+							if object.eggAniTimer >= 3
+								object.eggFrame++
+							end if
+							
+							if object.eggAniTimer >= 26
+								object.eggFrame++
+							end if
+							
+							if object.timer >= 32
+								object.eggFrame = 74
 
-				case 3				// Four Chaos Emeralds
-					temp3 = 0xF
-					break
+								if object.eggAniTimer >= 37
+									object.eggFrame++
+								end if
+								
+								if object.eggAniTimer >= 50
+									object.eggFrame++
+								end if
+							end if
+						end if
+					end if
 
-				case 4				// Five Chaos Emeralds
-					temp3 = 0x1F
-					break
+					if object.state == MENUS_STATE_NONE
+						object.eggFrame = 72
+					end if
 
-				case 5				// Six Chaos Emeralds
-					temp3 = 0x3F
-					break
-
-				case 6				// Seven Chaos Emeralds
-					temp3 = 0x7F
-					break
+					temp2 = object.eggPos.x
+					temp2 += object.eggShake.x
+					temp2 >>= 16
+					temp0 += temp2
 					
+					if object.state == SAVESELECT_STATE_DELETING
+						if object.timer > 4
+							temp1 = object.ypos
+							temp1 >>= 16
+							temp1 -= temp6
+							temp1 /= 2
+							FlipSign(temp1)
+							temp1 += 73
+
+
+							temp7 = object.angle
+							arrayPos3 = 0
+							while arrayPos3 <= object.currentSelection
+								Sin(temp2, temp7)
+								temp2 /= 128
+
+								temp7 += 128
+								arrayPos3++
+							loop
+
+							temp1 += temp2
+						end If
+					end if
+
+					temp2 = object.eggPos.y
+					temp2 >>= 16
+					temp1 += temp2
+
+					DrawSpriteScreenXY(object.eggFrame, temp0, temp1)
+					break
+
 				end switch
-
-				if saveRAM[arrayPos1] >= temp3
-					arrayPos2 += 61
-					DrawSpriteScreenXY(arrayPos2, temp0, temp1)		// Blue Emerald
-					arrayPos2 -= 61
-				end if
-
-				if saveRAM[258] == false
-					temp0 += 10
-				else
-					temp0 += 9
-				end if
-				arrayPos2++
-			loop
-
-			if saveRAM[258] == false
-				temp0 -= 60
-			else
-				temp0 -= 61
-			end if
-			temp1 += 2
-		end if
-
-		if object.state == SAVESEL_DELETING
-			arrayPos0++
-			if object.currentSelection == arrayPos0
-				DrawSpriteScreenXY(70, temp0, temp1)				// Delete Save Box
-
-				if object.deleteSel == false
-					DrawSpriteScreenXY(71, temp0, temp1)			// Delete Save Box Bottom
-				end if
-
-				if object.flashTimer < 6
-					DrawSpriteScreenXY(16, temp0, temp1)			// Save Box Outline
-				end if
 			end if
 
-			arrayPos0--
+			SetPaletteEntry(0, 1, 0x000000)
 		end if
 
-		arrayPos0++
-		if object.currentSelection == arrayPos0
-			DrawSpriteScreenXY(79, temp0, temp1)					// Selected Save Header
-		else
-			DrawSpriteScreenXY(80, temp0, temp1)					// Save Header
+		if arrayPos0 == 0
+			EditFrame(4, -35, 0, 70, 139, 1, 58)
 		end if
 
-		arrayPos0 += 3
-		DrawSpriteScreenXY(arrayPos0, temp0, temp1)					// "SAVE [num]"
-		arrayPos0 -= 4
-
-		if screen.xsize > 384
-			temp3 = screen.xsize
-			temp3 /= 96
-			temp2 = screen.xsize
-			temp2 /= 6
-			temp2 += temp3
-			temp0 += temp2
-		else
-			if screen.xsize > 320
-				temp0 += 80
-			else
-				temp0 += 70
-			end if
-		end if
+		temp7 += 128
 		arrayPos0++
 	loop
 
-	if object.propertyValue == 0
-		if object.state >= SAVESEL_SLIDEIN
-			DrawRect(0, 0, object.spikesPos.x, screen.ysize, 0x20, 0x60, 0xC0, 0xFF)
 
-			arrayPos0 = object.spikesPos.y
-			arrayPos0 /= 2
-			arrayPos0 -= 78
-			temp0 = screen.ysize
-			temp0 += 78
-			while arrayPos0 <= temp0
-				DrawSpriteScreenXY(0, object.spikesPos.x, arrayPos0)		// Spikes
-				arrayPos0 += 78
-			loop
-		end if
+	temp2 = screen.ycenter
+	temp2 /= 2
+	temp2 += screen.ysize
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp2
+	FlipSign(temp1)
+	temp1 /= 3
+	temp1 += 33
+	if temp1 <= 64
+		DrawSpriteScreenXY(1, screen.xcenter, temp1)	// "SAVE SELECT"
+
+		SetActivePalette(7, 0, screen.ysize)
+		LoadSpriteSheet("Menu/Buttons.gif")
+
+		temp1 += 4
+		DrawSpriteScreenXY(77, 12, temp1)		// [B] Back
+		DrawSpriteScreenXY(78, 12, temp1)
+
+		temp0 = screen.xsize
+		temp0 -= 12
+		DrawSpriteScreenXY(79, temp0, temp1)	// [A] Confirm
+		DrawSpriteScreenXY(80, temp0, temp1)
+
+		SetActivePalette(0, 0, screen.ysize)
 	end if
 
-	object.inkEffect = INK_ALPHA
+	LoadSpriteSheet("Menu/SaveSelect.gif")
 
-	temp0 = 28
-	if engine.deviceType == STANDARD
-		temp0 = -64
-	end if
+	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= screen.xsize
+	arrayPos0 /= 2
 
-	DrawSpriteScreenFX(72, FX_INK, temp0, 151)
+	object.direction = FLIP_Y
 
-	if keyDown[0].up == true
-		DrawSpriteScreenFX(73, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].down == true
-		DrawSpriteScreenFX(74, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].left == true
-		DrawSpriteScreenFX(75, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].right == true
-		DrawSpriteScreenFX(76, FX_INK, temp0, 151)
-	end if
+	temp0 = object.xpos
+	temp0 /= 2
+	temp0 >>= 16
+	arrayPos0 -= temp0
 
 	temp0 = screen.xsize
-	temp0 -= 64
+	temp0 += 78
+	while arrayPos0 <= temp0
+		if object.state > SAVESELECT_STATE_INIT
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
 
-	if engine.deviceType == STANDARD
-		temp0 = -64
-	end if
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp3 = object.spikeOffset
+			temp3 >>= 16
+			temp1 += temp3
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
 
-	DrawSpriteScreenFX(77, FX_INK, temp0, 151)
+			temp3 = arrayPos0
+			temp3 -= 10
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp1 /= 8
+			temp2 = object.bottomSpikePos.y
+			temp2 >>= 16
+			temp1 += temp2
+			temp1 += screen.ysize
+			temp2 = object.spikeOffset
+			temp2 >>= 16
+			temp1 -= temp2
+			DrawSpriteScreenXY(0, temp3, temp1)		// Bottom Spikes
+		end if
+		arrayPos0 += 20
+	loop
 
-	if keyDown[0].buttonA == true
-		DrawSpriteScreenFX(78, FX_INK, temp0, 151)
+	DrawRect(0, temp1, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 255)
+
+	temp1 = object[0].ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 += screen.ysize
+	temp2 = object.spikeOffset
+	temp2 >>= 16
+	temp2 += 64
+	DrawRect(0, temp1, screen.xsize, temp2, 0xE0, 0xE0, 0x00, 255)
+
+	if object.fade > 2
+		SetScreenFade(0, 0, 0, object.fade)
 	end if
 end event
 
@@ -1228,135 +1947,126 @@ end event
 event ObjectStartup
 	LoadSpriteSheet("Menu/SaveSelect.gif")
 	
-	SpriteFrame(0, 0, 34, 78, 1, 1)			// #0  - Spikes
-	SpriteFrame(-91, 0, 182, 26, 99, 1)		// #1  - "SAVE SELECT"
+	SpriteFrame(0, -26, 20, 26, 1, 1)			// #0  - Spike
+	SpriteFrame(-94, 0, 188, 56, 22, 1)			// #1  - "SAVE SELECT"
 
-	SpriteFrame(0, 0, 68, 60, 36, 28)		// #2  - No Save Box
-	SpriteFrame(0, 0, 68, 132, 105, 28)		// #3  - Save Box
+	SpriteFrame(-22, 5, 44, 7, 59, 232)			// #2 - filler
+	SpriteFrame(-24, 5, 48, 7, 59, 240)			// #3 - filler
 
-	SpriteFrame(12, -10, 45, 8, 174, 89)		// #4  - "SAVE 1"
-	SpriteFrame(12, -10, 45, 8, 174, 97)		// #5  - "SAVE 2"
-	SpriteFrame(12, -10, 45, 8, 174, 105)		// #6  - "SAVE 3"
-	SpriteFrame(12, -10, 45, 8, 174, 113)		// #7  - "SAVE 4"
+	SpriteFrame(-35, 0, 70, 139, 1, 58)			// #4  - Option Slab
 
-	SpriteFrame(22, 41, 24, 40, 384, 1)		// #8  - Sonic portrait
-	SpriteFrame(14, 41, 32, 40, 409, 1)		// #9  - Tails portrait
-	SpriteFrame(20, 41, 27, 40, 442, 1)		// #10 - Knuckles portrait
-	SpriteFrame(12, 41, 44, 40, 384, 42)		// #11 - Sonic & Tails portrait
-	SpriteFrame(12, 41, 44, 40, 429, 42)		// #12 - Knuckles & Tails portrait
+	SpriteFrame(-28, 5, 57, 7, 1, 200)			// #5  - "NO SAVE"
+	SpriteFrame(-22, 5, 44, 7, 1, 208)			// #6  - "SAVE 1"
+	SpriteFrame(-22, 5, 44, 7, 1, 216)			// #7  - "SAVE 2"
+	SpriteFrame(-22, 5, 44, 7, 1, 224)			// #8  - "SAVE 3"
+	SpriteFrame(-22, 5, 44, 7, 1, 232)			// #9  - "SAVE 4"
+	SpriteFrame(-22, 5, 44, 7, 1, 232)			// #10 - "SAVE 5"
+	SpriteFrame(-22, 5, 44, 7, 1, 232)			// #11 - "SAVE 6"
+	SpriteFrame(-22, 5, 44, 7, 1, 232)			// #12 - "SAVE 7"
+	SpriteFrame(-22, 5, 44, 7, 1, 232)			// #13 - "SAVE 8"
+	SpriteFrame(-24, 5, 48, 7, 1, 240)			// #14 - "DELETE"
 
-	SpriteFrame(22, 41, 24, 40, 470, 1)		// #13 - Amy portrait
-	SpriteFrame(12, 41, 44, 40, 384, 83)		// #14 - Amy & Tails portrait
+	SpriteFrame(-12, 32, 24, 40, 72, 58)		// #15 - Sonic
+	SpriteFrame(-18, 32, 36, 40, 97, 58)		// #16 - Tails
+	SpriteFrame(-16, 32, 32, 40, 134, 58)		// #17 - Knuckles
+	SpriteFrame(-12, 32, 24, 40, 167, 58)		// #18 - Amy
 
-	SpriteFrame(0, 0, 68, 60, 174, 28)		// #15 - No Save Box Outline
-	SpriteFrame(0, 0, 68, 132, 243, 28)		// #16 - Save Box Outline
+	SpriteFrame(-6, -7, 13, 14, 140, 99)		// #19 - Red Arrow
 
-	SpriteFrame(-8, -8, 16, 16, 312, 45)		// #17 - Blue Arrow
+	SpriteFrame(11, 9, 16, 16, 72, 99)			// #20 - Sonic life icon
+	SpriteFrame(11, 9, 16, 16, 89, 99)			// #21 - Tails life icon
+	SpriteFrame(11, 9, 16, 16, 106, 99)			// #22 - Knuckles life icon
+	SpriteFrame(11, 9, 16, 16, 123, 99)			// #23 - Amy life icon
 
-	SpriteFrame(0, 0, 62, 26, 36, 1)		// #18 - B button + "BACK"
+	SpriteFrame(31, 15, 6, 6, 19, 98) 			// #24 - White small x icon
 
-	SpriteFrame(18, 90, 32, 24, 329, 45)		// #19 - NEW SAVE Icon
-	SpriteFrame(18, 90, 32, 24, 1, 85)		// #20 - GHZ Icon
-	SpriteFrame(18, 90, 32, 24, 34, 85)		// #21 - MZ Icon
-	SpriteFrame(18, 90, 32, 24, 67, 85)		// #22 - SYZ Icon
-	SpriteFrame(18, 90, 32, 24, 100, 85)		// #23 - LZ Icon
-	SpriteFrame(18, 90, 32, 24, 133, 85)		// #24 - SLZ Icon
-	SpriteFrame(18, 90, 32, 24, 166, 85)		// #25 - SBZ Icon
-	SpriteFrame(18, 90, 32, 24, 199, 85)		// #26 - FZ Icon
-	SpriteFrame(18, 90, 32, 24, 180, 60)		// #27 - SS Icon
-	SpriteFrame(18, 90, 32, 24, 329, 70)		// #28 - COMPLETE Icon
+	SpriteFrame(49, 12, 8, 11, 1, 50) 			// #25 - Number 0
+	SpriteFrame(49, 12, 8, 11, 10, 50)	 		// #26 - Number 1
+	SpriteFrame(49, 12, 8, 11, 19, 50)	 		// #27 - Number 2
+	SpriteFrame(49, 12, 8, 11, 28, 50)	 		// #28 - Number 3
+	SpriteFrame(49, 12, 8, 11, 1, 62) 			// #29 - Number 4
+	SpriteFrame(49, 12, 8, 11, 10, 62) 			// #30 - Number 5
+	SpriteFrame(49, 12, 8, 11, 19, 62) 			// #31 - Number 6
+	SpriteFrame(49, 12, 8, 11, 28, 62)	 		// #32 - Number 7
+	SpriteFrame(49, 12, 8, 11, 1, 74) 			// #33 - Number 8
+	SpriteFrame(49, 12, 8, 11, 10, 74)	 		// #34 - Number 9
 
-	SpriteFrame(22, 118, 24, 7, 332, 17)		// #29 - NEW SAVE Text
-	SpriteFrame(16, 118, 24, 7, 282, 1)		// #30 - GHZ Text
-	SpriteFrame(16, 118, 24, 7, 282, 9)		// #31 - MZ Text
-	SpriteFrame(16, 118, 24, 7, 282, 17)		// #32 - SYZ Text
-	SpriteFrame(16, 118, 24, 7, 307, 1)		// #33 - LZ Text
-	SpriteFrame(16, 118, 24, 7, 307, 9)		// #34 - SLZ Text
-	SpriteFrame(16, 118, 24, 7, 307, 17)		// #35 - SBZ Text
-	SpriteFrame(27, 118, 24, 7, 332, 1)		// #36 - FZ Text
-	SpriteFrame(16, 118, 24, 7, 332, 9)		// #37 - SS Text
-	SpriteFrame(15, 118, 38, 7, 312, 95)		// #38 - COMPLETE Text
+	SpriteFrame(18, 90, 32, 24, 72, 175)		// #35 - NEW SAVE Icon
+	SpriteFrame(18, 90, 32, 24, 1, 85)			// #36 - GHZ Icon
+	SpriteFrame(18, 90, 32, 24, 34, 85)			// #37 - MZ Icon
+	SpriteFrame(18, 90, 32, 24, 67, 85)			// #38 - SYZ Icon
+	SpriteFrame(18, 90, 32, 24, 100, 85)		// #39 - LZ Icon
+	SpriteFrame(18, 90, 32, 24, 133, 85)		// #40 - SLZ Icon
+	SpriteFrame(18, 90, 32, 24, 166, 85)		// #41 - SBZ Icon
+	SpriteFrame(18, 90, 32, 24, 199, 85)		// #42 - FZ Icon
+	SpriteFrame(18, 90, 32, 24, 180, 60)		// #43 - SS Icon
+	SpriteFrame(18, 90, 32, 24, 105, 175)		// #44 - COMPLETE Icon
+	SpriteFrame(17, 89, 34, 26, 138, 183)		// #45 - Zone Icon Outline
 
-	SpriteFrame(44, 117, 8, 7, 357, 1)		// #39 - Small Number 1
-	SpriteFrame(44, 117, 8, 7, 357, 9)		// #40 - Small Number 2
-	SpriteFrame(44, 117, 8, 7, 357, 17)		// #41 - Small Number 3
-	SpriteFrame(44, 117, 8, 7, 366, 1)		// #42 - Small Number 4
-	SpriteFrame(44, 117, 8, 7, 366, 9)		// #43 - Small Number 5
-	SpriteFrame(44, 117, 8, 7, 366, 17)		// #44 - Small Number 6
-	SpriteFrame(44, 117, 8, 7, 375, 1)		// #45 - Small Number 7
+	SpriteFrame(22, 118, 24, 7, 122, 167)		// #46 - NEW SAVE Text
+	SpriteFrame(16, 118, 24, 7, 72, 151)		// #47 - GHZ Text
+	SpriteFrame(16, 118, 24, 7, 72, 159)		// #48 - MZ Text
+	SpriteFrame(16, 118, 24, 7, 72, 167)		// #49 - SYZ Text
+	SpriteFrame(16, 118, 24, 7, 97, 151)		// #50 - LZ Text
+	SpriteFrame(16, 118, 24, 7, 97, 159)		// #51 - SLZ Text
+	SpriteFrame(16, 118, 24, 7, 97, 167)		// #52 - SBZ Text
+	SpriteFrame(27, 118, 24, 7, 122, 151)		// #53 - FZ Text
+	SpriteFrame(16, 118, 24, 7, 122, 159)		// #54 - SS Text
+	SpriteFrame(15, 118, 38, 7, 138, 175)		// #55 - COMPLETE Text
 
-	SpriteFrame(11, 9, 16, 16, 312, 28)		// #46 - Sonic life icon
-	SpriteFrame(11, 9, 16, 16, 329, 28)		// #47 - Tails life icon
-	SpriteFrame(11, 9, 16, 16, 346, 28)		// #48 - Knuckles life icon
-	SpriteFrame(11, 9, 16, 16, 363, 28)		// #49 - Amy life icon
+	SpriteFrame(44, 117, 8, 7, 147, 151)		// #56 - Small Number 1
+	SpriteFrame(44, 117, 8, 7, 147, 159)		// #57 - Small Number 2
+	SpriteFrame(44, 117, 8, 7, 147, 167)		// #58 - Small Number 3
+	SpriteFrame(44, 117, 8, 7, 156, 151)		// #59 - Small Number 4
+	SpriteFrame(44, 117, 8, 7, 156, 159)		// #60 - Small Number 5
+	SpriteFrame(44, 117, 8, 7, 156, 167)		// #61 - Small Number 6
+	SpriteFrame(44, 117, 8, 7, 165, 151)		// #62 - Small Number 7
 
-	SpriteFrame(31, 15, 6, 6, 19, 98) 		// #50 - White small x icon
+	SpriteFrame(-25, 16, 51, 16, 72, 116)		// #63 - 6 Emerald Arc
+	SpriteFrame(-30, 15, 60, 17, 124, 116)		// #64 - 7 Emerald Arc
 
-	SpriteFrame(49, 12, 8, 11, 1, 50) 		// #51 - Number 0
-	SpriteFrame(49, 12, 8, 11, 10, 50) 		// #52 - Number 1
-	SpriteFrame(49, 12, 8, 11, 19, 50) 		// #53 - Number 2
-	SpriteFrame(49, 12, 8, 11, 28, 50) 		// #54 - Number 3
-	SpriteFrame(49, 12, 8, 11, 1, 62) 		// #55 - Number 4
-	SpriteFrame(49, 12, 8, 11, 10, 62) 		// #56 - Number 5
-	SpriteFrame(49, 12, 8, 11, 19, 62) 		// #57 - Number 6
-	SpriteFrame(49, 12, 8, 11, 28, 62) 		// #58 - Number 7
-	SpriteFrame(49, 12, 8, 11, 1, 74) 		// #59 - Number 8
-	SpriteFrame(49, 12, 8, 11, 10, 74) 		// #60 - Number 9
+	SpriteFrame(-4, 16, 8, 8, 72, 133) 			// #65 - Blue Emerald
+	SpriteFrame(-4, 16, 8, 8, 81, 133) 			// #66 - Yellow Emerald
 
-	SpriteFrame(5, 74, 8, 8, 174, 121) 		// #61 - Blue Emerald
-	SpriteFrame(5, 74, 8, 8, 183, 121) 		// #62 - Yellow Emerald
-
-	// With 7 Emeralds, the third emeralds's color changes
+	// With 7 Emeralds, the third emerald's color changes
 	if saveRAM[258] == false
-		SpriteFrame(5, 74, 8, 8, 192, 121) 	// #63 - Pink Emerald
+		SpriteFrame(-4, 16, 8, 8, 90, 133) 		// #67 - Pink Emerald
 	else
-		SpriteFrame(5, 74, 8, 8, 201, 121) 	// #63 - Purple Emerald
+		SpriteFrame(-4, 16, 8, 8, 99, 133) 		// #67 - Purple Emerald
 	end if
 
-	SpriteFrame(5, 74, 8, 8, 174, 130) 		// #64 - Green Emerald
-	SpriteFrame(5, 74, 8, 8, 183, 130) 		// #65 - Red Emerald
-	SpriteFrame(5, 74, 8, 8, 192, 130) 		// #66 - Grey Emerald
-	SpriteFrame(5, 74, 8, 8, 201, 130) 		// #67 - Cyan Emerald
-
-	SpriteFrame(5, 74, 8, 8, 179, 139) 		// #68 - Emerald Container
-
-	SpriteFrame(-83, 0, 78, 26, 26, 89)		// #69 - X button + "DELETE"
-
-	SpriteFrame(0, 0, 68, 132, 36, 116)		// #70 - Delete Save Box
-	SpriteFrame(0, 84, 68, 48, 105, 200)		// #71 - Delete Save Box Bottom
-
-	SpriteFrame(0, 0, 58, 58, 312, 124)		// #72 - D-Pad
-	SpriteFrame(20, 0, 18, 18, 332, 183)		// #73 - Lit Up Button
-	SpriteFrame(20, 40, 18, 18, 332, 223)		// #74 - Lit Down Button
-	SpriteFrame(0, 20, 18, 18, 312, 203)		// #75 - Lit Left Button
-	SpriteFrame(40, 20, 18, 18, 352, 203)		// #76 - Lit Right Button
-
-	SpriteFrame(0, 17, 24, 24, 371, 124)		// #77 - A Button
-	SpriteFrame(0, 17, 24, 24, 371, 149)		// #78 - Lit A Button
-
-	SpriteFrame(0, -14, 68, 16, 243, 161)		// #79 - Selected Save Header
-	SpriteFrame(0, -14, 68, 16, 243, 178)		// #80 - Save Header
-
-	SpriteFrame(0, 44, 68, 16, 174, 72)		// #81 - Select No Save Header
-
-	SetPaletteEntry(0, 74, 0x202020)
-
-	LoadPalette("ZoneIcon_Pal.act", 1, 0, 0, 256)
-end event
-
-
-// ========================
-// Editor Events
-// ========================
-
-event RSDKDraw
-	DrawSprite(0)
-end event
-
-
-event RSDKLoad
-	LoadSpriteSheet("Global/Items.gif")
-	SpriteFrame(-24, -24, 48, 48, 207, 1)
+	SpriteFrame(-4, 16, 8, 8, 72, 142) 			// #68 - Green Emerald
+	SpriteFrame(-4, 16, 8, 8, 81, 142) 			// #69 - Red Emerald
+	SpriteFrame(-4, 16, 8, 8, 90, 142) 			// #70 - Grey Emerald
+	SpriteFrame(-4, 16, 8, 8, 99, 142) 			// #71 - Cyan Emerald
 	
-	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+	SpriteFrame(-20, 12, 38, 51, 211, 1)		// #72 - Eggman Laughing 1
+	SpriteFrame(-20, 13, 38, 50, 211, 53)		// #73 - Eggman Laughing 2
+	
+	SpriteFrame(-26, 24, 52, 39, 197, 104)		// #74 - Eggman Crouch
+	SpriteFrame(-18, 24, 44, 62, 177, 144)		// #75 - Eggman Jump 1
+	SpriteFrame(-20, 24, 48, 42, 59, 200)		// #76 - Eggman Jump 2
+
+	SpriteFrame(0, 0, 20, 20, 22, 1)			// #77 - [B]
+	SpriteFrame(23, 7, 32, 7, 85, 9)			// #78 - "BACK"
+	SpriteFrame(-20, 0, 20, 20, 1, 1)			// #79 - [A]
+	SpriteFrame(-79, 7, 56, 7, 85, 1)			// #80 - "CONFIRM"
+
+	options.gameMode = MODE_NOSAVE
+	options.stageSelectFlag = false
+	stage.debugMode = false
+
+	object.playerCount += PLAYER_AMY_TAILS_A
+
+	// Fill the table with dummy placeholders
+	temp0 = 0
+	while temp0 < 256
+		GetTableValue(checkResult, temp0, ModTables_SaveTypesTable)
+		if checkResult < TypeName[Pause Menu]
+			SetTableValue(TypeName[Save Select], temp0, ModTables_SaveTypesTable)
+			SetTableValue(SaveSelect_RegChar, temp0, ModTables_SaveSelectPlayers)
+			SetTableValue(SaveSelect_RegLife, temp0, ModTables_SaveSelectLives)
+		end if
+		temp0++
+	loop
 end event

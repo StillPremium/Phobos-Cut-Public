@@ -14,6 +14,7 @@ private alias object.value4  : player.drownLevel
 private alias object.value17 : object.currentSelection
 private alias object.value18 : player.currentPlane
 
+
 // ========================
 // Function Declarations
 // ========================
@@ -21,12 +22,16 @@ private alias object.value18 : player.currentPlane
 reserve function DebugMode_SpawnBlank
 reserve function DebugMode_DrawBlank
 
+
 // ========================
 // Static Values
 // ========================
 
+
 public value DebugMode_ObjCount = 0
+public value DebugMode_Subtype = 0
 private value DebugMode_ExitTimer = 0
+
 
 // ========================
 // Tables
@@ -60,7 +65,6 @@ end function
 
 event ObjectUpdate
 	if DebugMode_ExitTimer == 0
-#platform: USE_STANDALONE
 		if options.touchControls == true
 			CheckTouchRect(0, 96, screen.xcenter, screen.ysize)
 			if checkResult > -1
@@ -76,39 +80,39 @@ event ObjectUpdate
 
 				switch temp2
 				case 0
-					keyDown[0].right = true
+					keyDown[1].right = true
 					break
 
 				case 1
-					keyDown[0].right = true
-					keyDown[0].down = true
+					keyDown[1].right = true
+					keyDown[1].down = true
 					break
 
 				case 2
-					keyDown[0].down = true
+					keyDown[1].down = true
 					break
 
 				case 3
-					keyDown[0].down = true
-					keyDown[0].left = true
+					keyDown[1].down = true
+					keyDown[1].left = true
 					break
 
 				case 4
-					keyDown[0].left = true
+					keyDown[1].left = true
 					break
 
 				case 5
-					keyDown[0].left = true
-					keyDown[0].up = true
+					keyDown[1].left = true
+					keyDown[1].up = true
 					break
 
 				case 6
-					keyDown[0].up = true
+					keyDown[1].up = true
 					break
 
 				case 7
-					keyDown[0].up = true
-					keyDown[0].right = true
+					keyDown[1].up = true
+					keyDown[1].right = true
 					break
 				end switch
 			end if
@@ -149,11 +153,11 @@ event ObjectUpdate
 					break
 
 				case 0
-					keyDown[0].buttonC = true
+					keyDown[1].buttonC = true
 					if touchJump == 0
-						keyPress[0].buttonC |= keyDown[0].buttonC
+						keyPress[1].buttonC |= keyDown[1].buttonC
 					end if
-					touchJump = keyDown[0].buttonC
+					touchJump = keyDown[1].buttonC
 					break
 				end switch
 			end if
@@ -197,15 +201,19 @@ event ObjectUpdate
 				else
 					if object[SLOT_PAUSEMENU].type != TypeName[Pause Menu]
 						// Pause the game
-						PlaySfx(SfxName[Menu Back], false)
-						StopSfx(SfxName[Flying])
-						StopSfx(SfxName[Jump])
+						arrayPos0 = 0
+						while arrayPos0 < 400
+							StopSfx(arrayPos0)
+							arrayPos0++
+						loop
+						PlaySfx(SfxName[Kshink], false)
 						PauseMusic()
 
 						engine.state = 1
 						stage.state = STAGE_FROZEN
 						ResetObjectEntity(SLOT_PAUSEMENU, TypeName[Pause Menu], 0, 0, 0)
 						object[SLOT_PAUSEMENU].priority = PRIORITY_ALWAYS
+						object[SLOT_PAUSEMENU].drawOrder = 6
 					end if
 				end if
 			end if
@@ -214,32 +222,32 @@ event ObjectUpdate
 
 		CheckTouchRect(0, 0, 112, 56)
 		if checkResult > -1
-			keyDown[0].buttonX = true
+			keyDown[1].buttonX = true
 		end if
 
 		if touchDebug == false
-			keyPress[0].buttonX |= keyDown[0].buttonX
+			keyPress[1].buttonX |= keyDown[1].buttonX
 		end if
 
-		touchDebug = keyDown[0].buttonX
+		touchDebug = keyDown[1].buttonX
 
 		temp0 = false
-		if keyDown[0].left == true
+		if keyDown[1].left == true
 			object.xpos -= object.yvel
 			temp0 = true
 		end if
 
-		if keyDown[0].right == true
+		if keyDown[1].right == true
 			object.xpos += object.yvel
 			temp0 = true
 		end if
 
-		if keyDown[0].up == true
+		if keyDown[1].up == true
 			object.ypos -= object.yvel
 			temp0 = true
 		end if
 
-		if keyDown[0].down == true
+		if keyDown[1].down == true
 			object.ypos += object.yvel
 			temp0 = true
 		end if
@@ -252,76 +260,13 @@ event ObjectUpdate
 		else
 			object.yvel = 0
 		end if
-#endplatform
-
-#platform: USE_ORIGINS
-		if keyPress[1].start == true
-			if options.stageSelectFlag == true
-				// Start going to level select
-				StopMusic()
-				DebugMode_ExitTimer = 8
-				object.priority = PRIORITY_ALWAYS
-				options.touchControls = false
-				stage.state = STAGE_FROZEN
-			else
-				if object[SLOT_PAUSEMENU].type != TypeName[Pause Menu]
-					// Pause the game
-					PlaySfx(SfxName[Menu Back], false)
-					StopSfx(SfxName[Flying])
-					StopSfx(SfxName[Jump])
-					PauseMusic()
-
-					engine.state = 1
-					stage.state = STAGE_FROZEN
-					ResetObjectEntity(SLOT_PAUSEMENU, TypeName[Pause Menu], 0, 0, 0)
-					object[SLOT_PAUSEMENU].priority = PRIORITY_ALWAYS
-				end if
-			end if
-		end if
-		
-		temp0 = keyDown[1].left
-		temp0 |= keyDown[1].right
-		temp0 |= keyDown[1].up
-		temp0 |= keyDown[1].down
-		if temp0 != false
-			object.yvel += 0xC00
-			if object.yvel > 0x100000
-				object.yvel = 0x100000
-			end if
-		else
-			object.yvel = 0
-		end if
-		object.xvel = object.yvel
-		
-		temp0 = false
-		if keyDown[1].left == true
-			object.xpos -= object.yvel
-			temp0 = 1
-		end if
-		if keyDown[1].right == true
-			object.xpos += object.yvel
-			temp0 = 1
-		end if
-		if keyDown[1].up == true
-			object.ypos -= object.yvel
-			temp0 = 1
-		end if
-		if keyDown[1].down == true
-			object.ypos += object.yvel
-			temp0 = 1
-		end if
-#endplatform
 
 		player.drownTimer = 0
 		player.drownLevel = 0
 
-		if keyPress[0].buttonX == true
+		if keyPress[1].buttonX == true
 			// Exit debug mode
-			if stage.playerListPos == PLAYER_TAILS_A
-				object.type = TypeName[Tails Object]
-			else
-				object.type = TypeName[Player Object]
-			end if
+			object.type = TypeName[Player Object]
 			object.speed = 0
 			object.xvel = 0
 			object.yvel = 0
@@ -336,53 +281,24 @@ event ObjectUpdate
 			object.tileCollisions = true
 			object.visible = true
 		else
-			CheckCurrentStageFolder("Zone04")
-			if checkResult == false
-				temp0 = 13
-			else
-				temp0 = 14
-			end if
-			if keyPress[0].buttonA == true
-				if object.currentSelection >= 1
-					if object.currentSelection <= temp0
-						object.currentSelection = temp0
-					end if
-				end if
+			if keyPress[1].buttonA == true
 				object.currentSelection++
 				if object.currentSelection >= DebugMode_ObjCount
 					object.currentSelection = 0
 				end if
+				DebugMode_Subtype = 0
 			end if
 
-			if keyPress[0].buttonB == true
-				if object.currentSelection >= 1
-					if object.currentSelection <= temp0
-						object.currentSelection++
-						if object.currentSelection > temp0
-							object.currentSelection = 1
-						end if
-					end if
-				end if
-#platform: USE_ORIGINS
-				// Skip the life/coin monitor (no farming coins!)
-				if object.currentSelection == 5
-					object.currentSelection++
-				end if
-#endplatform
-				if object.currentSelection >= DebugMode_ObjCount
-					object.currentSelection = 0
-				end if
+			if keyPress[1].buttonB == true
+				DebugMode_Subtype++
 			end if
 
-			if keyDown[0].buttonA == true
-				if keyPress[0].buttonC == true
+			if keyDown[1].buttonA == true
+				temp0 = keyPress[1].buttonC
+				temp0 |= keyPress[1].buttonY
+				if temp0 == true
 					// Go back one on the selection list
 					object.currentSelection--
-					if object.currentSelection >= 1
-						if object.currentSelection <= temp0
-							object.currentSelection = 1
-						end if
-					end if
 #platform: USE_ORIGINS
 					// Skip the life/coin monitor (no farming coins!)
 					if object.currentSelection == 5
@@ -392,9 +308,12 @@ event ObjectUpdate
 					if object.currentSelection < 0
 						object.currentSelection += DebugMode_ObjCount
 					end if
+					DebugMode_Subtype = 0
 				end if
 			else
-				if keyPress[0].buttonC == true
+				temp0 = keyPress[1].buttonC
+				temp0 |= keyPress[1].buttonY
+				if temp0 == true
 					// Spawn the object
 					GetTableValue(temp0, object.currentSelection, DebugMode_SpawnTable)
 					CallFunction(temp0)
@@ -403,8 +322,6 @@ event ObjectUpdate
 			end if
 		end if
 	else
-		// This goes unused in Origins because you can't pause in Debug Mode!!!
-		
 		options.touchControls = false
 
 		DebugMode_ExitTimer += 8

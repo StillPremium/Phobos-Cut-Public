@@ -11,6 +11,8 @@
 
 private alias object.value0 : object.timer
 
+private alias -1 : DRAWORDER_PLAYER
+
 private alias 0 : INVINCIBILITY_SPAWNER
 private alias 1 : INVINCIBILITY_SPARKLES
 
@@ -24,7 +26,7 @@ private alias object.value18 : player.sortedDrawOrder
 
 event ObjectUpdate
 	if object.state == INVINCIBILITY_SPAWNER
-		object.drawOrder = -1
+		object.drawOrder = DRAWORDER_PLAYER
 		
 		object.timer++
 		if object.timer > 3

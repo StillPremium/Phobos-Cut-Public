@@ -1,0 +1,736 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Pause Menu Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.value0  : object.timer
+private alias object.value1  : object.fade
+private alias object.value2  : object.currentSelection
+private alias object.value3  : object.flashTimer
+private alias object.value4  : object.spikesPos.x
+private alias object.value5  : object.spikesPos.y
+private alias object.value6  : object.optionCount
+private alias object.value7  : object.checkerOffset
+
+private alias object.value8  : object.ovalPos.x
+private alias object.value9  : object.resumePos.x
+private alias object.value10 : object.restartPos.x
+private alias object.value11 : object.settingsPos.x
+private alias object.value12 : object.exitPos.x
+private alias object.value13 : object.devMenuPos.x
+
+private alias object.value14 : object.buttonDisparity
+private alias object.value15 : object.heldLastFrame
+
+// States
+private alias 0 : PAUSE_STATE_INIT
+private alias 1 : PAUSE_STATE_CONTROLS
+private alias 2 : PAUSE_STATE_FLASHOPTION
+private alias 3 : PAUSE_STATE_CASEDEPENDENT
+private alias 4 : PAUSE_STATE_HANDLESETTINGS
+
+// Options
+private alias 0 : PAUSE_RESUME
+private alias 1 : PAUSE_RESTART
+private alias 2 : PAUSE_SETTINGS
+private alias 3 : PAUSE_EXIT
+private alias 4 : PAUSE_DEVMENU
+
+// Gamemodes
+private alias 0 : MODE_NOSAVE
+private alias 1 : MODE_SAVEGAME
+private alias 2 : MODE_TIMEATTACK
+
+// Object slots
+private alias 12 : SLOT_PAUSEMENU
+
+// Player aliases
+private alias object.propertyValue : player.character
+private alias object.animation : player.animation
+
+
+// ========================
+// Tables
+// ========================
+
+private table PauseMenu_SelectionOffsets[256]
+
+
+// ========================
+// Events
+// ========================
+
+event ObjectUpdate
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos5 = checkResult
+
+	arrayPos1 = 0
+	while arrayPos1 < 256
+		if object.currentSelection == arrayPos1
+			temp0 = 0x30000
+			GetTableValue(temp2, arrayPos1, PauseMenu_SelectionOffsets)
+			temp0 -= temp2
+			temp0 /= 4
+
+			temp2 += temp0
+			SetTableValue(temp2, arrayPos1, PauseMenu_SelectionOffsets)
+		else
+			temp0 = 0x00000
+			GetTableValue(temp2, arrayPos1, PauseMenu_SelectionOffsets)
+			temp0 -= temp2
+			temp0 /= 4
+
+			temp2 += temp0
+			SetTableValue(temp2, arrayPos1, PauseMenu_SelectionOffsets)
+		end if
+
+		arrayPos1++
+	loop
+
+	switch object.state
+	case PAUSE_STATE_INIT
+		if object.propertyValue == 0
+			object.spikesPos.y = 32
+			object.ovalPos.x = -160
+			object.resumePos.x = -128
+			object.restartPos.x = -128
+			object.settingsPos.x = -128
+			object.exitPos.x = -128
+			object.devMenuPos.x = -128
+
+			object.spikesPos.y <<= 16
+			object.ovalPos.x <<= 16
+			object.resumePos.x <<= 16
+			object.restartPos.x <<= 16
+			object.settingsPos.x <<= 16
+			object.exitPos.x <<= 16
+			object.devMenuPos.x <<= 16
+		else
+			object.fade = 128
+			object.currentSelection = PAUSE_SETTINGS
+
+			object.spikesPos.y = screen.ycenter
+			object.spikesPos.y -= 21
+			FlipSign(object.spikesPos.y)
+			object.spikesPos.y <<= 16
+		end if
+
+		CheckEqual(options.devMenuFlag, true)
+		temp0 = checkResult
+		CheckEqual(engine.standalone, true)
+		temp0 &= checkResult
+		object.optionCount = PAUSE_EXIT
+		object.optionCount += temp0
+		object.optionCount++
+
+		temp0 *= 7
+		object.buttonDisparity = 27
+		object.buttonDisparity -= temp0
+
+		engine.state = 1
+		stage.state = STAGE_FROZEN
+		object.state++
+
+		StopSfx(SfxName[Flying])
+		StopSfx(SfxName[Tired])
+		break
+
+	case PAUSE_STATE_CONTROLS
+		temp0 = 128
+		temp0 -= object.fade
+		temp0 /= 8
+		object.fade += temp0
+
+		temp0 = 0
+		temp0 -= object.spikesPos.y
+		temp0 /= 8
+		object.spikesPos.y += temp0
+
+		temp0 = object.spikesPos.y
+		Abs(temp0)
+		if temp0 < 0x800
+			object.spikesPos.y = 0
+		end if
+
+		// Move Header
+		temp0 = 0
+		temp0 -= object.ovalPos.x
+		temp0 /= 6
+		object.ovalPos.x += temp0
+
+		temp0 = object.ovalPos.x
+		Abs(temp0)
+		if temp0 < 0x8000
+			object.ovalPos.x = 0
+		end if
+
+		// Move Options
+		arrayPos0 = 0
+		while arrayPos0 <= PAUSE_DEVMENU
+			temp2 = arrayPos0
+			temp2 += 9
+			GetObjectValue(temp1, temp2, object.entityPos)
+
+			temp3 = arrayPos0
+			temp3 *= 2
+			temp3 += 9
+
+			temp0 = 0
+			temp0 -= temp1
+			temp0 /= temp3
+			temp1 += temp0
+
+			temp0 = temp1
+			Abs(temp0)
+			if temp0 < 0x8000
+				temp1 = 0
+			end if
+			
+			SetObjectValue(temp1, temp2, object.entityPos)
+
+			arrayPos0++
+		loop
+
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		arrayPos0 = checkResult
+
+		if object.resumePos.x > -0x280000
+			temp3 = screen.xsize
+			temp3 -= 96
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 34)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonB = true
+			end If
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 83)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonA = true
+			end If
+
+			temp0 = 99
+			arrayPos1 = 0
+			while arrayPos1 < object.optionCount
+				temp2 = temp0
+				temp2 += 20
+
+				CheckGreater(touchscreen[0].xpos, 0)
+				temp3 = checkResult
+				CheckLower(touchscreen[0].xpos, 128)
+				temp3 &= checkResult
+				CheckGreater(touchscreen[0].ypos, temp0)
+				temp3 &= checkResult
+				CheckLower(touchscreen[0].ypos, temp2)
+				temp3 &= checkResult
+				if temp3 == true
+					if arrayPos0 > -1
+						object.currentSelection = arrayPos1
+					else
+						CheckEqual(arrayPos0, -1)
+						temp3 = checkResult
+						CheckNotEqual(object.heldLastFrame, arrayPos0)
+						temp3 &= checkResult
+						if temp3 == true
+							keyPress[0].start = true
+						end if
+					end if
+				end if
+
+				arrayPos1++
+				temp0 += 20
+			loop
+
+			if keyPress[0].up == true
+				object.currentSelection--
+				if object.currentSelection < PAUSE_RESUME
+					object.currentSelection = object.optionCount
+					object.currentSelection--
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].down == true
+				object.currentSelection++
+				object.currentSelection %= object.optionCount
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			temp0 = keyPress[0].start
+			temp0 |= keyPress[0].buttonA
+			if temp0 == true
+				object.state++
+				PlaySfx(SfxName[Beep 4], false)
+			end if
+
+			if keyPress[0].buttonB == true
+				object.state = PAUSE_STATE_CASEDEPENDENT
+				object.currentSelection = PAUSE_RESUME
+				PlaySfx(SfxName[Kshink], false)
+			end if
+		end if
+
+		engine.state = 1
+		stage.state = STAGE_FROZEN
+		break
+
+	case PAUSE_STATE_FLASHOPTION
+		object.flashTimer += 3
+		object.flashTimer %= 16
+		engine.state = 1
+		stage.state = STAGE_FROZEN
+
+		temp0 = 0
+		temp0 -= object.spikesPos.y
+		temp0 /= 8
+		object.spikesPos.y += temp0
+
+		temp0 = object.spikesPos.y
+		Abs(temp0)
+		if temp0 < 0x800
+			object.spikesPos.y = 0
+		end if
+
+		// Move Header
+		temp0 = 0
+		temp0 -= object.ovalPos.x
+		temp0 /= 8
+		object.ovalPos.x += temp0
+
+		temp0 = object.ovalPos.x
+		Abs(temp0)
+		if temp0 < 0x8000
+			object.ovalPos.x = 0
+		end if
+
+		// Move Options
+		arrayPos0 = 0
+		while arrayPos0 <= PAUSE_DEVMENU
+			temp2 = arrayPos0
+			temp2 += 9
+			GetObjectValue(temp1, temp2, object.entityPos)
+
+			temp3 = arrayPos0
+			temp3 *= 2
+			temp3 += 12
+
+			temp0 = 0
+			temp0 -= temp1
+			temp0 /= temp3
+			temp1 += temp0
+
+			temp0 = temp1
+			Abs(temp0)
+			if temp0 < 0x8000
+				temp1 = 0
+			end if
+			
+			SetObjectValue(temp1, temp2, object.entityPos)
+
+			arrayPos0++
+		loop
+
+		object.timer++
+		if object.timer >= 24
+			object.state++
+			object.timer = 0
+			object.flashTimer = 0
+		end if
+		break
+
+	case PAUSE_STATE_CASEDEPENDENT
+		engine.state = 1
+		stage.state = STAGE_FROZEN
+		
+		switch object.currentSelection
+		case PAUSE_RESUME
+			// Resume Tails' flying sound if we've just unpaused
+			if object.ovalPos.x == 0
+				foreach(GROUP_PLAYERS, currentPlayer, ACTIVE_ENTITIES)
+					if player[currentPlayer].character == PLAYER_TAILS_A
+						CheckEqual(player[currentPlayer].animation, ANI_FLYING)
+						temp0 = checkResult
+						CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_UP)
+						temp0 |= checkResult
+						CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_DOWN)
+						temp0 |= checkResult
+						if temp0 == true
+							PlaySfx(SfxName[Flying], true)
+						else
+							CheckEqual(player[currentPlayer].animation, ANI_FLYINGTIRED)
+							temp0 = checkResult
+							CheckEqual(player[currentPlayer].animation, ANI_FLY_LIFT_TIRED)
+							temp0 |= checkResult
+							if temp0 == true
+								PlaySfx(SfxName[Tired], true)
+							end if
+						end if
+					end if
+				next
+			end if
+
+			temp0 = 0
+			temp0 -= object.fade
+			temp0 /= 8
+			object.fade += temp0
+
+			temp0 = 32
+			temp0 <<= 16
+			temp0 -= object.spikesPos.y
+			temp0 /= 8
+			object.spikesPos.y += temp0
+
+			temp0 = object.spikesPos.y
+			Abs(temp0)
+			if temp0 < 0x800
+				object.spikesPos.y = 0
+			end if
+
+			// Move Header
+			temp0 = -160
+			temp0 <<= 16
+			temp0 -= object.ovalPos.x
+			temp0 /= 6
+			object.ovalPos.x += temp0
+
+			temp0 = object.ovalPos.x
+			Abs(temp0)
+			if temp0 < 0x8000
+				object.ovalPos.x = 0
+			end if
+
+			// Move Options
+			arrayPos0 = 0
+			while arrayPos0 <= PAUSE_DEVMENU
+				temp2 = arrayPos0
+				temp2 += 9
+				GetObjectValue(temp1, temp2, object.entityPos)
+
+				temp3 = arrayPos0
+				temp3 *= 2
+				temp3 += 9
+
+				temp0 = -128
+				temp0 <<= 16
+				temp0 -= temp1
+				temp0 /= temp3
+				temp1 += temp0
+
+				temp0 = temp1
+				Abs(temp0)
+				if temp0 < 0x8000
+					temp1 = 0
+				end if
+				
+				SetObjectValue(temp1, temp2, object.entityPos)
+
+				arrayPos0++
+			loop
+
+			temp0 = -100
+			temp0 <<= 16
+			if object.devMenuPos.x <= temp0
+				ResetObjectEntity(object.entityPos, TypeName[Blank Object], 0, 0, 0)
+			end if
+
+			engine.state = 1
+			stage.state = STAGE_RUNNING
+
+			ResumeMusic()
+			break
+
+		case PAUSE_RESTART
+			object.timer += 8
+			if object.timer >= 256
+				LoadStage()
+			end if
+
+			SetScreenFade(0, 0, 0, object.timer)
+			break
+
+		case PAUSE_SETTINGS
+			object.timer += 8
+			if object.timer >= 256
+				ResetObjectEntity(SLOT_PAUSEMENU, TypeName[Pause Options], 0, 0, 0)
+				object[SLOT_PAUSEMENU].priority = PRIORITY_ALWAYS
+				object[SLOT_PAUSEMENU].drawOrder = 6
+				object[SLOT_PAUSEMENU].ypos = screen.ycenter
+				object[SLOT_PAUSEMENU].ypos /= 2
+				object[SLOT_PAUSEMENU].ypos += screen.ysize
+				object[SLOT_PAUSEMENU].ypos <<= 16
+
+				SetScreenFade(0xE0, 0xE0, 0x00, 255)
+			end if
+
+			temp0 = object.timer
+			temp0 *= object.timer
+			temp0 /= 512
+			FlipSign(temp0)
+			temp0 <<= 16
+			object.spikesPos.y = temp0
+
+			temp0 = screen.ycenter
+			temp0 -= 21
+			FlipSign(temp0)
+			temp0 <<= 16
+			if object.spikesPos.y < temp0
+				object.spikesPos.y = temp0
+			end if
+			break
+
+		case PAUSE_EXIT
+			object.timer += 8
+			if object.timer >= 256
+				stage.lastMenu = 1
+				if options.gameMode == MODE_TIMEATTACK
+					timeAttack.result = 1000000
+
+					timeAttack.zone = stage.listPos
+					timeAttack.zone /= 3
+
+					CheckCurrentStageFolder("Special")
+					if checkResult == true
+						timeAttack.zone = 7
+					end if
+
+					timeAttack.act = stage.listPos
+
+					if checkResult == false
+						timeAttack.act %= 3
+					end if
+
+					stage.lastMenu = 2
+				end if
+
+				stage.activeList = PRESENTATION_STAGE
+				stage.listPos = 6
+				LoadStage()
+			end if
+
+			temp0 = object.timer
+			temp0 *= object.timer
+			temp0 /= 512
+			FlipSign(temp0)
+			temp0 <<= 16
+			object.spikesPos.y = temp0
+
+			temp0 = screen.ycenter
+			temp0 -= 21
+			FlipSign(temp0)
+			temp0 <<= 16
+			if object.spikesPos.y < temp0
+				object.spikesPos.y = temp0
+			end if
+			break
+
+		case PAUSE_DEVMENU
+			object.timer += 8
+			if object.timer >= 256
+				engine.state = RESET_GAME
+			end if
+
+			SetScreenFade(0, 0, 0, object.timer)
+			break
+			
+		end switch
+		break
+		
+	end switch
+
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
+
+	object.angle += 2
+	object.angle &= 511
+
+	object.checkerOffset++
+	object.checkerOffset %= 240
+	
+	object.heldLastFrame = arrayPos5
+end event
+
+
+event ObjectDraw
+	SetActivePalette(0, 0, screen.ysize)
+
+	object.drawOrder = 6
+
+	temp7 = object.angle
+
+	LoadSpriteSheet("Menu/Background.gif")
+
+	// Checkboard
+	object.inkEffect = INK_ADD
+	object.alpha = object.fade
+	object.alpha /= 0x4
+
+	arrayPos0 = object.checkerOffset
+	arrayPos0 /= 2
+	FlipSign(arrayPos0)
+	while arrayPos0 <= screen.xsize
+		arrayPos1 = object.checkerOffset
+		arrayPos1 /= 2
+		FlipSign(arrayPos1)
+		while arrayPos1 <= screen.ysize
+			DrawSpriteScreenFX(1, FX_INK, arrayPos0, arrayPos1)
+
+			arrayPos1 += 120
+		loop
+
+		arrayPos0 += 120
+	loop
+
+	if object.alpha > 8
+		DrawRect(0, 0, screen.xsize, screen.ysize, 0, 0, 0, object.fade)
+	end if
+
+	LoadSpriteSheet("Menu/Pause.gif")
+
+	SetPaletteEntry(0, 15, 0xE0E000)
+
+	arrayPos0 = 0
+	while arrayPos0 < object.optionCount
+		CheckEqual(object.currentSelection, arrayPos0)
+		temp0 = checkResult
+		if temp0 == true
+			SetPaletteEntry(0, 15, 0xE00000)
+		end if
+		CheckLower(object.flashTimer, 4)
+		temp0 &= checkResult
+		CheckNotEqual(object.currentSelection, arrayPos0)
+		temp0 |= checkResult
+		if temp0 == true
+			temp2 = arrayPos0
+			temp2 += 9
+			GetObjectValue(temp1, temp2, object.entityPos)
+
+			temp0 = temp1
+			temp0 >>= 16
+			temp0 += 35
+
+			GetTableValue(temp1, arrayPos0, PauseMenu_SelectionOffsets)
+			temp1 >>= 16
+			temp0 += temp1
+
+			Sin(temp1, temp7)
+			temp1 /= 192
+			temp0 += temp1
+
+			temp1 = object.buttonDisparity
+			temp1 *= arrayPos0
+			temp1 += 103
+			temp2 = arrayPos0
+			temp2 += 3
+			DrawSpriteScreenXY(temp2, temp0, temp1)
+		end if
+
+		SetPaletteEntry(0, 15, 0xE0E000)
+
+		temp7 += 64
+		arrayPos0++
+	loop
+
+
+	// Header
+	temp0 = object.ovalPos.x
+	temp0 >>= 16
+	temp0 += 33
+	DrawSpriteScreenXY(2, temp0, 37)
+
+	LoadSpriteSheet("Menu/Buttons.gif")
+	SetActivePalette(7, 0, screen.ysize)
+
+	temp0 = object.ovalPos.x
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 += screen.xsize
+	temp0 -= 12
+	temp0 -= 20
+	DrawSpriteScreenXY(8, temp0, 37)
+	DrawSpriteScreenXY(9, temp0, 37)
+	DrawSpriteScreenXY(10, temp0, 61)
+	DrawSpriteScreenXY(11, temp0, 61)
+
+	LoadSpriteSheet("Menu/Pause.gif")
+	SetActivePalette(0, 0, screen.ysize)
+
+	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= 200
+	arrayPos0 /= 2
+
+	object.direction = FLIP_Y
+
+	temp0 = screen.xsize
+	temp0 += 78
+	while arrayPos0 <= temp0
+		if object.state > PAUSE_STATE_INIT
+			temp1 = object.spikesPos.y
+			temp1 >>= 16
+			FlipSign(temp1)
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
+
+			temp3 = arrayPos0
+			temp3 -= 10
+			temp1 = object.spikesPos.y
+			temp1 >>= 16
+			temp1 += screen.ysize
+			DrawSpriteScreenXY(0, temp3, temp1)		// Bottom Spikes
+		end if
+		arrayPos0 += 20
+	loop
+
+	DrawRect(0, temp1, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 255)
+
+	temp2 = object.spikesPos.y
+	temp2 >>= 16
+	FlipSign(temp2)
+	DrawRect(0, 0, screen.xsize, temp2, 0xE0, 0xE0, 0x00, 255)
+end event
+
+
+event ObjectStartup
+	LoadSpriteSheet("Menu/Pause.gif")
+	
+	SpriteFrame(0, -26, 20, 26, 1, 1)		// #0  - Spike
+	SpriteFrame(0, 0, 120, 120, 258, 1)		// #1  - Checkerboard
+	SpriteFrame(0, 0, 96, 56, 22, 1)		// #2  - "PAUSE"
+	SpriteFrame(0, 0, 55, 16, 1, 58)		// #3  - "RESUME"
+	SpriteFrame(0, 0, 60, 16, 1, 75)		// #4  - "RESTART"
+	SpriteFrame(0, 0, 58, 16, 1, 92)		// #5  - "OPTIONS"
+	SpriteFrame(0, 0, 33, 16, 1, 109)		// #6  - "EXIT"
+	SpriteFrame(0, 0, 69, 16, 1, 126)		// #7  - "DEV MENU"
+	temp7 = saveRAM[261]
+	temp7 *= 21
+	temp7++
+	SpriteFrame(0, 0, 20, 20, 22, temp7)	// #8  - [B]
+	SpriteFrame(-35, 7, 32, 7, 85, 9)		// #9  - "BACK"
+	SpriteFrame(0, 0, 20, 20, 1, temp7)		// #10 - [A]
+	SpriteFrame(-59, 7, 56, 7, 85, 1)		// #11 - "CONFIRM"
+end event

@@ -96,6 +96,7 @@ event ObjectUpdate
 				stage.state = STAGE_RUNNING
 				SetScreenFade(0, 0, 0, 0)
 			else
+#endplatform
 				if credits.screen > 0
 					object.state = TITLECARD_CREDITSFADEIN
 					object.timer = 272
@@ -103,21 +104,14 @@ event ObjectUpdate
 					SetScreenFade(0, 0, 0, 0xFF)
 				else
 					object.state++
+					StopMusic()
 				end if
+#platform: USE_ORIGINS
 			end if
 		end if
 #endplatform
 
-#platform: USE_STANDALONE
-		if credits.screen > 0
-			object.state = TITLECARD_CREDITSFADEIN
-			object.timer = 272
-			stage.state = STAGE_RUNNING
-			SetScreenFade(0, 0, 0, 0xFF)
-		else
-			object.state++
-		end if
-#endplatform
+		stage.pauseEnabled = false
 		break
 
 	case TITLECARD_DELAY
@@ -186,6 +180,8 @@ event ObjectUpdate
 				currentPlayer++
 			loop
 			object.state++
+
+			SetPaletteEntry(1, 74, 0x202020)
 		end if
 		break
 
@@ -275,6 +271,8 @@ event ObjectUpdate
 		break
 
 	end switch
+
+	engine.state = 1
 end event
 
 

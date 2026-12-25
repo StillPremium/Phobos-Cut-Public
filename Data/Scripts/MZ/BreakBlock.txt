@@ -27,6 +27,9 @@ private alias object.value39 : player.hitboxBottom
 // Achievement Aliases
 private alias 3 : ACHIEVEMENT_BLOCKBUSTER
 
+// Reserved object slots
+private alias 13 : SLOT_ACHPOPUP
+
 
 // ========================
 // Function Declarations
@@ -180,7 +183,8 @@ event ObjectUpdate
 						player.score += 10000
 						if stage.debugMode == false
 							// Grant the "Block Buster" Achievement
-							CallNativeFunction2(SetAchievement, ACHIEVEMENT_BLOCKBUSTER, 100)
+							arrayPos0 = ACHIEVEMENT_BLOCKBUSTER
+							CallFunction(StageSetup_GiveAchievement)
 						end if
 						break
 

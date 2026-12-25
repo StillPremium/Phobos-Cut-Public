@@ -83,9 +83,6 @@ private alias object.value47 : player.targetLeaderPos.y
 // Draw Order Aliases
 private alias -1 : DRAWORDER_PLAYER
 
-// player.character Aliases
-private alias 1 : CHARACTER_TAILS
-
 // Reserved Object Slots
 private alias 0 : SLOT_PLAYER1
 private alias 1 : SLOT_PLAYER2
@@ -104,7 +101,6 @@ reserve function Player2_State_FlyToPlayer
 reserve function Player2_HandleSidekickRespawn
 reserve function Player2_ProcessUpdateP2
 reserve function Player2_Input_None
-reserve function Player2_Action_DblJumpTailsAI
 
 
 // ========================
@@ -135,21 +131,6 @@ public table Player2_leaderPosBufferY[16]
 
 public function Player2_Input_None
 	temp0 = 0
-end function
-
-
-public function Player2_Action_DblJumpTailsAI
-	CheckNotEqual(player.stateInputP2, Player2_Input_None)
-	temp0 = checkResult
-#platform: USE_ORIGINS
-	CheckNotEqual(player.stateInputP2, Player2_Input_GamepadAssist)
-	temp0 &= checkResult
-#endplatform
-	CheckNotEqual(player.up, true)
-	temp0 &= checkResult
-	if temp0 == false
-		CallFunction(Player_Action_DblJumpTails)
-	end if
 end function
 
 
@@ -257,9 +238,9 @@ end function
 
 
 public function Player2_Input_GamepadAssist
-#platform: USE_ORIGINS
 	IsInputSlotAssigned(2)
 	if checkResult == false
+		player.isSidekick = true
 		player.stateInputP2 = Player2_Input_AI_Follow
 		AssignInputSlotToDevice(2, -1)
 		return
@@ -275,19 +256,24 @@ public function Player2_Input_GamepadAssist
 	if temp0 == false
 		player.autoJumpTimer++
 		if player.autoJumpTimer >= 600
+			player.isSidekick = true
 			player.stateInputP2 = Player2_Input_AI_Follow
 			AssignInputSlotToDevice(2, -1)
 		end if
 	else
+		player.isSidekick = false
 		player.autoJumpTimer = 0
 	end if
-#endplatform
 end function
 
 
 public function Player2_Input_AI_Follow
 	CallFunction(Player2_GetDelayedInput)
-	if player[SLOT_PLAYER1].type == TypeName[Player Object]
+	CheckEqual(player[SLOT_PLAYER1].type, TypeName[Player Object])
+	temp0 = checkResult
+	CheckEqual(player[SLOT_PLAYER1].type, TypeName[Tails Object])
+	temp0 |= checkResult
+	if temp0 == true
 		temp0 = player.angle
 		temp0 += 16
 		temp0 &= 0xE0
@@ -473,8 +459,12 @@ end function
 public function Player2_State_FlyToPlayer
 	CallFunction(Player2_GetDelayedInput)
 	if player.gravityStrength == 0x3800
+		if player.animation != ANI_FLYING
+			PlaySfx(SfxName[Flying], true)
+		end if
 		player.animation = ANI_FLYING
 	else
+		StopSfx(SfxName[Flying])
 		player.animation = ANI_SWIMMING
 	end if
 
@@ -558,6 +548,7 @@ public function Player2_State_FlyToPlayer
 							Player2_stateRight = 0
 							Player2_stateJumpPress = 0
 							Player2_stateJumpHold = 0
+							StopSfx(SfxName[Flying])
 						end if
 					end if
 				end if
@@ -568,7 +559,11 @@ end function
 
 
 public function Player2_HandleSidekickRespawn
-	if player[SLOT_PLAYER1].type == TypeName[Player Object]
+	CheckEqual(player[SLOT_PLAYER1].type, TypeName[Player Object])
+	temp0 = checkResult
+	CheckEqual(player[SLOT_PLAYER1].type, TypeName[Tails Object])
+	temp0 |= checkResult
+	if temp0 == true
 		if player.outOfBounds == true
 			player.jumpInTimer++
 		else
@@ -665,7 +660,7 @@ public function Player2_ProcessUpdateP2
 	end if
 
 	if player.state != Player_State_Fly
-		if player.flightVelocity != 0
+		if player.state != Player2_State_FlyToPlayer
 			StopSfx(SfxName[Flying])
 			StopSfx(SfxName[Tired])
 			player.flightVelocity = 0
@@ -682,7 +677,9 @@ event ObjectUpdate
 	CallFunction(Player2_ProcessUpdateP2)
 	CallFunction(player.state)
 	ProcessAnimation()
-	CallFunction(TailsObject_ProcessTailSprite)
+	if player.character == PLAYER_TAILS_A
+		CallFunction(Player_ProcessTailSprite)
+	end if
 
 	if player.collisionDisabled == false
 		temp0 = player.prevGravity
@@ -723,160 +720,10 @@ event ObjectDraw
 		player.animationSpeed = 0
 	end if
 	
-	if player.tailAnim != player.animation
-		if player.animation > 4
-			player.tailFrame = 0
-		end if
-
-		if player.tailAnim > 4
-			player.tailFrame = 0
-		end if
-
-		player.tailAnim = player.animation
+	if player.character == PLAYER_TAILS_A
+		CallFunction(Player_DrawTailSprite)
 	end if
 	
-	// Draw the Tails part of Tails
-	switch player.tailAnim
-	case 0 // ANI_STOPPED
-		if player.frame == 0
-			temp0 = player.tailFrame
-			temp0 >>= 3
-			if player.visible == true
-				DrawSpriteFX(temp0, FX_FLIP, player.xpos, player.ypos)
-			end if
-		end if
-		break
-		
-	case 1 // ANI_WAITING
-	case 3 // ANI_LOOKINGUP
-	case 4 // ANI_LOOKINGDOWN
-	case 18 // ANI_FLAILING1
-	case 19 // ANI_FLAILING2
-	case 37 // ANI_CONTINUE_UP
-		temp0 = player.tailFrame
-		temp0 >>= 3
-		temp1 = player.ypos
-		if player.animation >= ANI_FLAILING1
-			if player.animation <= ANI_FLAILING2
-				temp1 -= 0x80000
-			end if
-		end if
-		if player.visible == true
-			DrawSpriteFX(temp0, FX_FLIP, player.xpos, temp1)
-		end if
-		break
-		
-	case 7 // ANI_SKIDDING
-	case 9 // ANI_SPINDASH
-		temp0 = player.tailFrame
-		temp0 >>= 2
-		temp0 += 11
-		if player.visible == true
-			DrawSpriteFX(temp0, FX_FLIP, player.xpos, player.ypos)
-		end if
-		break
-		
-	case 10 // ANI_JUMPING
-	case 43 // Unknown, this was probably "SSRoll" before it got moved to its own ani file
-		temp0 = player.tailFrame
-		temp0 >>= 2
-		CheckEqual(player.xvel, 0)
-		temp1 = checkResult
-		CheckEqual(player.yvel, 0)
-		temp1 &= checkResult
-		temp2 = player.rotation
-		if temp1 == 0
-			ATan2(player.rotation, player.xvel, player.yvel)
-			player.rotation += 16
-			player.rotation &= 255
-			player.rotation >>= 5
-			switch player.rotation
-			case 0
-			case 8
-				temp0 += 5
-				player.rotation = 0x00
-				break
-
-			case 1
-				temp0 += 8
-				if player.direction == FACING_RIGHT
-					player.rotation = 0x40
-				else
-					player.rotation = 0x00
-				end if
-				break
-
-			case 2
-				temp0 += 5
-				player.rotation = 0x40
-				break
-
-			case 3
-				temp0 += 8
-				if player.direction == FACING_RIGHT
-					player.rotation = 0x80
-				else
-					player.rotation = 0x40
-				end if
-				break
-
-			case 4
-				temp0 += 5
-				player.rotation = 0x80
-				break
-
-			case 5
-				temp0 += 8
-				if player.direction == FACING_RIGHT
-					player.rotation = 0xC0
-				else
-					player.rotation = 0x80
-				end if
-				break
-
-			case 6
-				temp0 += 5
-				player.rotation = 0xC0
-				break
-
-			case 7
-				temp0 += 8
-				if player.direction == FACING_RIGHT
-					player.rotation = 0x00
-				else
-					player.rotation = 0xC0
-				end if
-				break
-			end switch
-
-			if player.direction == FACING_LEFT
-				player.rotation += 128
-			end if
-		else
-			temp0 += 5
-			player.rotation = 0
-		end if
-
-		player.rotation <<= 1
-		if player.visible == true
-			DrawSpriteFX(temp0, FX_ROTATE, player.xpos, player.ypos)
-		end if
-		player.rotation = temp2
-		break
-		
-	case 17 // ANI_PUSHING
-		temp0 = player.tailFrame
-		temp0 /= 10
-		temp0 += 11
-		if player.visible == true
-			DrawSpriteFX(temp0, FX_FLIP, player.xpos, player.ypos)
-		end if
-		break
-		
-	end switch
-	
-	// Draw Tails himself
-	// (Separate tails are drawn in the process above)
 	DrawObjectAnimation()
 end event
 
@@ -894,13 +741,43 @@ event ObjectStartup
 	if stage.player2Enabled == true
 		// Always make P2 start 16 pixels to the left of P1, regardless of if a P2 object is placed in the scene or not
 		// (It should never be anyway, but MZ1 does a few way OOB for some reason...)
-		ResetObjectEntity(SLOT_PLAYER2, TypeName[Player 2 Object], 1, player[SLOT_PLAYER1].xpos, player[SLOT_PLAYER1].ypos)
+		ResetObjectEntity(SLOT_PLAYER2, TypeName[Player 2 Object], PLAYER_TAILS_A, player[SLOT_PLAYER1].xpos, player[SLOT_PLAYER1].ypos)
 		player[SLOT_PLAYER2].xpos -= 0x100000
 		
+		switch player[SLOT_PLAYER2].character
+		case PLAYER_SONIC_A
+			LoadAnimation("Sonic.ani")
+			player[SLOT_PLAYER2].character = PLAYER_SONIC_A
+			player[SLOT_PLAYER2].jumpOffset = -5
+			player[SLOT_PLAYER2].jumpAbility = Player_Action_DblJumpSonic
+			break
+
+		case PLAYER_TAILS_A
+			LoadAnimation("Tails.ani")
+			player[SLOT_PLAYER2].character = PLAYER_TAILS_A
+			player[SLOT_PLAYER2].jumpOffset = -1
+			player[SLOT_PLAYER2].jumpAbility = Player_Action_DblJumpTails
+			break
+
+		case PLAYER_KNUCKLES_A
+			LoadAnimation("Knuckles.ani")
+			player[SLOT_PLAYER2].character = PLAYER_KNUCKLES_A
+			player[SLOT_PLAYER2].jumpOffset = -1
+			player[SLOT_PLAYER2].jumpAbility = Player_Action_DblJumpKnux
+			break
+#platform: USE_ORIGINS
+		case PLAYER_AMY_A
+			LoadAnimation("Amy.ani")
+			player[SLOT_PLAYER2].character = PLAYER_AMY_A
+			player[SLOT_PLAYER2].jumpOffset = -1
+			player[SLOT_PLAYER2].jumpAbility = Player_Action_DblJumpAmy
+			break
+#endplatform
+		end switch
+
 		// We're using the ani for Tails's main sprites, and the Sprite Frames for his Tails
 		LoadSpriteSheet("Players/Tails1.gif")
-		LoadAnimation("Tails.ani")
-		
+
 		SpriteFrame(-22, -8, 16, 24, 82, 199)
 		SpriteFrame(-26, -8, 20, 24, 99, 199)
 		SpriteFrame(-26, -8, 20, 24, 120, 199)
@@ -917,13 +794,8 @@ event ObjectStartup
 		SpriteFrame(-30, -6, 24, 16, 231, 200)
 		
 		player[SLOT_PLAYER2].groupID = GROUP_PLAYERS
-		player[SLOT_PLAYER2].character = CHARACTER_TAILS
-#platform: USE_STANDALONE
+
 		player[SLOT_PLAYER2].state = Player_State_Air
-#endplatform
-#platform: USE_ORIGINS
-		player[SLOT_PLAYER2].state = Player_State_Air_NoDropDash
-#endplatform
 		player[SLOT_PLAYER2].priority = PRIORITY_ACTIVE
 #platform: USE_STANDALONE
 		player[SLOT_PLAYER2].controlMode = CONTROLMODE_P1
@@ -936,9 +808,7 @@ event ObjectStartup
 		currentPlayer = SLOT_PLAYER2
 		CallFunction(Player_UpdatePhysicsState)
 		player[SLOT_PLAYER2].rollingDeceleration = 0x2000
-		player[SLOT_PLAYER2].jumpOffset = -1
 		player[SLOT_PLAYER2].isSidekick = true
-		player[SLOT_PLAYER2].jumpAbility = Player2_Action_DblJumpTailsAI
 		
 		CheckCurrentStageFolder("Continue")
 		if checkResult == true
@@ -961,9 +831,7 @@ event ObjectStartup
 		player[SLOT_PLAYER2].hitboxTop 	= C_BOX
 		player[SLOT_PLAYER2].hitboxBottom 	= C_BOX
 		
-#platform: USE_ORIGINS
 		AssignInputSlotToDevice(2, -1)
-#endplatform
 	end if
 end event
 

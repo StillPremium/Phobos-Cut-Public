@@ -1,0 +1,594 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: String Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.value0 : object.subtype
+private alias object.value1 : object.charPos.x
+private alias object.value2 : object.charPos.y
+private alias object.value3 : object.textLength
+private alias object.value4 : object.rowCount
+private alias object.value5 : object.alignment
+private alias object.value6 : object.doWrapping
+private alias object.value7 : object.initCharPos.x
+
+// Text Menu Info Type Aliases
+private alias 0 : TEXTINFO_TEXTDATA
+private alias 1 : TEXTINFO_TEXTSIZE
+private alias 2 : TEXTINFO_ROWCOUNT
+
+// SaveRAM Aliases
+private alias 256 : SAVE_REGION
+
+
+// ========================
+// Function Declaratons
+// ========================
+
+reserve function String_DrawText
+
+
+// ========================
+// Function Definitions
+// ========================
+
+private function String_DrawText
+	GetTextInfo(object.rowCount, MENU_2, TEXTINFO_ROWCOUNT, 0, 0)
+
+	arrayPos1 = 0
+	while arrayPos1 < object.rowCount
+		GetTextInfo(object.textLength, MENU_2, TEXTINFO_TEXTSIZE, arrayPos1, 0)
+
+		object.charPos.x = 0
+
+		temp2 = 0
+		while object.textLength > 0
+			GetTextInfo(object.frame, MENU_2, TEXTINFO_TEXTDATA, arrayPos1, temp2)
+			
+			switch object.frame
+			case 73
+				object.charPos.x -= 2
+				break
+
+			case 47
+			case 75
+			case 77
+			case 78
+			case 88
+				object.charPos.x++
+				break
+				
+			end switch
+
+			switch object.frame
+			case 39
+			case 34
+			case 46
+			case 44
+			case 33
+			case 58
+				object.charPos.x -= 4
+				break
+
+			case 73
+			case 47
+				object.charPos.x -= 2
+				break
+
+			case 76
+				object.charPos.x--
+				break
+
+			case 74
+			case 87
+				object.charPos.x++
+				break
+				
+			end switch
+
+			object.charPos.x += 8
+			
+			temp2++
+			object.textLength--
+		loop
+
+		GetTextInfo(object.textLength, MENU_2, TEXTINFO_TEXTSIZE, arrayPos1, 0)
+
+		FlipSign(object.charPos.x)
+		object.charPos.x /= 2
+		object.charPos.x += object.xpos
+		if object.alignment == 1
+			object.charPos.x = object.xpos
+		end if
+		object.initCharPos.x = object.charPos.x
+		temp2 = 0
+		while object.textLength > 0
+			GetTextInfo(object.frame, MENU_2, TEXTINFO_TEXTDATA, arrayPos1, temp2)
+			
+			switch object.frame
+			case 73
+				object.charPos.x -= 2
+				break
+
+			case 47
+			case 75
+			case 77
+			case 78
+			case 88
+				object.charPos.x++
+				break
+				
+			end switch
+
+			if object.frame > 0
+				DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+			end if
+
+			switch object.frame
+			case 39
+			case 34
+			case 46
+			case 44
+			case 33
+			case 58
+				object.charPos.x -= 4
+				break
+
+			case 73
+			case 47
+				object.charPos.x -= 2
+				break
+
+			case 76
+				object.charPos.x--
+				break
+
+			case 74
+			case 87
+				object.charPos.x++
+				break
+				
+			end switch
+
+			if object.doWrapping == true
+				// Search for a space
+				CheckEqual(object.frame, 32)
+				arrayPos6 = checkResult
+				CheckEqual(object.frame, 13)
+				arrayPos6 |= checkResult
+				CheckGreater(temp2, 1)
+				arrayPos6 &= checkResult
+				if arrayPos6 == true
+					if object.charPos.x <= object.initCharPos.x
+						// Let's make sure the space doesn't offset the text
+						object.charPos.x -= 8
+					end if
+
+					// Are we at the edge of the screen?
+					arrayPos6 = screen.xsize
+					arrayPos6 -= 20
+					if object.charPos.x > arrayPos6
+						// Go to the next line
+						object.charPos.x = object.initCharPos.x
+						object.charPos.x -= 8
+						object.charPos.y += 12
+					else
+						arrayPos3 = temp2
+						arrayPos4 = false
+						arrayPos5 = object.charPos.x
+						temp5 = object.textLength
+						while arrayPos4 == false
+							temp5--
+							arrayPos3++
+							object.charPos.x += 8
+							GetTextInfo(object.frame, MENU_2, TEXTINFO_TEXTDATA, arrayPos1, arrayPos3)
+
+							if temp5 > 0
+								CheckEqual(object.frame, 32)
+								arrayPos6 = checkResult
+								CheckEqual(object.frame, 13)
+								arrayPos6 |= checkResult
+								if arrayPos6 == true
+									arrayPos4 = true
+
+									arrayPos6 = screen.xsize
+									arrayPos6 -= 10
+									if object.charPos.x > arrayPos6
+										object.charPos.x = object.initCharPos.x
+										object.charPos.x -= 8
+										object.charPos.y += 12
+									else
+										object.charPos.x = arrayPos5
+									end if
+								end if
+							else
+								arrayPos6 = screen.xsize
+								arrayPos6 -= 10
+								if object.charPos.x > arrayPos6
+									object.charPos.x = object.initCharPos.x
+									object.charPos.x -= 8
+									object.charPos.y += 12
+								else
+									object.charPos.x = arrayPos5
+								end if
+								arrayPos4 = true
+							end if
+						loop
+					end if
+				end if
+				
+				arrayPos6 = screen.xsize
+				arrayPos6 -= 10
+				if object.charPos.x > arrayPos6
+					object.charPos.x = object.initCharPos.x
+					object.charPos.x -= 8
+					object.charPos.y += 12
+				end if
+			end if
+
+			object.charPos.x += 8
+			
+			temp2++
+			object.textLength--
+		loop
+
+		object.charPos.y += 12
+
+		arrayPos1++
+	loop
+
+	SetupMenu(MENU_2, 0, 3, 2)
+end function
+
+
+// ========================
+// Events
+// ========================
+
+
+event ObjectDraw
+	// Letters
+	arrayPos0 = 65
+	arrayPos1 = 1
+	while arrayPos0 <= 90
+		EditFrame(arrayPos0, 0, 0, 8, 11, arrayPos1, 1)
+		arrayPos1 += 9
+		arrayPos0++
+	loop
+
+	arrayPos0 = 48
+	arrayPos1 = 236
+	while arrayPos0 <= 57
+		EditFrame(arrayPos0, 0, 0, 8, 11, arrayPos1, 1)
+		arrayPos1 += 9
+		arrayPos0++
+	loop
+
+	// Spaces
+	EditFrame(0, 0, 0, 0, 0, 0, 0)
+	EditFrame(32, 0, 0, 0, 0, 0, 0)
+	EditFrame(64, 0, 0, 0, 0, 0, 0)
+
+	// Letters
+	EditFrame(87, 0, 0, 9, 11, 199, 1)
+	EditFrame(88, 0, 0, 8, 11, 209, 1)
+	EditFrame(89, 0, 0, 8, 11, 218, 1)
+	EditFrame(90, 0, 0, 8, 11, 227, 1)
+
+	// Symbols
+	EditFrame(39, 0, 0, 4, 11, 326, 1)
+	EditFrame(34, 0, 0, 4, 11, 326, 1)
+	EditFrame(46, 0, 0, 4, 11, 339, 1)
+	EditFrame(44, 0, 0, 4, 11, 345, 1)
+	EditFrame(33, 0, 0, 4, 11, 351, 1)
+	EditFrame(63, 0, 0, 8, 11, 357, 1)
+	EditFrame(58, 0, 0, 4, 11, 366, 1)
+	EditFrame(45, 0, 0, 8, 11, 372, 1)
+	EditFrame(60, 0, 0, 4, 11, 381, 1)
+	EditFrame(62, 0, 0, 4, 11, 387, 1)
+	EditFrame(47, 0, 0, 6, 11, 393, 1)
+
+	object.drawOrder = 6
+	object.priority = PRIORITY_ACTIVE
+	object.alignment = 0
+	object.doWrapping = false
+
+	SetupMenu(MENU_2, 0, 3, 2)
+	switch object.propertyValue
+	case 0	// Main Menu
+		switch object.subtype
+		case 0
+			AddMenuEntry(MENU_2, "PLAY THE GAME'S MAIN STORY", true)
+			break
+
+		case 1
+			AddMenuEntry(MENU_2, "PROGRAMMER HAS A NAP!", true)
+			break
+
+		case 2
+			AddMenuEntry(MENU_2, "CHECK OUT YOUR BEST TIMES", true)
+			break
+
+		case 3
+			AddMenuEntry(MENU_2, "REVIEW THE GAME'S GOALS", true)
+			break
+
+		case 4
+			AddMenuEntry(MENU_2, "CONFIGURE THE GAME'S LOOK AND FUNCTION", true)
+			break
+
+		case 5
+			AddMenuEntry(MENU_2, "IF YOU'RE READING THIS THEN STOP SNOOPING", true)
+			break
+
+		case 6
+			AddMenuEntry(MENU_2, "MIX AND MATCH GAME MODIFICATIONS", true)
+			break
+
+		case 7
+			AddMenuEntry(MENU_2, "CLOSE THE GAME", true)
+			break
+
+		end switch
+		break
+
+	case 1	// Save Select
+		AddMenuEntry(MENU_2, "DELETE SAVE?", true)
+		AddMenuEntry(MENU_2, "< YES        NO >", true)
+		break
+
+	case 2	// Achievements
+		AddMenuEntry(MENU_2, "ACHIEVEMENT COUNT:   /  ", true)
+
+		CallNativeFunction(GetAchievementCount)
+		arrayPos1 = checkResult
+		
+		temp2 = 0
+		arrayPos0 = 0
+		while arrayPos0 < arrayPos1
+			CallNativeFunction2(GetAchievement, arrayPos0, 0)
+			if checkResult != false
+				temp2++
+			end if
+			arrayPos0++
+		loop
+
+		temp0 = screen.xcenter
+		temp0 += 62
+		temp1 = object.ypos
+		temp1 >>= 16
+		DrawNumbers(48, temp0, temp1, temp2, 2, 8, true)	// Current Count
+		
+		temp0 += 23
+		DrawNumbers(48, temp0, temp1, arrayPos1, 2, 8, true)	// Total Count
+		break
+
+	case 3	// Options - Window
+		object.alignment = 1
+		object.doWrapping = true
+
+		switch object.subtype
+		case 0
+			AddMenuEntry(MENU_2, "MODIFY THE VOLUME OF THE GAME'S MUSIC.", true)
+			break
+			
+		case 1
+			AddMenuEntry(MENU_2, "MODIFY THE VOLUME OF THE GAME'S SOUND EFFECTS.", true)
+			break
+			
+		case 2
+			AddMenuEntry(MENU_2, "CONTROL WHETHER THE GAME WINDOW FILLS THE ENTIRE SCREEN.", true)
+			break
+			
+		case 3
+			AddMenuEntry(MENU_2, "CONTROL THE SIZE OF THE GAME WINDOW.", true)
+			break
+			
+		case 4
+			AddMenuEntry(MENU_2, "TOGGLE THE GAME'S BORDER.", true)
+			break
+			
+		case 5
+			AddMenuEntry(MENU_2, "CONTROL THE WIDTH OF THE SCREEN.", true)
+			break
+			
+		case 6
+			AddMenuEntry(MENU_2, "SET THE SCALING MODE OF THE GAME.", true)
+			break
+			
+		case 7
+			AddMenuEntry(MENU_2, "TOGGLE SYNCING FRAME RATE AND REFRESH RATE. PREVENTS SCREEN TEARING.", true)
+			break
+
+		end switch
+
+		object.charPos.y = object.ypos
+		object.charPos.y >>= 16
+		object.charPos.y += 17
+
+		CallFunction(String_DrawText)
+
+		switch object.subtype
+		case 0;		AddMenuEntry(MENU_2, "MUSIC", true);			break
+		case 1;		AddMenuEntry(MENU_2, "SFX", true);				break
+		case 2;		AddMenuEntry(MENU_2, "FULLSCREEN", true);		break
+		case 3;		AddMenuEntry(MENU_2, "WINDOW SCALE", true);		break
+		case 4;		AddMenuEntry(MENU_2, "BORDERLESS", true);		break
+		case 5;		AddMenuEntry(MENU_2, "ASPECT RATIO", true);		break
+		case 6;		AddMenuEntry(MENU_2, "SCREEN FILTER", true);	break
+		case 7;		AddMenuEntry(MENU_2, "VSYNC", true);			break
+		end switch
+		break
+		
+	case 4	// Options - Gameplay
+		object.alignment = 1
+		object.doWrapping = true
+
+		switch object.subtype
+		case 0
+			AddMenuEntry(MENU_2, "TOGGLE AND CONTROL THE SPINDASH MOVE.", true)
+			break
+
+		case 1
+			AddMenuEntry(MENU_2, "TOGGLE THE INSTA-SHIELD AND CONTROL THE SHIELDS IN PLAY.", true)
+			break
+
+		case 2
+			AddMenuEntry(MENU_2, "TOGGLE A MAXIMUM SPEED FOR THE PLAYER WHEN GROUNDED.", true)
+			break
+
+		case 3
+			AddMenuEntry(MENU_2, "TOGGLE A MAXIMUM SPEED FOR THE PLAYER WHEN AIRBORNE.", true)
+			break
+
+		case 4
+			AddMenuEntry(MENU_2, "TOGGLE SONIC 1'S INFAMOUS SPIKE BUG. CONTROLS WHETHER THE PLAYER CAN BE HURT BY SPIKES WHILE INVULNERABLE.", true)
+			break
+
+		case 5
+			AddMenuEntry(MENU_2, "CONTROL THE EMERALD COUNT. UNLOCKS SUPER FORMS IF SET TO 7.", true)
+			break
+
+		case 6
+			AddMenuEntry(MENU_2, "TOGGLE COIN MODE. COINS VOID THE LIVES SYSTEM AND CAN BE USED TO RETRY SPECIAL STAGES.", true)
+			break
+
+		end switch
+
+		object.charPos.y = object.ypos
+		object.charPos.y >>= 16
+		object.charPos.y += 17
+
+		CallFunction(String_DrawText)
+
+		switch object.subtype
+		case 0;		AddMenuEntry(MENU_2, "SPINDASH", true);				break
+		case 1;		AddMenuEntry(MENU_2, "SHIELD TYPE", true);			break
+		case 2;		AddMenuEntry(MENU_2, "GROUND SPEED CAP", true);		break
+		case 3;		AddMenuEntry(MENU_2, "AIR SPEED CAP", true);		break
+		case 4;		AddMenuEntry(MENU_2, "SPIKE BUG", true);			break
+		case 5;		AddMenuEntry(MENU_2, "EMERALD COUNT", true);		break
+		case 6;		AddMenuEntry(MENU_2, "COIN MODE", true);			break
+		end switch
+		break
+		
+	case 5	// Options - Movesets
+		object.alignment = 1
+		object.doWrapping = true
+
+		switch object.subtype
+		case 0
+			AddMenuEntry(MENU_2, "TOGGLE SONIC'S DROPDASH FROM SONIC MANIA. HOLD JUMP IN THE AIR TO USE.", true)
+			break
+
+		case 1
+			AddMenuEntry(MENU_2, "TOGGLE SONIC'S SUPER PEELOUT FROM SONIC CD. HOLD UP AND JUMP WHILE STILL TO USE.", true)
+			break
+
+		case 2
+			if saveRAM[SAVE_REGION] == 0
+				AddMenuEntry(MENU_2, "CONTROL TAILS' FLIGHT RECOVERY. FALL FASTER WHEN HOLDING DOWN, OR CANCEL BY HOLDING DOWN AND JUMPING.", true)
+			else
+				AddMenuEntry(MENU_2, "CONTROL MILES' FLIGHT RECOVERY. FALL FASTER WHEN HOLDING DOWN, OR CANCEL BY HOLDING DOWN AND JUMPING.", true)
+			end if
+			break
+
+		end switch
+
+		object.charPos.y = object.ypos
+		object.charPos.y >>= 16
+		object.charPos.y += 17
+
+		CallFunction(String_DrawText)
+
+		switch object.subtype
+		case 0;		AddMenuEntry(MENU_2, "DROPDASH", true);			break
+		case 1;		AddMenuEntry(MENU_2, "SUPER PEELOUT", true);	break
+		case 2;		AddMenuEntry(MENU_2, "FLIGHT RECOVERY", true);	break
+		end switch
+		break
+		
+	case 6	// Options - Visuals
+		object.alignment = 1
+		object.doWrapping = true
+
+		switch object.subtype
+		case 0
+			AddMenuEntry(MENU_2, "CONTROL THE APPEARANCE OF THE BUTTONS ON THE UI.", true)
+			break
+
+		case 1
+			AddMenuEntry(MENU_2, "TOGGLE THE EXTENDED CAMERA FROM SONIC CD. THE CAMERA WILL MOVE TO THE LEFT OR THE RIGHT ONCE SPEED IS GAINED.", true)
+			break
+
+		case 2
+			AddMenuEntry(MENU_2, "TOGGLE SONIC MANIA'S VERTICAL CAMERA EASING.", true)
+			break
+
+		case 3
+			if saveRAM[SAVE_REGION] == 0
+				AddMenuEntry(MENU_2, "TOGGLE MINOR VISUAL ASPECTS OF THE GAME SUCH AS TAILS' NAME AND THE TITLE SCREEN CREDITS.", true)
+			else
+				AddMenuEntry(MENU_2, "TOGGLE MINOR VISUAL ASPECTS OF THE GAME SUCH AS MILES' NAME AND THE TITLE SCREEN CREDITS.", true)
+			end if
+			break
+
+		end switch
+
+		object.charPos.y = object.ypos
+		object.charPos.y >>= 16
+		object.charPos.y += 17
+
+		CallFunction(String_DrawText)
+
+		switch object.subtype
+		case 0;		AddMenuEntry(MENU_2, "UI BUTTONS", true);			break
+		case 1;		AddMenuEntry(MENU_2, "EXTENDED CAMERA", true);		break
+		case 2;		AddMenuEntry(MENU_2, "CAMERA SMOOTHING", true);		break
+		case 3;		AddMenuEntry(MENU_2, "REGION", true);				break
+		end switch
+		break
+
+	end switch
+
+
+	object.charPos.y = object.ypos
+	object.charPos.y >>= 16
+
+	CallFunction(String_DrawText)
+end event
+
+
+event ObjectStartup
+	LoadSpriteSheet("Menu/String.gif")
+
+	// Setup the menu frames using spriteframes
+	arrayPos0 = 0
+	while arrayPos0 < 256
+		arrayPos1 = 0
+		while arrayPos1 < 128
+			SpriteFrame(0, 0, 8, 8, arrayPos1, arrayPos0)
+
+			arrayPos1 += 8
+		loop
+
+		arrayPos0 += 8
+	loop
+
+	CheckCurrentStageFolder("Menu")
+	if checkResult == true
+		object[26].type = TypeName[String]
+		object[26].priority = PRIORITY_ACTIVE
+		object[26].xpos = screen.xcenter
+		object[26].ypos = 248
+		object[26].ypos <<= 16
+	end if
+
+	SetupMenu(MENU_2, 0, 3, 2)
+	AddMenuEntry(MENU_2, "STRING", true)
+end event

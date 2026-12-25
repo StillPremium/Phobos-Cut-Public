@@ -67,7 +67,8 @@ private alias 3 : SHIELDTYPE_S3_S2
 // Tracks
 private alias 2 : TRACK_INVINCIBLE
 
-// Music Events
+// Reserved Object slots
+private alias 13 : SLOT_ACHPOPUP
 private alias 25 : SLOT_MUSICEVENT_CHANGE
 
 private alias 2 : MUSICEVENT_TRANSITION
@@ -172,7 +173,8 @@ event ObjectUpdate
 					if stage.debugMode == false
 						if player[0].rings >= 200
 							// Grant the "Ring King" Achievement
-							CallNativeFunction2(SetAchievement, ACHIEVEMENT_RINGKING, 100)
+							arrayPos0 = ACHIEVEMENT_RINGKING
+							CallFunction(StageSetup_GiveAchievement)
 						end if
 					end if
 				end if
@@ -245,6 +247,12 @@ event ObjectUpdate
 				if Player_superState != SUPERSTATE_SUPER
 					object.type = player[0].type
 					CallFunction(Player_TryTransform)
+					if player[0].type != TypeName[Player Object]
+						if stage.playerListPos == PLAYER_SONIC_A
+							object.type = TypeName[Player Object]
+							LoadAnimation("SuperSonic.ani")
+						end if
+					end if
 					object.type = TypeName[Broken Monitor]
 				else
 					if ringPan == 0

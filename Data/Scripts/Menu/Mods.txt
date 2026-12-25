@@ -1,0 +1,1332 @@
+// ----------------------------------
+// RSDK Project: Sonic 1
+// Script Description: Mods Object
+// Script Author: Nd1206
+// ----------------------------------
+
+// ========================
+// Aliases
+// ========================
+
+private alias object.value0  : object.timer
+private alias object.value1  : object.fade
+private alias object.value2  : object.currentSelection
+private alias object.value3  : object.flashTimer
+private alias object.value4  : object.spikesPos.x
+private alias object.value5  : object.spikesPos.y
+private alias object.value6  : object.optionCount
+
+private alias object.value7  : object.targetYPos
+private alias object.value8  : object.fauxYPos
+private alias object.value9  : object.charPos.x
+private alias object.value10 : object.charPos.y
+private alias object.value11 : object.prevTouchPos
+private alias object.value12 : object.heldLastFrame
+
+private alias object.value13 : object.isPhobosCut
+private alias object.value14 : object.phobosSlot
+private alias object.value15 : object.reordering
+private alias object.value16 : object.changedMods
+
+private alias object.value47 : object.recOffset
+
+// States
+private alias 0 : MODS_STATE_INIT
+private alias 1 : MODS_STATE_FADEIN
+private alias 2 : MODS_STATE_RETURNING
+private alias 3 : MODS_STATE_CONTROLS
+
+// Main Menu Aliases
+private alias object.value7  : object.targetXPos
+private alias 4 : MAINMENU_OBFUSCATEDM
+
+// Text Menu Info Type Aliases
+private alias 0 : TEXTINFO_TEXTDATA
+private alias 1 : TEXTINFO_TEXTSIZE
+private alias 2 : TEXTINFO_ROWCOUNT
+
+
+// ========================
+// Tables
+// ========================
+
+private table Mods_SelectionOffsets[256]
+private table Mods_VerticalOffsets[256]
+private table Mods_ShakeOffsets[256]
+
+
+// ========================
+// Function Declaratons
+// ========================
+
+reserve function Mod_IconSmall
+reserve function Mod_IconBig
+reserve function Mods_HandleName
+reserve function Mods_HandleText
+reserve function Mods_DrawText
+
+
+// ========================
+// Function Definitions
+// ========================
+
+// oop! the way i didn't program this and don't feel like doing it!
+private function Mod_IconSmall
+
+end function
+
+
+private function Mod_IconBig
+
+end function
+
+
+private function Mods_HandleName
+	LoadSpriteSheet("Menu/Text.gif")
+
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
+
+	SetupMenu(MENU_1, 0, 3, 2)
+	CallNativeFunction4(GetModName, MENU_1, false, arrayPos0, false)
+
+	// Draw the name
+	GetTextInfo(arrayPos7, MENU_1, TEXTINFO_TEXTSIZE, 0, 0)
+
+	object.charPos.x = temp0
+	object.charPos.x += 25
+
+	object.charPos.y = temp1
+	object.charPos.y -= 32
+
+	arrayPos2 = 0
+	while arrayPos7 > 0
+		GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, 0, arrayPos2)
+		
+		SetPaletteEntry(0, 6, 0xE0E0E0)
+		SetPaletteEntry(0, 7, 0xA0A0A0)
+
+		if object.currentSelection == arrayPos0
+			SetPaletteEntry(0, 6, 0xE0E000)
+			SetPaletteEntry(0, 7, 0xE0A000)
+		end if
+		
+		if object.frame > 0
+			object.isPhobosCut = true
+			arrayPos4 = 0
+			while arrayPos4 < 10
+				switch arrayPos4
+				case 0; temp2 = 16;  break // P
+				case 1; temp2 = 8;   break // H
+				case 2; temp2 = 15;  break // O
+				case 3; temp2 = 2;   break // B
+				case 4; temp2 = 15;  break // O
+				case 5; temp2 = 19;  break // S
+				case 6; temp2 = -32; break //  
+				case 7; temp2 = 3;   break // C
+				case 8; temp2 = 21;  break // U
+				case 9; temp2 = 20;  break // T
+				end switch
+
+				GetTextInfo(arrayPos5, MENU_1, TEXTINFO_TEXTDATA, 0, arrayPos4)
+				arrayPos5 -= 64
+				if arrayPos5 >= 33	// Lowercase letters
+					if arrayPos5 <= 58
+						arrayPos5 -= 32
+					end if
+				end if
+				CheckEqual(arrayPos5, temp2)
+				object.isPhobosCut &= checkResult
+
+				arrayPos4++
+			loop
+
+			if object.isPhobosCut == true
+				GetTextInfo(checkResult, MENU_1, TEXTINFO_TEXTSIZE, 0, 0)
+				if checkResult == 10
+					// Mod name is 'PHOBOS CUT', color text differently
+					if object.currentSelection == arrayPos0
+						SetPaletteEntry(0, 6, 0x00E0E0)
+						SetPaletteEntry(0, 7, 0x00E0A0)
+					else
+						SetPaletteEntry(0, 6, 0x00A0E0)
+						SetPaletteEntry(0, 7, 0x0080E0)
+					end if
+
+					object.phobosSlot = arrayPos0
+				else
+					// Mod name starts with 'PHOBOS CUT' but is not truly Phobos
+					object.isPhobosCut = false
+				end if
+			end if
+
+			object.frame += 6
+			DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+			object.frame -= 6
+		end if
+
+
+		GetTableValue(arrayPos6, arrayPos0, Mods_SelectionOffsets)
+		arrayPos6 >>= 16
+		arrayPos6 += screen.xsize
+		arrayPos6 -= 260
+
+		Sin(temp2, temp7)
+		temp2 /= 192
+		arrayPos6 += temp2
+
+		if object.charPos.x > arrayPos6
+			GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, 0, arrayPos2)
+			if object.frame == 32
+				object.charPos.x -= 8
+			end if
+
+			// Elipses...
+			object.frame = 46
+			object.frame += 6
+			object.charPos.x += 6
+			DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+			object.charPos.x += 4
+			DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+			object.charPos.x += 4
+			DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+
+			object.charPos.x = screen.xsize
+			object.charPos.x += 68
+		end if
+		
+		object.charPos.x += 8
+		
+		arrayPos2++
+		arrayPos7--
+	loop
+
+	// Draw ON/OFF text
+	SetupMenu(MENU_1, 0, 3, 2)
+	CallNativeFunction2(GetModActive, arrayPos0, false)
+	if checkResult == true
+		AddMenuEntry(MENU_1, " ON", true)
+		SetPaletteEntry(0, 6, 0x00E000)
+	else
+		AddMenuEntry(MENU_1, "OFF", true)
+		SetPaletteEntry(0, 6, 0xE00000)
+	end if
+
+	GetTextInfo(arrayPos7, MENU_1, TEXTINFO_TEXTSIZE, 0, 0)
+
+	object.charPos.x = screen.xsize
+	object.charPos.x  -= 239
+	object.charPos.x += temp0
+
+	object.charPos.y = temp1
+	object.charPos.y -= 32
+
+	arrayPos2 = 0
+	while arrayPos7 > 0
+		GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, 0, arrayPos2)
+
+		if object.frame > 0
+			object.frame += 6
+			DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+			object.frame -= 6
+		end if
+		
+		object.charPos.x += 8
+		
+		arrayPos2++
+		arrayPos7--
+	loop
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+private function Mods_HandleText
+	Sin(temp2, temp7)
+	temp2 /= 192
+	LoadSpriteSheet("Menu/Text.gif")
+
+	// Name
+	SetupMenu(MENU_1, 0, 3, 2)
+	CallNativeFunction4(GetModName, MENU_1, false, arrayPos0, false)
+	CallFunction(Mods_DrawText)
+
+	// Description
+	SetupMenu(MENU_1, 0, 3, 2)
+	CallNativeFunction4(GetModDescription, MENU_1, false, arrayPos0, false)
+	GetTextInfo(arrayPos1, MENU_1, TEXTINFO_TEXTSIZE, 0, 0)
+
+	SetupMenu(MENU_1, 0, 3, 2)
+	AddMenuEntry(MENU_1, " ", true)
+	AddMenuEntry(MENU_1, " ", true)
+	AddMenuEntry(MENU_1, " ", true)
+
+	if arrayPos1 > 0
+		CallNativeFunction4(GetModDescription, MENU_1, false, arrayPos0, false)
+	else
+		AddMenuEntry(MENU_1, "N/A", true)
+	end if
+
+	CallFunction(Mods_DrawText)
+end function
+
+
+private function Mods_DrawText
+	// This function is called instead of the native menu code to draw a line of text
+	
+	GetTextInfo(temp3, MENU_1, TEXTINFO_ROWCOUNT, 0, 0)
+
+	object.charPos.y = temp1
+	object.charPos.y -= 18
+
+	arrayPos1 = 0
+	while arrayPos1 < temp3
+		GetTextInfo(arrayPos7, MENU_1, TEXTINFO_TEXTSIZE, arrayPos1, 0)
+
+		object.charPos.x = temp0
+		object.charPos.x += 74
+
+		arrayPos2 = 0
+		while arrayPos7 > 0
+			GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos2)
+			
+			SetPaletteEntry(0, 6, 0xE0E0E0)
+			SetPaletteEntry(0, 7, 0xA0A0A0)
+			
+			if object.frame > 0
+				if arrayPos1 <= 1
+					// First two lines, color text yellow
+					SetPaletteEntry(0, 6, 0xE0E000)
+					SetPaletteEntry(0, 7, 0xE0A000)
+				end if
+
+				object.frame += 6
+				DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+				object.frame -= 6
+			end if
+
+			// Search for a space
+			CheckEqual(object.frame, 32)
+			arrayPos6 = checkResult
+			CheckEqual(object.frame, 13)
+			arrayPos6 |= checkResult
+			CheckGreater(arrayPos2, 1)
+			arrayPos6 &= checkResult
+			if arrayPos6 == true
+				// Are we at the edge of the box?
+				arrayPos6 = screen.xsize
+				arrayPos6 -= 20
+				if object.charPos.x > arrayPos6
+					// Go to the next line
+					object.charPos.x = temp0
+					object.charPos.x += 66
+					object.charPos.y += 8
+
+					// Below icon: move to the left of the box
+					arrayPos6 = temp1
+					arrayPos6 -= 18
+					arrayPos6 += 72
+					if object.charPos.y >= arrayPos6
+						object.charPos.x -= 72
+					end if
+				else
+					arrayPos3 = arrayPos2
+					arrayPos4 = false
+					arrayPos5 = object.charPos.x
+					temp5 = arrayPos7
+					while arrayPos4 == false
+						temp5--
+						arrayPos3++
+						object.charPos.x += 8
+						GetTextInfo(object.frame, MENU_1, TEXTINFO_TEXTDATA, arrayPos1, arrayPos3)
+
+						if temp5 > 0
+							CheckEqual(object.frame, 32)
+							arrayPos6 = checkResult
+							CheckEqual(object.frame, 13)
+							arrayPos6 |= checkResult
+							if arrayPos6 == true
+								arrayPos4 = true
+
+								arrayPos6 = screen.xsize
+								arrayPos6 -= 10
+								if object.charPos.x > arrayPos6
+									arrayPos6 = temp1
+									arrayPos6 -= 18
+									arrayPos6 += 8
+									if object.charPos.y == arrayPos6
+										object.charPos.x = arrayPos5
+									else
+										object.charPos.x = temp0
+										object.charPos.x += 66
+										object.charPos.y += 8
+									end if
+								else
+									object.charPos.x = arrayPos5
+								end if
+							end if
+						else
+							arrayPos6 = screen.xsize
+							arrayPos6 -= 10
+							if object.charPos.x > arrayPos6
+								object.charPos.x = temp0
+								object.charPos.x += 66
+								object.charPos.y += 8
+							else
+								object.charPos.x = arrayPos5
+							end if
+							arrayPos4 = true
+						end if
+					loop
+				end if
+			end if
+			
+			arrayPos6 = temp1
+			arrayPos6 -= 18
+			arrayPos6 += 88
+			if object.charPos.y >= arrayPos6
+				arrayPos6 = screen.xsize
+				arrayPos6 -= 40
+				if object.charPos.x > arrayPos6
+					// Elipses...
+					object.frame = 46
+					object.frame += 6
+					object.charPos.x += 6
+					DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+					object.charPos.x += 4
+					DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+					object.charPos.x += 4
+					DrawSpriteScreenXY(object.frame, object.charPos.x, object.charPos.y)
+
+					object.charPos.x = screen.xsize
+					object.charPos.x += 68
+
+					// No more text
+					object.charPos.y = screen.ysize
+				end if
+			else
+				arrayPos6 = screen.xsize
+				arrayPos6 -= 20
+				if object.charPos.x > arrayPos6
+					object.charPos.x = temp0
+					object.charPos.x += 66
+					object.charPos.y += 8
+					
+					// Below icon: move to the left of the box
+					arrayPos6 = temp1
+					arrayPos6 -= 18
+					arrayPos6 += 72
+					if object.charPos.y >= arrayPos6
+						object.charPos.x -= 72
+					end if
+				end if
+			end if
+
+			object.charPos.x += 8
+			
+			arrayPos2++
+			arrayPos7--
+		loop
+
+		object.charPos.y += 8
+
+		arrayPos1++
+	loop
+
+	SetPaletteEntry(0, 6, 0xE0E0E0)
+	SetPaletteEntry(0, 7, 0xA0A0A0)
+end function
+
+
+// ========================
+// Events
+// ========================
+
+event ObjectUpdate
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos7 = checkResult
+
+	object.targetYPos = object.currentSelection
+	object.targetYPos--
+	if object.targetYPos < 1
+		object.targetYPos = 1
+	end if
+	object.targetYPos *= 30
+	object.targetYPos <<= 16
+
+	CallNativeFunction4(GetModCount, MENU_1, false, arrayPos0, false)
+	checkResult -= 4
+	if checkResult < 1
+		checkResult = 1
+	end if
+	checkResult *= 30
+	checkResult <<= 16
+	if object.targetYPos >= checkResult
+		object.targetYPos = checkResult
+	end if
+
+	if object.speed == 0
+		temp0 = object.targetYPos
+		temp0 -= object.fauxYPos
+		temp0 /= 8
+
+		temp1 = temp0
+		Abs(temp1)
+		if temp1 > 0x1000
+			object.fauxYPos += temp0
+		else
+			object.fauxYPos = object.targetYPos
+		end if
+	end if
+
+	arrayPos1 = 0
+	while arrayPos1 < 256
+		if object.currentSelection == arrayPos1
+			temp0 = 0x60000
+			GetTableValue(temp2, arrayPos1, Mods_SelectionOffsets)
+			temp0 -= temp2
+			temp0 /= 4
+
+			temp2 += temp0
+			SetTableValue(temp2, arrayPos1, Mods_SelectionOffsets)
+		else
+			temp0 = 0x00000
+			GetTableValue(temp2, arrayPos1, Mods_SelectionOffsets)
+			temp0 -= temp2
+			temp0 /= 4
+
+			temp2 += temp0
+			SetTableValue(temp2, arrayPos1, Mods_SelectionOffsets)
+		end if
+
+		temp0 = 0x00000
+		GetTableValue(temp2, arrayPos1, Mods_ShakeOffsets)
+		temp0 -= temp2
+		temp0 /= 4
+
+		temp2 += temp0
+		SetTableValue(temp2, arrayPos1, Mods_ShakeOffsets)
+
+		temp0 = 0x00000
+		GetTableValue(temp2, arrayPos1, Mods_VerticalOffsets)
+		temp0 -= temp2
+		temp0 /= 4
+
+		temp2 += temp0
+		SetTableValue(temp2, arrayPos1, Mods_VerticalOffsets)
+
+		arrayPos1++
+	loop
+
+	options.gameMode = MODE_NOSAVE
+	options.stageSelectFlag = false
+	stage.debugMode = false
+
+#platform: USE_ORIGINS
+	recRing = 0
+	recScore = 0
+#endplatform
+	lampPostID = 0
+
+	switch object.state
+	case MODS_STATE_INIT
+		object.fade = 256
+		object.state++
+		break
+
+	case MODS_STATE_FADEIN
+		object.fade -= 8
+		if object.fade < 7
+			object.fade = 0
+			object.state = MODS_STATE_CONTROLS
+		end if
+		break
+
+	case MODS_STATE_RETURNING
+		if object.changedMods == true
+			PlaySfx(SfxName[Score Total], false)
+			object.changedMods = false
+		end if
+
+		object.drawOrder = 4
+
+		object[1].type = TypeName[Main Menu]
+		object[1].priority = PRIORITY_ACTIVE
+		object[1].state = MENUS_STATE_NONE
+		object[1].drawOrder = 3
+		object[1].currentSelection = object.type
+		object[1].currentSelection -= TypeName[Main Menu]
+		object[1].currentSelection--
+		object[1].xpos = object[1].currentSelection
+#platform: USE_STANDALONE
+		if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+			object[1].xpos--
+		end if
+#endplatform
+#platform: USE_ORIGINS
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+				object[1].xpos--
+			end if
+		end if
+#endplatform
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDV
+				object[1].xpos--
+			end if
+		end if
+		object[1].xpos *= 190
+		object[1].xpos <<= 16
+		object[1].targetXPos = object[1].xpos
+
+		temp0 = screen.ycenter
+		temp0 /= 2
+		temp0 += screen.ysize
+		temp0 /= 2
+		temp0 <<= 16
+		if object.ypos < temp0
+			object.yvel += 0x8000
+		else
+			object.yvel -= 0x8000
+		end if
+		object.ypos += object.yvel
+		object[2].ypos += object.yvel
+
+		object.spikesPos.y = object.ypos
+		object.spikesPos.y >>= 16
+
+		if object.spikesPos.y <= 0
+			CopyObject(0, 1, 1)
+			object[0].state = MODS_STATE_CONTROLS
+			object[0].drawOrder = 3
+			object[0].spikesPos.y = 0
+			object[0].ypos = 0
+
+			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+		end if
+
+		object[1].ypos = object[0].ypos
+		break
+
+	case MODS_STATE_CONTROLS
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		arrayPos0 = checkResult
+
+		temp7 = touchscreen[arrayPos0].ypos
+
+		if temp7 <= 0
+			temp7 = 0
+		end if
+
+		if temp7 >= screen.ysize
+			temp7 = screen.ysize
+		end if
+
+		if checkResult == -1
+			object.prevTouchPos = temp7
+		end if
+
+		if object.prevTouchPos <= 0
+			object.prevTouchPos = temp7
+		end if
+
+		if object.prevTouchPos >= screen.ysize
+			object.prevTouchPos = temp7
+		end if
+
+		temp6 = checkResult
+
+		temp5 = object.fauxYPos
+
+		if checkResult > -1
+			if temp7 > 0
+				if temp7 < screen.ysize
+					object.speed = temp7
+					object.speed -= object.prevTouchPos
+					object.speed <<= 16
+
+					// Max speed of 48 pixels 
+					if object.speed < -0x300000
+						object.speed = -0x300000
+					end if
+					if object.speed > 0x300000
+						object.speed = 0x300000
+					end if
+
+					object.fauxYPos -= object.speed
+
+					if temp5 != object.fauxYPos
+						object.currentSelection = object.fauxYPos
+						object.currentSelection >>= 16
+						object.currentSelection += 30
+						object.currentSelection /= 30
+					end if
+
+					if object.currentSelection < 0
+						object.currentSelection = 0
+					end if
+
+					temp0 = object.optionCount
+					temp0--
+					if object.currentSelection > temp0
+						object.currentSelection = temp0
+					end if
+				end if
+			end if
+
+			object.prevTouchPos = temp7
+		else
+			temp0 = -25
+			temp0 <<= 16
+			if object.fauxYPos < temp0
+				object.speed = -0x8000
+			end if
+
+			temp0 = object.optionCount
+			temp0--
+			temp0 *= 22
+			temp0 += 25
+			temp0 <<= 16
+			if object.fauxYPos > temp0
+				object.speed = 0x8000
+			end if
+
+			if object.speed != 0
+				if object.speed > 0
+					object.speed -= 0x8000
+					if object.speed <= 0
+						object.speed = 0
+					end if
+				else
+					object.speed += 0x8000
+					if object.speed >= 0
+						object.speed = 0
+					end if
+				end if
+
+				object.fauxYPos -= object.speed
+
+				object.currentSelection = object.fauxYPos
+				object.currentSelection >>= 16
+				object.currentSelection += 30
+				object.currentSelection /= 30
+
+				if object.currentSelection < 0
+					object.currentSelection = 0
+				end if
+
+				temp0 = object.optionCount
+				temp0--
+				if object.currentSelection > temp0
+					object.currentSelection = temp0
+				end if
+			end if
+		end if
+
+		if object.speed == 0
+			temp0 = 0
+			temp0 *= 30
+			temp0 += screen.ycenter
+
+			temp0 = object.fauxYPos
+			temp0 >>= 16
+			FlipSign(temp0)
+			temp0 += 72
+			temp0 -= 4
+
+			arrayPos1 = 0
+			while arrayPos1 < object.optionCount
+				temp1 = screen.xsize
+				temp1 -= 188
+				temp2 = temp0
+				temp2 += 22
+				temp2 += 4
+
+				CheckEqual(arrayPos0, -1)
+				temp3 = checkResult
+				CheckNotEqual(object.heldLastFrame, arrayPos0)
+				temp3 &= checkResult
+				CheckGreater(touchscreen[0].xpos, 0)
+				temp3 &= checkResult
+				CheckLower(touchscreen[0].xpos, temp1)
+				temp3 &= checkResult
+				CheckGreater(touchscreen[0].ypos, temp0)
+				temp3 &= checkResult
+				CheckLower(touchscreen[0].ypos, temp2)
+				temp3 &= checkResult
+				if temp3 == true
+					temp3 = object.currentSelection
+
+					temp4 = object.reordering
+					temp4 ^= true
+
+					if object.reordering == true
+						temp5 = temp3
+						temp5 -= arrayPos1
+						if temp5 == 0
+							temp4 = true
+						else
+							object.changedMods = true
+
+							if temp5 > 0
+								while temp5 > 0
+									CallNativeFunction2(MoveMod, object.currentSelection, true)
+
+									temp0 = -30
+									temp0 <<= 16
+									SetTableValue(temp0, object.currentSelection, Mods_VerticalOffsets)
+									
+									arrayPos0 = object.currentSelection
+									arrayPos0--
+									temp0 = 30
+									temp0 <<= 16
+									SetTableValue(temp0, arrayPos0, Mods_VerticalOffsets)
+									
+									GetTableValue(temp0, object.currentSelection, Mods_SelectionOffsets)
+									GetTableValue(temp1, arrayPos0, Mods_SelectionOffsets)
+									SetTableValue(temp1, object.currentSelection, Mods_SelectionOffsets)
+									SetTableValue(temp0, arrayPos0, Mods_SelectionOffsets)
+
+									object.currentSelection--
+									temp5--
+								loop
+							else
+								while temp5 < 0
+									CallNativeFunction2(MoveMod, object.currentSelection, false)
+
+									temp0 = 30
+									temp0 <<= 16
+									SetTableValue(temp0, object.currentSelection, Mods_VerticalOffsets)
+									
+									arrayPos0 = object.currentSelection
+									arrayPos0++
+									temp0 = -30
+									temp0 <<= 16
+									SetTableValue(temp0, arrayPos0, Mods_VerticalOffsets)
+									
+									GetTableValue(temp0, object.currentSelection, Mods_SelectionOffsets)
+									GetTableValue(temp1, arrayPos0, Mods_SelectionOffsets)
+									SetTableValue(temp1, object.currentSelection, Mods_SelectionOffsets)
+									SetTableValue(temp0, arrayPos0, Mods_SelectionOffsets)
+
+									object.currentSelection++
+									temp5++
+								loop
+							end if
+
+							// Make sure things don't look off when doing big jumps
+							temp0 = temp3
+							temp0 -= arrayPos1
+							temp0 *= 30
+							temp0 <<= 16
+							SetTableValue(temp0, object.currentSelection, Mods_VerticalOffsets)
+						end if
+					end if
+
+					object.currentSelection = arrayPos1
+					keyPress[0].buttonA = temp4
+					if temp4 == false
+						PlaySfx(SfxName[Beep 3], false)
+					end if
+				end if
+
+				temp0 += 30
+				arrayPos1++
+			loop
+
+			temp3 = screen.xsize
+			temp3 -= 96
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 28)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 50)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonB = true
+			end If
+
+			temp3 = screen.xsize
+			temp3 -= 96
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 50)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 72)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonA = true
+			end If
+
+			temp3 = screen.xsize
+			temp3 -= 96
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 72)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 94)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonX = true
+			end If
+
+			temp0 = object.reordering
+			object.reordering ^= keyPress[0].buttonX
+			if object.reordering != temp0
+				PlaySfx(SfxName[Spike], false)
+			end if
+
+			if keyPress[0].up == true
+				// proceedMove
+				temp7 = true
+
+				if object.reordering == true
+					if object.currentSelection <= 0
+						temp7 = false
+					else
+						object.changedMods = true
+						CallNativeFunction2(MoveMod, object.currentSelection, true)
+
+						temp0 = -30
+						temp0 <<= 16
+						SetTableValue(temp0, object.currentSelection, Mods_VerticalOffsets)
+						
+						arrayPos0 = object.currentSelection
+						arrayPos0--
+						temp0 = 30
+						temp0 <<= 16
+						SetTableValue(temp0, arrayPos0, Mods_VerticalOffsets)
+						
+						GetTableValue(temp0, object.currentSelection, Mods_SelectionOffsets)
+						GetTableValue(temp1, arrayPos0, Mods_SelectionOffsets)
+						SetTableValue(temp1, object.currentSelection, Mods_SelectionOffsets)
+						SetTableValue(temp0, arrayPos0, Mods_SelectionOffsets)
+					end if
+				end if
+
+				if temp7 == true
+					object.currentSelection--
+					if object.currentSelection < 0
+						object.currentSelection = object.optionCount
+						object.currentSelection--
+					end if
+
+					PlaySfx(SfxName[Beep 3], false)
+				end if
+			end if
+
+			if keyPress[0].down == true
+				// proceedMove
+				temp7 = true
+
+				if object.reordering == true
+					temp0 = object.optionCount
+					temp0--
+					if object.currentSelection >= temp0
+						temp7 = false
+					else
+						object.changedMods = true
+						CallNativeFunction2(MoveMod, object.currentSelection, false)
+
+						temp0 = 30
+						temp0 <<= 16
+						SetTableValue(temp0, object.currentSelection, Mods_VerticalOffsets)
+						
+						arrayPos0 = object.currentSelection
+						arrayPos0++
+						temp0 = -30
+						temp0 <<= 16
+						SetTableValue(temp0, arrayPos0, Mods_VerticalOffsets)
+						
+						GetTableValue(temp0, object.currentSelection, Mods_SelectionOffsets)
+						GetTableValue(temp1, arrayPos0, Mods_SelectionOffsets)
+						SetTableValue(temp1, object.currentSelection, Mods_SelectionOffsets)
+						SetTableValue(temp0, arrayPos0, Mods_SelectionOffsets)
+					end if
+				end if
+
+				if temp7 == true
+					object.currentSelection++
+					object.currentSelection %= object.optionCount
+
+					PlaySfx(SfxName[Beep 3], false)
+				end if
+			end if
+
+			temp0 = keyPress[0].left
+			temp0 |= keyPress[0].right
+			temp0 |= keyPress[0].buttonA
+			temp0 |= keyPress[0].start
+			if temp0 == true
+				if object.currentSelection == object.phobosSlot
+					SetTableValue(0x80000, object.currentSelection, Mods_ShakeOffsets)
+		
+					PlaySfx(SfxName[Impact 5], false)
+				else
+					object.changedMods = true
+
+					CallNativeFunction2(GetModActive, object.currentSelection, false)
+					checkResult ^= true
+					CallNativeFunction2(SetModActive, object.currentSelection, checkResult)
+
+					PlaySfx(SfxName[Lamp Post], false)
+				end if
+			end if
+
+			if keyPress[0].buttonB == true
+				ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+				object.state = MODS_STATE_RETURNING
+				object.reordering = false
+
+				if object.changedMods == true
+					arrayPos0 = 0
+					while arrayPos0 < 400
+						StopSfx(arrayPos0)
+						arrayPos0++
+					loop
+
+					object.recOffset = TypeName[Main Menu]
+					CopyObject(1184, 0, 1024)
+					stage.listPos = StageName[P - LEVEL SELECT]
+					LoadStage()
+					CallNativeFunction(RefreshEngine)
+					engine.state = 1
+				else
+					PlaySfx(SfxName[Kshink], false)
+				end if
+
+				SetPaletteEntry(0, 74, 0x202020)
+			end if
+		end if
+		break
+
+	end switch
+
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
+
+	object.angle += 2
+	object.angle &= 511
+
+	CallNativeFunction4(GetModCount, MENU_1, false, arrayPos0, false)
+	object.optionCount = checkResult
+
+	object.heldLastFrame = arrayPos7
+end event
+
+
+event ObjectDraw
+	LoadSpriteSheet("Menu/Mods.gif")
+	object.inkEffect = INK_ALPHA
+	object.alpha = 128
+	object.direction = FLIP_Y
+	
+	temp7 = object.angle
+
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
+
+	CallNativeFunction4(GetModCount, MENU_1, false, arrayPos0, false)
+	object.optionCount = checkResult
+	arrayPos0 = 0
+	while arrayPos0 < object.optionCount
+		temp1 = arrayPos0
+		temp1 *= 30
+		temp1 += screen.ycenter
+		temp0 = object.ypos
+		temp0 >>= 16
+		temp0 /= 2
+		temp0 -= temp6
+		temp1 -= temp0
+
+		GetTableValue(temp2, arrayPos0, Mods_ShakeOffsets)
+		temp2 >>= 16
+		temp2 /= 2
+		GetBit(temp0, temp2, 0)
+		if temp0 == 0
+			temp1 -= temp2
+		else
+			temp1 += temp2
+		end if
+
+		Sin(temp2, temp7)
+		temp2 /= 192
+
+		temp0 = object.fauxYPos
+		temp0 >>= 16
+		temp1 -= temp0
+		temp1 -= 160
+
+		temp0 = object.xpos
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += temp2
+
+		GetTableValue(temp2, arrayPos0, Mods_SelectionOffsets)
+		temp2 >>= 16
+		temp0 += temp2
+		temp0 += 13
+
+		GetTableValue(temp2, arrayPos0, Mods_VerticalOffsets)
+		temp2 >>= 16
+		temp1 += temp2
+
+		temp3 = object.ypos
+		temp3 >>= 16
+		temp3 -= temp6
+		FlipSign(temp3)
+		temp3 -= 24
+
+		temp2 = screen.ycenter
+		temp2 /= 2
+		temp2 += screen.ysize
+		temp2 -= 80
+
+		if temp3 < temp1
+			temp2 = temp0
+			temp3 = temp1
+			temp3 -= 39
+			if object.currentSelection == arrayPos0
+				if object.reordering == true
+					temp4 = 0x00
+					temp6 = 0x40
+				else
+					temp4 = 0x18
+					temp6 = temp4
+				end if
+			else
+				temp4 = 0x00
+				temp6 = temp4
+			end if
+			temp5 = screen.xsize
+			temp5 -= 209
+			DrawRect(temp2, temp3, temp5, 22, temp6, temp4, temp4, 0x80)
+
+			CallFunction(Mods_HandleName)
+
+			LoadSpriteSheet("Menu/Mods.gif")
+			if object.isPhobosCut == true
+				DrawSpriteScreenXY(3, temp0, temp1)	// Phobos Icon
+			else
+				DrawSpriteScreenXY(2, temp0, temp1)	// Icon
+			end if
+		end if
+
+		temp7 += 64
+		arrayPos0++
+	loop
+
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
+
+
+	Sin(temp2, temp7)
+	temp2 /= 64
+
+	temp0 = object.xpos
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 += screen.xsize
+	temp0 -= 187
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp6
+	temp1 /= 2
+	FlipSign(temp1)
+	temp1 += screen.ycenter
+	temp1 += temp2
+
+	temp3 = object.ypos
+	temp3 >>= 16
+	temp3 -= temp6
+	FlipSign(temp3)
+
+	if temp3 < temp1
+		temp2 = temp0
+		temp3 = temp1
+		temp3 -= 22
+		DrawRect(temp2, temp3, 182, 106, 0x00, 0x00, 0x00, 0x80)
+
+		temp2 += 4
+		temp3 += 3
+		DrawRect(temp2, temp3, 66, 66, 0xE0, 0xE0, 0xE0, 0xFF)
+
+		if object.currentSelection == object.phobosSlot
+			DrawSpriteScreenXY(5, temp0, temp1)	// Phobos Icon
+		else
+			DrawSpriteScreenXY(4, temp0, temp1)	// Icon
+		end if
+
+		arrayPos0 = object.currentSelection
+		CallFunction(Mods_HandleText)
+	end if
+
+	LoadSpriteSheet("Menu/Mods.gif")
+	temp2 = screen.ycenter
+	temp2 /= 2
+	temp2 += screen.ysize
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp2
+	FlipSign(temp1)
+	temp1 /= 3
+	temp1 += 33
+	if temp1 <= 64
+		temp0 = screen.xsize
+		temp0 -= 96
+		
+		temp0 = screen.xsize
+		temp0 -= 144
+		DrawSpriteScreenXY(1, temp0, temp1)	// "MODS"
+
+		LoadSpriteSheet("Menu/Buttons.gif")
+		SetActivePalette(7, 0, screen.ysize)
+
+		temp0 = screen.xsize
+		temp0 -= 12
+		temp1 -= 4
+		DrawSpriteScreenXY(262, temp0, temp1)			// [B] Back
+		DrawSpriteScreenXY(263, temp0, temp1)
+
+		temp1 += 22
+		DrawSpriteScreenXY(264, temp0, temp1)			// [A] Confirm
+		DrawSpriteScreenXY(265, temp0, temp1)
+
+		temp1 += 22
+		DrawSpriteScreenXY(266, temp0, temp1)			// [X] Info
+		DrawSpriteScreenXY(267, temp0, temp1)
+		
+		LoadSpriteSheet("Menu/Options.gif")
+		SetActivePalette(0, 0, screen.ysize)
+	end if
+
+	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= 200
+	arrayPos0 /= 2
+
+	object.direction = FLIP_Y
+
+	temp0 = object.xpos
+	temp0 /= 2
+	temp0 >>= 16
+	arrayPos0 -= temp0
+
+	temp0 = screen.xsize
+	temp0 += 78
+	while arrayPos0 <= temp0
+		if object.state > MODS_STATE_INIT
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
+
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
+
+			temp3 = arrayPos0
+			temp3 -= 10
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp1 /= 8
+			temp1 += screen.ysize
+			DrawSpriteScreenXY(0, temp3, temp1)		// Bottom Spikes
+		end if
+		arrayPos0 += 20
+	loop
+
+	temp1 = object[0].ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 += screen.ysize
+	temp1 -= 8
+	DrawRect(0, temp1, screen.xsize, 72, 0xE0, 0xE0, 0x00, 255)
+
+	if object.fade > 2
+		SetScreenFade(0, 0, 0, object.fade)
+	end if
+end event
+
+
+event ObjectStartup
+	LoadSpriteSheet("Menu/Mods.gif")
+	
+	SpriteFrame(0, -26, 20, 26, 1, 1)		// #0  - Spike
+	SpriteFrame(-41, 0, 82, 56, 22, 1)		// #1  - "MODS"
+	SpriteFrame(4, -36, 16, 16, 105, 1)		// #2  - Regular Small Icon
+	SpriteFrame(4, -36, 16, 16, 122, 1)		// #3  - Phobos Small Icon
+	SpriteFrame(5, -18, 64, 64, 1, 58)		// #4  - Regular Icon
+	SpriteFrame(5, -18, 64, 64, 66, 58)		// #5  - Phobos Icon
+
+	// Setup the menu frames using spriteframes
+	arrayPos0 = 0
+	while arrayPos0 < 128
+		arrayPos1 = 0
+		while arrayPos1 < 128
+			SpriteFrame(0, 0, 8, 8, arrayPos1, arrayPos0)
+
+			arrayPos1 += 8
+		loop
+
+		arrayPos0 += 8
+	loop
+
+	temp7 = saveRAM[261]
+	temp7 *= 21
+	temp7++
+	SpriteFrame(-20, 0, 20, 20, 22, temp7)		// #262 - [B]
+	SpriteFrame(-55, 7, 32, 7, 85, 9)			// #263 - "BACK"
+	SpriteFrame(-20, 0, 20, 20, 1, temp7)		// #264 - [A]
+	SpriteFrame(-79, 7, 56, 7, 85, 1)			// #265 - "CONFIRM"
+	SpriteFrame(-20, 0, 20, 20, 43, temp7)		// #266 - [X]
+	SpriteFrame(-79, 7, 56, 7, 116, 17)			// #267 - "REORDER"
+	
+	temp0 = object[0].recOffset
+	temp0 -= TypeName[Main Menu]
+	if temp0 != 0
+		if object[0].recOffset != 0
+			object[0].type = TypeName[Mods]
+			object[1].type = TypeName[Main Menu]
+			object[2].type = TypeName[Background]
+		end if
+	end if
+
+	// Fill the table with dummy placeholders
+	temp0 = 0
+	while temp0 < 256
+		GetTableValue(checkResult, temp0, ModTables_ModTypesTable)
+		if checkResult < TypeName[Pause Menu]
+			SetTableValue(TypeName[Mods], temp0, ModTables_ModTypesTable)
+			SetTableValue(Mod_IconSmall, temp0, ModTables_ModIconsSmall)
+			SetTableValue(Mod_IconBig, temp0, ModTables_ModIconsBig)
+		end if
+		temp0++
+	loop
+end event

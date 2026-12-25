@@ -14,436 +14,108 @@ private alias object.value2  : object.currentSelection
 private alias object.value3  : object.flashTimer
 private alias object.value4  : object.spikesPos.x
 private alias object.value5  : object.spikesPos.y
-private alias object.value6  : object.titlePos.y
-private alias object.value7  : object.gradientAlphaOffset
-private alias object.value8  : object.button1Offset
-private alias object.value9  : object.button2Offset
-private alias object.value10 : object.button3Offset
-private alias object.value11 : object.button4Offset
-private alias object.value12 : object.scrollAmount
-private alias object.value13 : object.scrollingUp
-private alias object.value14 : object.pressedLR
-private alias object.value15 : object.pressedUD
-private alias object.value16 : object.pressedA
-private alias object.value17 : object.recordsPos
-private alias object.value18 : object.chosenAct
-private alias object.value19 : object.record1.time
-private alias object.value20 : object.record2.time
-private alias object.value21 : object.record3.time
-private alias object.value22 : object.recordsSel
-private alias object.value23 : object.backSelected
-private alias object.value24 : object.beatenRecord
-private alias object.value25 : object.bRecordFlash
-private alias object.value26 : object.bRecordTimer
+private alias object.value6  : object.optionCount
+
+private alias object.value7  : object.targetYPos
+private alias object.value8  : object.fauxYPos
+private alias object.value9  : object.charPos.x
+private alias object.value10 : object.charPos.y
+private alias object.value11 : object.prevTouchPos
+
+private alias object.value12 : object.touchPos
+private alias object.value13 : object.headerOffset
+private alias object.value14 : object.headerTarget
+private alias object.value15 : object.selectedCharacter
+private alias object.value16 : object.arrowFlash
+
+private alias object.value17 : object.hours
+private alias object.value18 : object.minutes
+private alias object.value19 : object.seconds
+private alias object.value20 : object.milliseconds
+private alias object.value21 : object.totalTime
+
+private alias object.value22 : object.actNumber
+private alias object.value23 : object.record1.time
+private alias object.value24 : object.record2.time
+private alias object.value25 : object.record3.time
+
+private alias object.value26 : object.buttonPos.x
+private alias object.value27 : object.heldLastFrame
+
+private alias object.value28 : object.returning
+private alias object.value29 : object.spikeOffset
+
+private alias object.value30 : object.shake
+private alias object.value31 : object.beatenRecord
+private alias object.value32 : object.timeFlashTimer
 
 // States
-private alias 0  : TATTACK_INIT
-private alias 1  : TATTACK_PART1_SLIDEIN
-private alias 2  : TATTACK_PART1_CONTROLS
-private alias 3  : TATTACK_PART1_FLASHOPTION
-private alias 4  : TATTACK_PART1_SLIDEOUT
-private alias 5  : TATTACK_PART1_RETURNING
-private alias 6  : TATTACK_PART2_SLIDEIN
-private alias 7  : TATTACK_PART2_CONTROLS
-private alias 8  : TATTACK_PART2_FLASHOPTION
-private alias 9  : TATTACK_PART2_SWITCHACT
-private alias 10 : TATTACK_PART2_LOADSTAGE
-private alias 11 : TATTACK_PART2_RETURNING
-private alias 12 : TATTACK_PART2_PROCESSTIME
+private alias 0  : TIMEATTACK_STATE_INIT
+private alias 1  : TIMEATTACK_STATE_FADEIN
+private alias 2  : TIMEATTACK_STATE_RETURNING
+private alias 3  : TIMEATTACK_STATE_PLAYERSELECT
+private alias 4  : TIMEATTACK_STATE_ZONESELECT
+private alias 5  : TIMEATTACK_STATE_FLASHZONE
+private alias 6  : TIMEATTACK_STATE_TRANSITION_MTF
+private alias 7  : TIMEATTACK_STATE_ACTSELECT
+private alias 8  : TIMEATTACK_STATE_FLASHACT
+private alias 9  : TIMEATTACK_STATE_LOADSTAGE
+private alias 10 : TIMEATTACK_STATE_TRANSITION_FTM
 
-// Selections
-private alias 12 : TATTACK_BACK
+// Options
+private alias 0 : TIMEATTACK_GHZ
+private alias 1 : TIMEATTACK_MZ
+private alias 2 : TIMEATTACK_SYZ
+private alias 3 : TIMEATTACK_LZ
+private alias 4 : TIMEATTACK_SLZ
+private alias 5 : TIMEATTACK_SBZ
+private alias 6 : TIMEATTACK_FZ
+private alias 7 : TIMEATTACK_SS
 
-// Game Mode Aliases
-private alias 0 : MODE_NOSAVE
-private alias 1 : MODE_SAVEGAME
-private alias 2 : MODE_TIMEATTACK
+// Achievements
+private alias 11 : ACHIEVEMENT_BEATTHECLOCK
+
+// Text Menu Info Type Aliases
+private alias 0 : TEXTINFO_TEXTDATA
+private alias 1 : TEXTINFO_TEXTSIZE
+private alias 2 : TEXTINFO_ROWCOUNT
+
 
 // ========================
 // Events
 // ========================
 
 event ObjectUpdate
-	if object.state != TATTACK_PART1_RETURNING
-		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
-		end if
-	else
-		options.physicalControls = true
-	end if
-
-	if options.physicalControls == false
-		temp0 = screen.xcenter
-		temp0 -= 56
-		CheckTouchRect(0, 96, temp0, screen.ysize)
-		if checkResult > -1
-			arrayPos0 = checkResult
-			temp0 = touchscreen[arrayPos0].xpos
-			temp0 -= 60	
-			temp1 = touchscreen[arrayPos0].ypos
-			temp1 -= 184
-			ATan2(temp2, temp0, temp1)
-			temp2 += 0x20
-			temp2 &= 0xFF
-			temp2 >>= 6
-			switch temp2
-			case 0
-				keyDown[0].right = true
-				if object.pressedLR == false
-					keyPress[0].right |= keyDown[0].right
-				end if
-				object.pressedLR = keyDown[0].right
-				break
-
-			case 1
-				keyDown[0].down = true
-				if object.pressedUD == false
-					keyPress[0].down |= keyDown[0].down
-				end if
-				object.pressedUD = keyDown[0].down
-				break
-
-			case 2
-				keyDown[0].left = true
-				if object.pressedLR == false
-					keyPress[0].left |= keyDown[0].left
-				end if
-				object.pressedLR = keyDown[0].left
-				break
-
-			case 3
-				keyDown[0].up = true
-				if object.pressedUD == false
-				keyPress[0].up |= keyDown[0].up
-				end if
-				object.pressedUD = keyDown[0].up
-				break
-				
-			end switch
-		else
-			object.pressedLR = false
-			object.pressedUD = false
-		end if
-
-		temp0 = screen.xsize
-		temp0 -= 128
-		CheckTouchRect(temp0, 96, screen.xsize, screen.ysize)
-		if checkResult > -1
-			keyDown[0].buttonA = true
-			if object.pressedA == false
-				keyPress[0].buttonA |= keyDown[0].buttonA
-			end if
-			object.pressedA = keyDown[0].buttonA
-		else
-			object.pressedA = false
+	if object.totalTime <= 270000
+		if object.totalTime != 0
+			// Grant the "Beat the Clock" achievement
+			arrayPos0 = ACHIEVEMENT_BEATTHECLOCK
+			CallFunction(StageSetup_GiveAchievement)
 		end if
 	end if
 
-	switch object.state
-	case TATTACK_INIT
-		object.spikesPos.x = screen.xsize
-		object.spikesPos.x += 34
-		object.titlePos.y = -26
-		object.button1Offset = 362
-		object.button2Offset = 362
-		object.button3Offset = 362
-		object.button4Offset = 362
-		object.scale = 1024
-		object.scrollingUp = true
-		object.state++
-		if stage.lastMenu == 2
-			stage.lastMenu = 0
-
-			object.state = TATTACK_PART2_PROCESSTIME
-			object.recordsPos = 46
-			object.fade = 256
-
-			object.currentSelection = timeAttack.zone
-			object.chosenAct = timeAttack.act
-
-			temp2 = object.currentSelection
-			if object.currentSelection == 7
-				temp2--
-			end if
-			temp2 *= 9
-			arrayPos1 = 64
-			if object.currentSelection == 7
-				arrayPos1 += 3
-			end if
-			arrayPos1 += temp2
-
-			temp2 = object.chosenAct
-			temp2 *= 3
-			arrayPos1 += temp2
-
-			arrayPos2 = arrayPos1
-			arrayPos2++
-			arrayPos3 = arrayPos1
-			arrayPos3 += 2
-			if timeAttack.result <= saveRAM[arrayPos3]
-				object.beatenRecord = 3
-			end if
-
-			if timeAttack.result <= saveRAM[arrayPos2]
-				object.beatenRecord = 2
-			end if
-
-			if timeAttack.result <= saveRAM[arrayPos1]
-				object.beatenRecord = 1
-			end if
-
-			if object.beatenRecord == 3
-				saveRAM[arrayPos3] = timeAttack.result
-			end if
-
-			if object.beatenRecord == 2
-				saveRAM[arrayPos3] = saveRAM[arrayPos2]
-				saveRAM[arrayPos2] = timeAttack.result
-			end if
-
-			if object.beatenRecord == 1
-				saveRAM[arrayPos3] = saveRAM[arrayPos2]
-				saveRAM[arrayPos2] = saveRAM[arrayPos1]
-				saveRAM[arrayPos1] = timeAttack.result
-			end if
-
-			WriteSaveRAM()
-
-			temp2 = object.currentSelection
-			if object.currentSelection == 7
-				temp2--
-			end if
-			temp2 *= 9
-			arrayPos1 = 64
-			if object.currentSelection == 7
-				arrayPos1 += 3
-			end if
-			arrayPos1 += temp2
-
-			temp2 = object.chosenAct
-			temp2 *= 3
-			arrayPos1 += temp2
-			object.record1.time = saveRAM[arrayPos1]
-			arrayPos1++
-			object.record2.time = saveRAM[arrayPos1]
-			arrayPos1++
-			object.record3.time = saveRAM[arrayPos1]
-
-			object.spikesPos.x = screen.xsize
-			if screen.xsize <= 320
-				object.spikesPos.x += 16
-			end if
-
-			object.titlePos.y = 5
-
-			temp0 = object.currentSelection
-
-			if temp0 >= 5
-				temp0 = 5
-			end if
-			object.scrollAmount = temp0
-			object.scrollAmount *= 62
-			object.scrollAmount += temp0
-			object.scrollAmount += temp0
-
-			PlaySfx(SfxName[Event], false)
-
-			object.bRecordTimer = 60
-
-			SetScreenFade(0, 0, 0, 255)
-		end if
-		break
-
-	case TATTACK_PART1_SLIDEIN
-		object.spikesPos.x -= 4
-		temp0 = screen.xsize
-		temp0 += 4
-		if screen.xsize <= 320
-			temp0 += 16
-		end if
-		if object.spikesPos.x < temp0
-			object.spikesPos.x = screen.xsize
-			if screen.xsize <= 320
-				object.spikesPos.x += 16
-			end if
-		end if
-
-		object.button1Offset -= 24
-		if object.button1Offset < 24
-			object.button1Offset = 0
-		end if
-
-		if object.button1Offset <= 240
-			object.button2Offset -= 24
-			if object.button2Offset < 24
-				object.button2Offset = 0
-			end if
-		end if
-
-		if object.button2Offset <= 240
-			object.button3Offset -= 24
-			if object.button3Offset < 24
-				object.button3Offset = 0
-			end if
-		end if
-
-		if object.button3Offset <= 240
-			object.button4Offset -= 24
-			if object.button4Offset < 24
-				object.button4Offset = 0
-				object.state++
-			end if
-		end if
-
-		if object.alpha < 250
-			object.alpha += 8
+	if object.returning == true
+		if timeAttack.result == 1000000
+			// Came in from Pause Menu
+			object.spikeOffset = screen.ycenter
+			object.spikeOffset -= 21
+			object.spikeOffset <<= 16
 		else
-			object.alpha = 255
+			// Finished a stage
+			object.spikeOffset = 0
+			object.fade = 255
 		end if
 
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
+		object.currentSelection = timeAttack.zone
+		object.actNumber = timeAttack.act
+		object.selectedCharacter = stage.playerListPos
+#platform: USE_ORIGINS
+		if stage.playerListPos == PLAYER_AMY_A
+			object.selectedCharacter = PLAYER_KNUCKLES_A
+			object.selectedCharacter++
 		end if
-		break
+#endplatform
 
-	case TATTACK_PART1_CONTROLS
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
-		end if
-
-		if options.physicalControls == false
-			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-			if checkResult > -1
-				temp0 = object.titlePos.y
-				temp0 += 26
-				
-				CheckTouchRect(5, object.titlePos.y, 67, temp0)
-				if checkResult > -1
-					object.backSelected = true
-				else
-					if object.backSelected == true
-						object.backSelected = false
-					end if
-				end if
-			else
-				options.physicalControls = true
-
-				if object.backSelected == true
-					object.state = TATTACK_PART1_RETURNING
-				end if
-			end if
-		end if
-
-		temp0 = object.currentSelection
-		temp0--
-		if object.scrollingUp == true
-			temp0++
-		end if
-
-		if temp0 >= 5
-			temp0 = 5
-		end if
-		object.scrollAmount = temp0
-		object.scrollAmount *= 62
-		object.scrollAmount += temp0
-		object.scrollAmount += temp0
-
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		if object.titlePos.y < 1
-			object.titlePos.y += 4
-		else
-			object.titlePos.y = 5
-		end if
-
-		if keyPress[0].up == true
-			if object.currentSelection >= 1
-				options.physicalControls = true
-				object.scrollingUp = true
-
-				object.currentSelection--
-
-				object.flashTimer = 0
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
-		end if
-
-		if keyPress[0].down == true
-			if object.currentSelection <= 6
-				options.physicalControls = true
-				object.scrollingUp = false
-
-				object.currentSelection++
-
-				object.flashTimer = 0
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
-		end if
-
-		temp0 = keyPress[0].start
-		temp0 |= keyPress[0].buttonA
-		if temp0 == true
-			if object.backSelected == false
-				options.physicalControls = true
-
-				object.state++
-
-				PlaySfx(SfxName[Menu Select], false)
-			end if
-		end if
-
-		if keyPress[0].buttonB == true
-			options.physicalControls = true
-			object.state = TATTACK_PART1_RETURNING
-		end if
-		break
-
-	case TATTACK_PART1_FLASHOPTION
-		object.flashTimer += 3
-		object.flashTimer %= 12
-
-		object.timer++
-		if object.timer >= 36
-			object.flashTimer = 0
-			object.timer = 0
-
-			object.state = TATTACK_PART1_SLIDEOUT
-		end if
-		break
-
-	case TATTACK_PART1_SLIDEOUT
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		object.button1Offset += 24
-		if object.button1Offset > 48
-			object.button2Offset += 24
-			if object.button2Offset > 48
-				object.button3Offset += 24
-				if object.button3Offset > 48
-					object.button4Offset += 24
-					if object.button4Offset > 272
-						object.state = TATTACK_PART2_SLIDEIN
-					end if
-				end if
-			end if
-		end if
-
-		// Prepare things for the records
-		object.recordsPos = -163
 		temp2 = object.currentSelection
 		if object.currentSelection == 7
 			temp2--
@@ -454,221 +126,769 @@ event ObjectUpdate
 			arrayPos1 += 3
 		end if
 		arrayPos1 += temp2
+
+		temp2 = object.actNumber
+		temp2 *= 3
+		arrayPos1 += temp2
+
+		if object.selectedCharacter > PLAYER_SONIC_A
+			temp5 = object.selectedCharacter
+			temp5--
+			temp5 *= 100
+			arrayPos1 += temp5
+			arrayPos1 += 500
+		end if
+		
+		arrayPos2 = arrayPos1
+		arrayPos2++
+		arrayPos3 = arrayPos1
+		arrayPos3 += 2
+		if timeAttack.result <= saveRAM[arrayPos3]
+			object.beatenRecord = 3
+		end if
+
+		if timeAttack.result <= saveRAM[arrayPos2]
+			object.beatenRecord = 2
+		end if
+
+		if timeAttack.result <= saveRAM[arrayPos1]
+			object.beatenRecord = 1
+		end if
+
+		switch object.beatenRecord
+		case 3
+			saveRAM[arrayPos3] = timeAttack.result
+			break
+
+		case 2
+			saveRAM[arrayPos3] = saveRAM[arrayPos2]
+			saveRAM[arrayPos2] = timeAttack.result
+			break
+
+		case 1
+			saveRAM[arrayPos3] = saveRAM[arrayPos2]
+			saveRAM[arrayPos2] = saveRAM[arrayPos1]
+			saveRAM[arrayPos1] = timeAttack.result
+
+			object.timeFlashTimer = 60
+			
+			PlaySfx(SfxName[Event], false)
+			break
+
+		end switch
+
+		WriteSaveRAM()
+
+		temp2 = object.currentSelection
+		if object.currentSelection == 7
+			temp2--
+		end if
+		temp2 *= 9
+		arrayPos1 = 64
+		if object.currentSelection == 7
+			arrayPos1 += 3
+		end if
+		arrayPos1 += temp2
+
+		if object.selectedCharacter > PLAYER_SONIC_A
+			temp5 = object.selectedCharacter
+			temp5--
+			temp5 *= 100
+			arrayPos1 += temp5
+			arrayPos1 += 500
+		end if
+
+		temp2 = object.actNumber
+		temp2 *= 3
+		arrayPos1 += temp2
 		object.record1.time = saveRAM[arrayPos1]
 		arrayPos1++
 		object.record2.time = saveRAM[arrayPos1]
 		arrayPos1++
 		object.record3.time = saveRAM[arrayPos1]
 
-		object.chosenAct = 0
-		object.recordsSel = 0
+		object.returning = false
+	end if
+
+	temp0 = 0
+	temp0 -= object.spikeOffset
+	temp0 /= 8
+	object.spikeOffset += temp0
+
+	temp0 = object.spikeOffset
+	Abs(temp0)
+	if temp0 < 0x8000
+		object.spikeOffset = 0
+	end if
+
+	CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+	arrayPos7 = checkResult
+
+	object.targetYPos = object.currentSelection
+	object.targetYPos *= 70
+	object.targetYPos <<= 16
+
+	temp0 = object.targetYPos
+	temp0 -= object.fauxYPos
+	temp0 /= 8
+
+	if object.speed == 0
+		temp1 = temp0
+		Abs(temp1)
+		if temp1 > 0x1000
+			object.fauxYPos += temp0
+		else
+			object.fauxYPos = object.targetYPos
+		end if
+	end if
+
+	temp0 = object.headerTarget
+	temp0 -= object.headerOffset
+	temp0 /= 8
+
+	temp1 = temp0
+	Abs(temp1)
+	if temp1 > 0x1000
+		object.headerOffset += temp0
+	else
+		object.headerOffset = object.headerTarget
+	end if
+
+	switch object.state
+	case TIMEATTACK_STATE_INIT
+		object.fade = 256
+		object.state++
 		break
 
-	case TATTACK_PART1_RETURNING
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		object.alpha -= 24
-
-		object.spikesPos.x -= 10
-
-		temp5 = screen.xsize
-		temp5 -= 40
-		if object.spikesPos.x == temp5
-			ResetObjectEntity(1, TypeName[Extras], 1, 0, 0)
-			object[1].drawOrder = 6
-			object[1].state = 47
-			object[1].gradientAlphaOffset = 12
+	case TIMEATTACK_STATE_FADEIN
+		object.fade -= 8
+		if object.fade < 7
+			object.fade = 0
+			object.state = TIMEATTACK_STATE_PLAYERSELECT
 		end if
+		break
 
-		if object.spikesPos.x <= temp5
-			screen.xoffset = object.spikesPos.x
-			screen.xoffset -= screen.xsize
-			object[1].gradientAlphaOffset = 12
+	case TIMEATTACK_STATE_RETURNING
+		object.drawOrder = 4
 
-			object[1].flashTimer++
-			object[1].flashTimer %= 12
+		object[1].type = TypeName[Main Menu]
+		object[1].priority = PRIORITY_ACTIVE
+		object[1].state = MENUS_STATE_NONE
+		object[1].drawOrder = 3
+		object[1].currentSelection = object.type
+		object[1].currentSelection -= TypeName[Main Menu]
+		object[1].currentSelection--
+		object[1].xpos = object[1].currentSelection
+#platform: USE_STANDALONE
+		if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+			object[1].xpos--
 		end if
+#endplatform
+#platform: USE_ORIGINS
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDM
+				object[1].xpos--
+			end if
+		end if
+#endplatform
+		if phobos.currentUpdate == 2
+			if object[1].currentSelection >= MAINMENU_OBFUSCATEDV
+				object[1].xpos--
+			end if
+		end if
+		object[1].xpos *= 190
+		object[1].xpos <<= 16
+		object[1].targetYPos = object[1].xpos
 
-		if object.spikesPos.x <= 0
-			ResetObjectEntity(0, TypeName[Extras], 0, 0, 0)
-			object[0].flashTimer = object[1].flashTimer
-			object[0].currentSelection = object[1].currentSelection
-			object[0].gradientAlphaOffset = 12
-			screen.xoffset = 0
+		temp0 = screen.ycenter
+		temp0 /= 2
+		temp0 += screen.ysize
+		temp0 /= 2
+		temp0 <<= 16
+		if object.ypos < temp0
+			object.yvel += 0x8000
+		else
+			object.yvel -= 0x8000
+		end if
+		object.ypos += object.yvel
+		object[2].ypos += object.yvel
+
+		object.spikesPos.y = object.ypos
+		object.spikesPos.y >>= 16
+
+		if object.spikesPos.y <= 0
+			CopyObject(0, 1, 1)
+			object[0].state = TIMEATTACK_STATE_PLAYERSELECT
+			object[0].drawOrder = 3
+			object[0].spikesPos.y = 0
+			object[0].ypos = 0
 
 			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 		end if
+
+		object[1].ypos = object[0].ypos
 		break
 
-	case TATTACK_PART2_SLIDEIN
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		object.recordsPos += 8
-		if object.recordsPos >= 46
-			object.recordsPos = 46
-			object.state++
-		end if
-		object.button1Offset = 362
-		object.button2Offset = 362
-		object.button3Offset = 362
-		object.button4Offset = 362
-		break
-
-	case TATTACK_PART2_CONTROLS
-		object.flashTimer++
-		object.flashTimer %= 12
-
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		object.bRecordTimer--
-		if object.bRecordTimer < 0
-			object.bRecordTimer = 0
-		else
-			object.bRecordFlash++
-			object.bRecordFlash %= 6
-		end if
-
+	case TIMEATTACK_STATE_PLAYERSELECT
+		// Handle Touch Controls
 		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-		if checkResult > -1
-			options.physicalControls = false
+		arrayPos0 = checkResult
+
+		temp0 = object.xpos
+		temp0 *= 3
+		temp0 /= 2
+		temp0 >>= 16
+		FlipSign(temp0)
+		temp0 += screen.xcenter
+		temp0 -= 159
+
+		temp2 = 424
+		temp2 -= screen.xsize
+		temp2 /= 12
+		temp0 += temp2
+		temp1 = temp0
+		temp1 += 71
+
+		temp5 = false
+
+		temp3 = 100
+		temp4 = temp3
+		temp4 += 25
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, temp1)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, temp3)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, temp4)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].up = true
+			temp5 = true
 		end if
 
-		if options.physicalControls == false
-			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
-			if checkResult > -1
-				temp0 = object.titlePos.y
-				temp0 += 26
-				
-				CheckTouchRect(5, object.titlePos.y, 67, temp0)
-				if checkResult > -1
-					object.backSelected = true
-				else
-					if object.backSelected == true
-						object.backSelected = false
-					end if
-				end if
-			else
-				options.physicalControls = true
+		temp3 = 170
+		temp4 = temp3
+		temp4 += 25
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, temp1)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, temp3)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, temp4)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].down = true
+			temp5 = true
+		end if
 
-				if object.backSelected == true
-					object.state = TATTACK_PART2_RETURNING
-				end if
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, temp1)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 70)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 220)
+		temp2 &= checkResult
+		if temp2 == true
+			if temp5 == false
+				keyPress[0].start = true
 			end if
 		end if
 
-		if object.currentSelection != 6
-			temp0 = keyPress[0].left
-			temp0 |= keyPress[0].right
-			if temp0 == true
-				options.physicalControls = true
-				object.recordsSel ^= true
-
-				object.flashTimer = 0
-
-				PlaySfx(SfxName[Score Add], false)
-			end if
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, 0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, 96)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 34)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 60)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonB = true
 		end if
 
-		temp0 = keyPress[0].buttonA
-		temp0 |= keyPress[0].start
+		temp3 = screen.xsize
+		temp3 -= 96
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp3)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, screen.xsize)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 34)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 60)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonA = true
+		end if
+
+		if keyPress[0].up == true
+			object.selectedCharacter++
+
+			temp0 = PLAYER_KNUCKLES_A
+#platform: USE_ORIGINS
+			temp0 += game.hasPlusDLC
+#endplatform
+			if object.selectedCharacter > temp0
+				object.selectedCharacter = PLAYER_SONIC_A
+			end if
+
+			PlaySfx(SfxName[Beep 3], false)
+		end if
+
+		if keyPress[0].down == true
+			object.selectedCharacter--
+			if object.selectedCharacter < PLAYER_SONIC_A
+				object.selectedCharacter = PLAYER_KNUCKLES_A
+
+#platform: USE_ORIGINS
+				if game.hasPlusDLC == true
+					object.selectedCharacter++
+				end if
+#endplatform
+			end if
+
+			PlaySfx(SfxName[Beep 3], false)
+		end if
+		
+		temp0 = keyPress[0].start
+		temp0 |= keyPress[0].buttonA
 		if temp0 == true
-			options.physicalControls = true
-			if object.recordsSel == 0
-				object.state = TATTACK_PART2_FLASHOPTION
-				PlaySfx(SfxName[Menu Select], false)
-			else
-				if object.currentSelection != 6
-					object.state = TATTACK_PART2_SWITCHACT
-				else
-					PlaySfx(SfxName[Score Add], false)
-				end if
-			end if
+			PlaySfx(SfxName[Lamp Post], false)
+			object.state = TIMEATTACK_STATE_ZONESELECT
 		end if
 
 		if keyPress[0].buttonB == true
-			options.physicalControls = true
-			object.state = TATTACK_PART2_RETURNING
-		end if
-		object.xpos = 0
-		object.xvel = 0
-		break
-
-	case TATTACK_PART2_FLASHOPTION
-		object.flashTimer += 3
-		object.flashTimer %= 12
-
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
-		end if
-
-		object.bRecordTimer--
-		if object.bRecordTimer < 0
-			object.bRecordTimer = 0
-		else
-			object.bRecordFlash++
-			object.bRecordFlash %= 6
-		end if
-
-		object.timer++
-		if object.timer >= 36
-			object.flashTimer = 0
-			object.timer = 0
-
-			object.state = TATTACK_PART2_LOADSTAGE
+			PlaySfx(SfxName[Kshink], false)
+			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+			object.state = TIMEATTACK_STATE_RETURNING
 		end if
 		break
 
-	case TATTACK_PART2_SWITCHACT
-		object.flashTimer++
-		object.flashTimer %= 12
+	case TIMEATTACK_STATE_ZONESELECT
+		object.headerTarget = -109
+		object.headerTarget <<= 16
 
-		if object.alpha < 250
-			object.alpha += 8
-		else
-			object.alpha = 255
+		// Handle Touch Controls
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		arrayPos0 = checkResult
+
+		object.touchPos = touchscreen[arrayPos0].ypos
+
+		if object.touchPos <= 0
+			object.touchPos = 0
 		end if
 
-		object.bRecordTimer--
-		if object.bRecordTimer < 0
-			object.bRecordTimer = 0
-		else
-			object.bRecordFlash++
-			object.bRecordFlash %= 6
+		if object.touchPos >= screen.ysize
+			object.touchPos = screen.ysize
 		end if
 
-		if object.xpos <= 126
-			object.xvel += 0x4000
+		if checkResult == -1
+			object.prevTouchPos = object.touchPos
+		end if
+
+		if object.prevTouchPos <= 0
+			object.prevTouchPos = object.touchPos
+		end if
+
+		if object.prevTouchPos >= screen.ysize
+			object.prevTouchPos = object.touchPos
+		end if
+
+		temp6 = checkResult
+
+		if checkResult > -1
+			if object.touchPos > 0
+				if object.touchPos < screen.ysize
+					object.speed = object.touchPos
+					object.speed -= object.prevTouchPos
+					object.speed <<= 16
+
+					// Max speed of 48 pixels 
+					if object.speed < -0x300000
+						object.speed = -0x300000
+					end if
+					if object.speed > 0x300000
+						object.speed = 0x300000
+					end if
+
+					object.fauxYPos -= object.speed
+
+					object.currentSelection = object.fauxYPos
+					object.currentSelection >>= 16
+					object.currentSelection += 50
+					object.currentSelection /= 70
+
+					if object.currentSelection < TIMEATTACK_GHZ
+						object.currentSelection = TIMEATTACK_GHZ
+					end if
+					if object.currentSelection > TIMEATTACK_SS
+						object.currentSelection = TIMEATTACK_SS
+					end if
+				end if
+			end if
+
+			object.prevTouchPos = object.touchPos
 		else
-			if object.xpos <= 128
-				object.xpos += 2
-				object.chosenAct++
-				if object.currentSelection != 7
-					object.chosenAct %= 3
+			temp0 = -25
+			temp0 <<= 16
+			if object.fauxYPos < temp0
+				object.speed = -0x8000
+			end if
+
+			temp0 = TIMEATTACK_SS
+			temp0 *= 70
+			temp0 += 25
+			temp0 <<= 16
+			if object.fauxYPos > temp0
+				object.speed = 0x8000
+			end if
+
+			if object.speed != 0
+				if object.speed > 0
+					object.speed -= 0x8000
+					if object.speed <= 0
+						object.speed = 0
+					end if
 				else
-					object.chosenAct %= 6
+					object.speed += 0x8000
+					if object.speed >= 0
+						object.speed = 0
+					end if
 				end if
 
-				// Update the records for the new act
+				object.fauxYPos -= object.speed
+
+				object.currentSelection = object.fauxYPos
+				object.currentSelection >>= 16
+				object.currentSelection += 50
+				object.currentSelection /= 70
+
+				if object.currentSelection < TIMEATTACK_GHZ
+					object.currentSelection = TIMEATTACK_GHZ
+				end if
+				if object.currentSelection > TIMEATTACK_SS
+					object.currentSelection = TIMEATTACK_SS
+				end if
+			end if
+		end if
+
+		if object.speed == 0
+			temp0 = screen.xsize
+			temp0 -= 252
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 87)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 157)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].start = true
+			end if
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, 0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, 96)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 34)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 60)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonB = true
+			end if
+
+			temp3 = screen.xsize
+			temp3 -= 96
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 34)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 60)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].buttonA = true
+			end if
+			
+			if keyPress[0].up == true
+				object.currentSelection--
+				if object.currentSelection < 0
+					object.currentSelection = object.optionCount
+					object.currentSelection--
+				end if
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			if keyPress[0].down == true
+				object.currentSelection++
+				object.currentSelection %= object.optionCount
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
+
+			temp0 = keyPress[0].start
+			temp0 |= keyPress[0].buttonA
+			if temp0 == true
+				if object.currentSelection != MENUS_STATE_NONE
+					object.state++
+					PlaySfx(SfxName[Beep 4], false)
+
+					object.actNumber = 0
+				end if
+			end If
+
+			if keyPress[0].buttonB == true
+				ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+				object.state = TIMEATTACK_STATE_PLAYERSELECT
+				object.currentSelection = TIMEATTACK_GHZ
+				PlaySfx(SfxName[Spike], false)
+			end if
+		end if
+		break
+
+	case TIMEATTACK_STATE_FLASHZONE
+		object.flashTimer++
+		object.flashTimer %= 8
+
+		object.timer++
+		if object.timer >= 24
+			object.flashTimer = 0
+			object.timer = 0
+			object.state++
+
+			temp2 = object.currentSelection
+			if object.currentSelection == TIMEATTACK_SS
+				temp2--
+			end if
+			temp2 *= 9
+			arrayPos1 = 64
+			if object.currentSelection == TIMEATTACK_SS
+				arrayPos1 += 3
+			end if
+			arrayPos1 += temp2
+
+			if object.selectedCharacter > PLAYER_SONIC_A
+				temp5 = object.selectedCharacter
+				temp5--
+				temp5 *= 100
+				arrayPos1 += temp5
+				arrayPos1 += 500
+			end if
+
+			temp2 = object.actNumber
+			temp2 *= 3
+			arrayPos1 += temp2
+			object.record1.time = saveRAM[arrayPos1]
+			arrayPos1++
+			object.record2.time = saveRAM[arrayPos1]
+			arrayPos1++
+			object.record3.time = saveRAM[arrayPos1]
+		end if
+		break
+
+	case TIMEATTACK_STATE_TRANSITION_MTF
+		temp0 = screen.xcenter
+		temp0 <<= 16
+		if object.xpos <= temp0
+			temp0 = screen.xsize
+			temp0 <<= 16
+			temp0 /= 0x6A0
+			object.speed += temp0
+			temp0 = object.speed
+			temp0 /= 2
+
+			object.xpos += object.speed
+			object[2].xpos += temp0
+		else
+			if object.speed > 0x800
+				temp0 = screen.xsize
+				temp0 <<= 16
+				temp0 /= 0x6A0
+				object.speed -= temp0
+				temp0 = object.speed
+				temp0 /= 2
+
+				object.xpos += object.speed
+				object[2].xpos += temp0
+			else
+				object.state++
+				object.speed = 0
+			end if
+		end if
+		break
+
+	case TIMEATTACK_STATE_ACTSELECT
+		// Handle Touch Controls
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		arrayPos0 = checkResult
+
+		temp0 = screen.xcenter
+		temp0 -= 147
+		temp1 = screen.xcenter
+		temp1 += 3
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, temp1)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 61)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 217)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonA = true
+		end if
+
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, 0)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, 96)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 34)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 59)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonB = true
+		end if
+
+		temp3 = screen.xsize
+		temp3 -= 96
+		CheckEqual(arrayPos0, -1)
+		temp2 = checkResult
+		CheckNotEqual(object.heldLastFrame, arrayPos0)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].xpos, temp3)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].xpos, screen.xsize)
+		temp2 &= checkResult
+		CheckGreater(touchscreen[0].ypos, 34)
+		temp2 &= checkResult
+		CheckLower(touchscreen[0].ypos, 59)
+		temp2 &= checkResult
+		if temp2 == true
+			keyPress[0].buttonA = true
+		end If
+
+		if object.currentSelection != TIMEATTACK_FZ
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, 0)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, 96)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 83)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].left = true
+				keyPress[0].buttonA = false
+				keyPress[0].buttonB = false
+			end if
+
+			CheckEqual(arrayPos0, -1)
+			temp2 = checkResult
+			CheckNotEqual(object.heldLastFrame, arrayPos0)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].xpos, temp3)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].xpos, screen.xsize)
+			temp2 &= checkResult
+			CheckGreater(touchscreen[0].ypos, 59)
+			temp2 &= checkResult
+			CheckLower(touchscreen[0].ypos, 83)
+			temp2 &= checkResult
+			if temp2 == true
+				keyPress[0].right = true
+				keyPress[0].buttonA = false
+				keyPress[0].buttonB = false
+			end If
+
+			temp0 = 3
+			if object.currentSelection == TIMEATTACK_SS
+				temp0 = 6
+			end if
+
+			temp0--
+			if keyPress[0].left == true
+				object.actNumber--
+				if object.actNumber < 0
+					object.actNumber = temp0
+				end if
+
+				object.shake = 8
+				object.shake <<= 16
+
+				// Let's not
+				object.shake = 0
+
 				temp2 = object.currentSelection
-				if object.currentSelection == 7
+				if object.currentSelection == TIMEATTACK_SS
 					temp2--
 				end if
 				temp2 *= 9
 				arrayPos1 = 64
-				if object.currentSelection == 7
+				if object.currentSelection == TIMEATTACK_SS
 					arrayPos1 += 3
 				end if
 				arrayPos1 += temp2
 
-				temp2 = object.chosenAct
+				if object.selectedCharacter > PLAYER_SONIC_A
+					temp5 = object.selectedCharacter
+					temp5--
+					temp5 *= 100
+					arrayPos1 += temp5
+					arrayPos1 += 500
+				end if
+
+				temp2 = object.actNumber
 				temp2 *= 3
 				arrayPos1 += temp2
 				object.record1.time = saveRAM[arrayPos1]
@@ -676,31 +896,88 @@ event ObjectUpdate
 				object.record2.time = saveRAM[arrayPos1]
 				arrayPos1++
 				object.record3.time = saveRAM[arrayPos1]
+
+				PlaySfx(SfxName[Beep 3], false)
 			end if
-			object.xvel -= 0x4000
+
+			temp0++
+			if keyPress[0].right == true
+				object.actNumber++
+				object.actNumber %= temp0
+
+				object.shake = 8
+				object.shake <<= 16
+
+				// Let's not
+				object.shake = 0
+
+				temp2 = object.currentSelection
+				if object.currentSelection == TIMEATTACK_SS
+					temp2--
+				end if
+				temp2 *= 9
+				arrayPos1 = 64
+				if object.currentSelection == TIMEATTACK_SS
+					arrayPos1 += 3
+				end if
+				arrayPos1 += temp2
+
+				if object.selectedCharacter > PLAYER_SONIC_A
+					temp5 = object.selectedCharacter
+					temp5--
+					temp5 *= 100
+					arrayPos1 += temp5
+					arrayPos1 += 500
+				end if
+
+				temp2 = object.actNumber
+				temp2 *= 3
+				arrayPos1 += temp2
+				object.record1.time = saveRAM[arrayPos1]
+				arrayPos1++
+				object.record2.time = saveRAM[arrayPos1]
+				arrayPos1++
+				object.record3.time = saveRAM[arrayPos1]
+
+				PlaySfx(SfxName[Beep 3], false)
+			end if
 		end if
 
-		temp0 = object.xvel
-		temp0 >>= 16
-		object.xpos += temp0
-		if object.xpos >= 250
-			object.xpos = 0
-			object.xvel = 0
-			object.state = TATTACK_PART2_CONTROLS
+		temp0 = keyPress[0].start
+		temp0 |= keyPress[0].buttonA
+		if temp0 == true
+			object.state++
+			PlaySfx(SfxName[Beep 4], false)
+			object.timer = 0
+		end if
+
+		if keyPress[0].buttonB == true
+			ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
+			object.state = TIMEATTACK_STATE_TRANSITION_FTM
+			PlaySfx(SfxName[Kshink], false)
 		end if
 		break
 
-	case TATTACK_PART2_LOADSTAGE
+	case TIMEATTACK_STATE_FLASHACT
 		object.flashTimer++
-		object.flashTimer %= 12
+		object.flashTimer %= 8
 
-		object.bRecordTimer--
-		if object.bRecordTimer < 0
-			object.bRecordTimer = 0
-		else
-			object.bRecordFlash++
-			object.bRecordFlash %= 6
+		object.timer++
+		if object.timer >= 24
+			object.flashTimer = 0
+			object.timer = 0
+			object.state++
 		end if
+		break
+
+	case TIMEATTACK_STATE_LOADSTAGE
+		stage.playerListPos = object.selectedCharacter
+#platform: USE_ORIGINS
+		if object.selectedCharacter == 3
+			stage.playerListPos = PLAYER_AMY_A
+		end if
+#endplatform
+		stage.player2Enabled = false
 
 		options.saveSlot = 0
 		options.gameMode = MODE_TIMEATTACK
@@ -716,14 +993,14 @@ event ObjectUpdate
 		object.fade += 8
 		music.volume -= 4
 		if object.fade >= 256
-			if object.currentSelection != 7
+			if object.currentSelection != TIMEATTACK_SS
 				stage.activeList = REGULAR_STAGE
 				stage.listPos = object.currentSelection
 				stage.listPos *= 3
-				stage.listPos += object.chosenAct
+				stage.listPos += object.actNumber
 			else
 				stage.activeList = SPECIAL_STAGE
-				stage.listPos = object.chosenAct
+				stage.listPos = object.actNumber
 			end if
 
 			LoadStage()
@@ -732,725 +1009,1035 @@ event ObjectUpdate
 		SetScreenFade(0, 0, 0, object.fade)
 		break
 
-	case TATTACK_PART2_RETURNING
-		object.flashTimer++
-		object.flashTimer %= 12
+	case TIMEATTACK_STATE_TRANSITION_FTM
+		temp0 = screen.xcenter
+		temp0 <<= 16
+		if object.xpos >= temp0
+			temp0 = screen.xsize
+			temp0 <<= 16
+			temp0 /= 0x6A0
+			object.speed -= temp0
+			temp0 = object.speed
+			temp0 /= 2
 
-		if object.alpha < 250
-			object.alpha += 8
+			object.xpos += object.speed
+			object[2].xpos += temp0
 		else
-			object.alpha = 255
-		end if
+			if object.speed < -0x800
+				temp0 = screen.xsize
+				temp0 <<= 16
+				temp0 /= 0x6A0
+				object.speed += temp0
+				temp0 = object.speed
+				temp0 /= 2
 
-		object.bRecordTimer--
-		if object.bRecordTimer < 0
-			object.bRecordTimer = 0
-		else
-			object.bRecordFlash++
-			object.bRecordFlash %= 6
-		end if
-
-		object.recordsPos -= 8
-		if object.recordsPos <= -163
-			object.recordsPos = -163
-			object.button1Offset -= 24
-			if object.button1Offset < 24
-				object.button1Offset = 0
-			end if
-
-			if object.button1Offset <= 240
-				object.button2Offset -= 24
-				if object.button2Offset < 24
-					object.button2Offset = 0
-				end if
-			end if
-
-			if object.button2Offset <= 240
-				object.button3Offset -= 24
-				if object.button3Offset < 24
-					object.button3Offset = 0
-				end if
-			end if
-
-			if object.button3Offset <= 240
-				object.button4Offset -= 24
-				if object.button4Offset < 24
-					object.button4Offset = 0
-					object.state = TATTACK_PART1_CONTROLS
-				end if
+				object.xpos += object.speed
+				object[2].xpos += temp0
+			else
+				object.state = TIMEATTACK_STATE_ZONESELECT
+				object.speed = 0
 			end if
 		end if
 		break
 
-	case TATTACK_PART2_PROCESSTIME
-		object.flashTimer++
-		object.flashTimer %= 12
+	case MENUS_STATE_NONE
+		object.headerTarget = -109
+		object.headerTarget <<= 16
+		object.headerOffset = object.headerTarget
 
-		object.bRecordTimer--
-		if object.bRecordTimer < 0
-			object.bRecordTimer = 0
-		else
-			object.bRecordFlash++
-			object.bRecordFlash %= 6
-		end if
-
-		if object.fade > 3
-			object.fade -= 8
-			SetScreenFade(0, 0, 0, object.fade)
-		else
-			object.fade = 0
-			object.state = TATTACK_PART2_CONTROLS
-		end if
+		object.buttonPos.x = 96
+		object.buttonPos.x <<= 16
 		break
-		
+
 	end switch
 
-	object.rotation += 2
-	object.rotation &= 511
+	// Just override everything about the header
+	object.headerTarget = 0
+	object.headerOffset = object.headerTarget
 
-	object.spikesPos.y--
-	if object.spikesPos.y < 0
-		object.spikesPos.y = 156
+	object.spikesPos.x--
+	object.spikesPos.x %= 80
+
+	object.angle += 2
+	object.angle &= 511
+
+	object.arrowFlash++
+	object.arrowFlash %= 64
+
+	object.optionCount = TIMEATTACK_SS
+	object.optionCount++
+
+	if object.currentSelection != TIMEATTACK_FZ
+		CheckEqual(object.state, TIMEATTACK_STATE_ACTSELECT)
+		temp0 = checkResult
+		CheckEqual(object.state, TIMEATTACK_STATE_FLASHACT)
+		temp0 |= checkResult
+		CheckEqual(object.state, TIMEATTACK_STATE_LOADSTAGE)
+		temp0 |= checkResult
+		if temp0 == true 
+			temp0 = 0
+			temp0 -= object.buttonPos.x
+			temp0 /= 8
+			object.buttonPos.x += temp0
+
+			object.xvel = 0
+		else
+			object.xvel += 0x8000
+			object.buttonPos.x += object.xvel
+
+			temp0 = 96
+			temp0 <<= 16
+			if object.buttonPos.x >= temp0
+				object.buttonPos.x = temp0
+			end if
+		end if
 	end if
+	
+	FlipSign(object.shake)
+	temp0 = 0
+	temp0 -= object.shake
+	temp0 /= 4
+	object.shake += temp0
+
+	temp0 = object.shake
+	Abs(temp0)
+	if temp0 < 0x8000
+		object.shake = 0
+	end if
+
+	if object.state != TIMEATTACK_STATE_FADEIN
+		if object.state != TIMEATTACK_STATE_LOADSTAGE
+			object.fade -= 8
+			if object.fade < 7
+				object.fade = 0
+			end if
+		end if
+	end if
+
+	if object.timeFlashTimer > 0
+		object.timeFlashTimer--
+	end if
+
+	object.heldLastFrame = arrayPos7
 end event
 
 
 event ObjectDraw
-	SetActivePalette(3, 0, screen.ysize)
 	LoadSpriteSheet("Menu/TimeAttack.gif")
+	object.inkEffect = INK_ALPHA
+	object.alpha = 128
+	object.direction = FLIP_Y
+	
+	temp7 = object.angle
 
-	if object.propertyValue == 0
-		if object.gradientAlphaOffset > 0
-			object.gradientAlphaOffset--
-		else
-			object.gradientAlphaOffset = 0
-		end if
+	temp6 = screen.ycenter
+	temp6 /= 2
+	temp6 += screen.ysize
 
-		GetPaletteEntry(0, 201, temp4)
-		temp1 = temp4
-		temp2 = temp4
-		temp3 = temp4
+	// M - Zone Selection List
+	object.totalTime = 0
+	arrayPos0 = 0
+	while arrayPos0 < object.optionCount
+		Sin(temp2, temp7)
+		temp2 /= 128
 
-		temp2 &= 0x00FF00
-		temp3 &= 0x0000FF
-  
-		temp1 >>= 16
-		temp2 >>= 8
-
-		DrawRect(0, 0, screen.xsize, screen.ysize, temp1, temp2, temp3, 0xFF)
-
-		arrayPos0 = 0
-		while arrayPos0 < 255
-			temp0 = arrayPos0
-			temp0 *= 24
-			temp0 += screen.yoffset
+		CheckEqual(object.currentSelection, arrayPos0)
+		temp0 = checkResult
+		CheckLower(object.flashTimer, 4)
+		temp0 &= checkResult
+		CheckNotEqual(object.currentSelection, arrayPos0)
+		temp0 |= checkResult
+		if temp0 == true
 			temp1 = arrayPos0
-			temp1 -= object.gradientAlphaOffset
-			DrawRect(0, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, temp1)
-			arrayPos0 += 2
-		loop
-	end if
+			temp1 *= 70
+			temp1 += screen.ycenter
+			temp0 = object.ypos
+			temp0 >>= 16
+			temp0 /= 2
+			temp0 -= temp6
+			temp1 -= temp0
 
-	CheckLower(object.state, TATTACK_PART2_SLIDEIN)
-	temp0 = checkResult
-	CheckEqual(object.state, TATTACK_PART2_RETURNING)
-	temp0 |= checkResult
-	if temp0 == true
-		temp0 = screen.xsize
-		temp0 -= 257
+			temp0 = object.fauxYPos
+			temp0 >>= 16
+			temp1 -= temp0
+			temp1 -= 140
 
+			temp0 = object.xpos
+			temp0 >>= 16
+			FlipSign(temp0)
+			temp0 += temp2
+			temp0 += screen.xcenter
+			temp0 -= 21
 
-		temp0 = screen.xcenter
-		temp0 -= 111
+			temp2 = 424
+			temp2 -= screen.xsize
+			temp2 /= 2
+			temp0 -= temp2
 
+			temp3 = object.ypos
+			temp3 >>= 16
+			temp3 -= temp6
+			FlipSign(temp3)
+			temp3 -= 24
 
-		temp1 = camera[0].ypos
-		temp1 += 50
-		temp1 -= object.scrollAmount
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
+			temp2 -= 80
 
-		arrayPos0 = 0
-		while arrayPos0 < 8
-			temp2 = arrayPos0
-			temp2 -= object.currentSelection
-			Abs(temp2)
-			if temp2 == 0
-				temp0 += object.button1Offset
-			end if
-			if temp2 == 1
-				temp0 += object.button2Offset
-			end if
-			if temp2 == 2
-				temp0 += object.button3Offset
-			end if
-			if temp2 == 3
-				temp0 += object.button4Offset
-			end if
-			if object.state == 47
-				temp0 += screen.xsize
-			end if
-			if object.state >= TATTACK_PART1_SLIDEIN
-				DrawSpriteScreenXY(3, temp0, temp1)						// Zone Box
-
+			if temp3 < temp1
+				temp2 = temp0
+				temp3 = temp1
+				temp3 -= 39
 				if object.currentSelection == arrayPos0
-					if object.backSelected == false
-						if object.flashTimer < 6
-							DrawSpriteScreenXY(4, temp0, temp1)			// Zone Box Outline
+					temp4 = 0x18
+				else
+					temp4 = 0x00
+				end if
+				if object.state >= TIMEATTACK_STATE_ZONESELECT
+					if object.state != MENUS_STATE_NONE
+						DrawRect(temp2, temp3, 218, 62, temp4, temp4, temp4, 0x80)
+					end if
+				end if
+
+				temp2 += 5
+				temp3 += 6
+				DrawRect(temp2, temp3, 66, 50, 0xE0, 0xE0, 0xE0, 0xFF)
+
+				SetActivePalette(2, 0, screen.ysize)
+				LoadSpriteSheet("Menu/TimeAttackIcons.gif")
+				temp2++
+				temp3++
+				temp4 = arrayPos0
+				temp4 += 10
+				DrawSpriteScreenXY(temp4, temp2, temp3)
+				SetActivePalette(0, 0, screen.ysize)
+
+				if arrayPos0 == object.currentSelection
+					if object.state > TIMEATTACK_STATE_PLAYERSELECT
+						if object.state < MENUS_STATE_NONE
+							SetPaletteEntry(0, 6, 0xE0E000)
+							SetPaletteEntry(0, 7, 0xE0A000)
+							SetPaletteEntry(0, 8, 0xE08000)
 						end if
 					end if
 				end if
 
-				LoadSpriteSheet("LevelSelect/Icons.gif")
-				SetActivePalette(1, 0, screen.ysize)
-
-				temp2 = arrayPos0
-				temp2 += 12
-				DrawSpriteScreenFX(temp2, FX_SCALE, temp0, temp1)				// Icon
-
 				LoadSpriteSheet("Menu/TimeAttack.gif")
-				SetActivePalette(3, 0, screen.ysize)
+				temp2 += 68
+				temp3++
+				temp4 = arrayPos0
+				temp4 += 18
+				DrawSpriteScreenXY(temp4, temp2, temp3)			// Zone name
 
-				temp2 = arrayPos0
-				temp2 += 20
-				DrawSpriteScreenXY(temp2, temp0, temp1)						// Zone Name
+				SetPaletteEntry(0, 6, 0xE0E0E0)
+				SetPaletteEntry(0, 7, 0xA0A0A0)
+				SetPaletteEntry(0, 8, 0x808080)
 
-				DrawSpriteScreenXY(39, temp0, temp1)						// "TOTAL:"
+				temp2++
+				temp3 += 39
+				DrawSpriteScreenXY(27, temp2, temp3)			// "TOTAL: --'--"--"
+			end if
+		else
+			temp3 = -64
+		end if
 
-				temp0 += 131
-				temp1 += 46
-				temp2 = arrayPos0
-				if arrayPos0 == 7
-					temp2--
+		temp4 = arrayPos0
+		if arrayPos0 == TIMEATTACK_SS
+			temp4--
+		end if
+		temp4 *= 9
+		arrayPos1 = 64
+		arrayPos1 += temp4
+		if arrayPos0 == TIMEATTACK_SS
+			arrayPos1 += 3
+		end if
+
+		switch arrayPos0
+		default
+			// 3 acts
+			arrayPos6 = 3
+			break
+
+		case TIMEATTACK_FZ
+			// Final Zone only has 1 act
+			arrayPos6 = 1
+			break
+
+		case TIMEATTACK_SS
+			// There are a whopping six special stages!
+			arrayPos6 = 6
+			break
+
+		end switch
+
+		object.minutes = 0
+		object.seconds = 0
+		object.milliseconds = 0
+		arrayPos3 = 0
+		while arrayPos3 < arrayPos6
+			// Add act times
+			CheckLower(object.state, TIMEATTACK_STATE_ZONESELECT)
+			temp5  = checkResult
+			CheckEqual(object.state, MENUS_STATE_NONE)
+			temp5 |= checkResult
+			if temp5 == true
+				if arrayPos0 != TIMEATTACK_SS
+					arrayPos5 = 60000
+				else
+					arrayPos5 = 30000
 				end if
-				temp2 *= 9
-				arrayPos1 = 64
-				if arrayPos0 == 7
-					arrayPos1 += 3
-				end if
-				arrayPos1 += temp2
-				if arrayPos0 != 6
-					arrayPos2 = arrayPos1
-					arrayPos2 += 3
-					arrayPos3 = arrayPos2
-					arrayPos3 += 3
-					temp4 = saveRAM[arrayPos3]
-					temp4 /= 6000
-					temp3 = saveRAM[arrayPos2]
-					temp3 /= 6000
-				end if
-				if arrayPos0 == 7
-					arrayPos4 = arrayPos3
-					arrayPos4 += 3
-					arrayPos5 = arrayPos4
-					arrayPos5 += 3
-					arrayPos6 = arrayPos5
-					arrayPos6 += 3
-					temp7 = saveRAM[arrayPos6]
-					temp7 /= 6000
-					temp6 = saveRAM[arrayPos5]
-					temp6 /= 6000
-					temp5 = saveRAM[arrayPos4]
-					temp5 /= 6000
-				end if
-				temp2 = saveRAM[arrayPos1]
-				temp2 /= 6000
-				if arrayPos0 != 6
-					temp2 += temp3
-					temp2 += temp4
-				end if
-				if arrayPos0 == 7
-					temp2 += temp5
-					temp2 += temp6
-					temp2 += temp7
+			else
+				arrayPos2 = arrayPos1
+
+				arrayPos7 = arrayPos3
+				arrayPos7 *= 3
+				arrayPos2 += arrayPos7
+
+				if object.selectedCharacter > PLAYER_SONIC_A
+					temp5 = object.selectedCharacter
+					temp5--
+					temp5 *= 100
+					arrayPos2 += temp5
+					arrayPos2 += 500
 				end if
 
-				DrawNumbers(28, temp0, temp1, temp2, 2, 8, true)		// Minutes
-				DrawSpriteScreenXY(38, temp0, temp1)				// Timer Ticks
+				arrayPos5 = saveRAM[arrayPos2]
+			end if
 
-				if arrayPos0 == 7
-					temp7 = saveRAM[arrayPos6]
-					temp7 /= 100
-					temp7 %= 60
-					temp6 = saveRAM[arrayPos5]
-					temp6 /= 100
-					temp6 %= 60
-					temp5 = saveRAM[arrayPos4]
-					temp5 /= 100
-					temp5 %= 60
-				end if
-				temp4 = saveRAM[arrayPos3]
-				temp4 /= 100
-				temp4 %= 60
-				temp3 = saveRAM[arrayPos2]
-				temp3 /= 100
-				temp3 %= 60
-				temp0 += 21
-				temp2 = saveRAM[arrayPos1]
-				temp2 /= 100
-				temp2 %= 60
-				if arrayPos0 != 6
-					temp2 += temp3
-					temp2 += temp4
-				end if
-				if arrayPos0 == 7
-					temp2 += temp5
-					temp2 += temp6
-					temp2 += temp7
-				end if
-				DrawNumbers(28, temp0, temp1, temp2, 2, 8, true)		// Seconds
+			object.totalTime += arrayPos5
 
-				if arrayPos0 == 7
-					temp7 = saveRAM[arrayPos6]
-					temp7 %= 100
-					temp6 = saveRAM[arrayPos5]
-					temp6 %= 100
-					temp5 = saveRAM[arrayPos4]
-					temp5 %= 100
+			temp5 = arrayPos5
+			temp5 /= 6000
+				
+			object.minutes += temp5
+
+			temp5 = arrayPos5
+			temp5 /= 100
+			temp5 %= 60
+			
+			object.seconds += temp5
+
+			temp5 = arrayPos5
+			temp5 %= 100
+			
+			object.milliseconds += temp5
+
+			while object.milliseconds > 100
+				object.seconds++
+				object.milliseconds -= 100
+			loop
+
+			while object.seconds > 60
+				object.minutes++
+				object.seconds -= 60
+			loop
+
+			arrayPos3++
+		loop
+
+		temp4 = object.ypos
+		temp4 >>= 16
+		temp4 -= temp6
+		FlipSign(temp4)
+		temp4 -= 24
+		
+		if temp4 < temp1
+			temp2 += 57
+			DrawNumbers(28, temp2, temp3, object.minutes, 2, 9, true)		// Minutes
+			temp2 += 22
+			DrawNumbers(28, temp2, temp3, object.seconds, 2, 9, true)		// Seconds
+			temp2 += 25
+			DrawNumbers(28, temp2, temp3, object.milliseconds, 2, 9, true)	// Milliseconds
+
+			CheckLower(object.state, TIMEATTACK_STATE_ZONESELECT)
+			temp2  = checkResult
+			CheckEqual(object.state, MENUS_STATE_NONE)
+			temp2 |= checkResult
+			if temp2 == true
+				temp2 = temp0
+				temp3 = temp1
+				temp3 -= 39
+				DrawRect(temp2, temp3, 218, 62, 0x00, 0x00, 0x00, 0x80)
+			end if
+		end if
+
+		temp7 += 64
+		arrayPos0++
+	loop
+
+
+	// M - Player Select
+	temp0 = object.xpos
+	temp0 *= 3
+	temp0 /= 2
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 += screen.xcenter
+	temp0 -= 159
+
+	temp2 = 424
+	temp2 -= screen.xsize
+	temp2 /= 12
+	temp0 += temp2
+
+	Sin(temp2, object.angle)
+	temp2 /= 128
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 /= 2
+	temp1 += 160
+
+	temp1 += temp2
+	temp1 += 92
+
+	temp3 = object.ypos
+	temp3 >>= 16
+	temp3 -= temp6
+	FlipSign(temp3)
+	temp3 -= 24
+
+	if temp3 < temp1
+		DrawRect(temp0, temp1, 70, 66, 0x00, 0x00, 0x00, 0x80)
+
+		temp0 += 34
+		DrawSpriteScreenXY(4, temp0, temp1)			// "PLAYER"
+
+		temp2 = object.selectedCharacter
+		temp2 += 5
+		DrawSpriteScreenXY(temp2, temp0, temp1)		// Character
+
+		if object.state == TIMEATTACK_STATE_PLAYERSELECT
+			if object.arrowFlash < 32
+				temp1 += 5
+				DrawSpriteScreenXY(9, temp0, temp1)				// Red Arrow
+				temp1 += 65
+
+				DrawSpriteScreenFX(9, FX_FLIP, temp0, temp1)	// Red Arrow
+			end if
+		end if
+	end if
+
+
+	// M - Total Time
+	temp0 = object.xpos
+	temp0 *= 3
+	temp0 /= 2
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 += screen.xcenter
+	temp0 -= 195
+
+	temp2 = 424
+	temp2 -= screen.xsize
+	temp2 /= 3
+	temp0 += temp2
+
+	temp2 = 424
+	temp2 -= screen.xsize
+	temp2 /= 12
+	temp0 += temp2
+
+	temp1 = object.angle
+	temp1 -= 64
+	temp1 &= 511
+	Sin(temp2, temp1)
+	temp2 /= 128
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 /= 2
+	temp1 += 160
+
+	temp1 += temp2
+	temp1 += 92
+	temp1 += 81
+
+	temp3 = object.ypos
+	temp3 >>= 16
+	temp3 -= temp6
+	FlipSign(temp3)
+	temp3 -= 24
+
+	if temp3 < temp1
+		if object.state >= TIMEATTACK_STATE_ZONESELECT
+			if object.state != MENUS_STATE_NONE
+				DrawRect(temp0, temp1, 140, 13, 0x00, 0x00, 0x00, 0x80)
+			end if
+		end if
+
+		temp2 = temp0
+		temp3 = temp1
+		temp2 += 3
+		temp3 += 3
+		DrawSpriteScreenXY(26, temp2, temp3)			// "TOTAL: --'--'--"--"
+
+		object.hours = 0
+
+		temp5 = object.totalTime
+		temp5 /= 6000
+			
+		object.minutes = temp5
+
+		temp5 = object.totalTime
+		temp5 /= 100
+		temp5 %= 60
+			
+		object.seconds = temp5
+
+		temp5 = object.totalTime
+		temp5 %= 100
+		
+		object.milliseconds = temp5
+
+		while object.milliseconds > 100
+			object.seconds++
+			object.milliseconds -= 100
+		loop
+
+		while object.seconds > 60
+			object.minutes++
+			object.seconds -= 60
+		loop
+
+		while object.minutes > 60
+			object.hours++
+			object.minutes -= 60
+		loop
+		
+		temp2 += 57
+		DrawNumbers(28, temp2, temp3, object.hours, 2, 9, true)		// Hours
+		temp2 += 22
+		DrawNumbers(28, temp2, temp3, object.minutes, 2, 9, true)		// Minutes
+		temp2 += 22
+		DrawNumbers(28, temp2, temp3, object.seconds, 2, 9, true)		// Seconds
+		temp2 += 25
+		DrawNumbers(28, temp2, temp3, object.milliseconds, 2, 9, true)		// Milliseconds
+
+		CheckLower(object.state, TIMEATTACK_STATE_ZONESELECT)
+		temp2  = checkResult
+		CheckEqual(object.state, MENUS_STATE_NONE)
+		temp2 |= checkResult
+		if temp2 == true
+			DrawRect(temp0, temp1, 140, 13, 0x00, 0x00, 0x00, 0x80)
+		end if
+	end if
+
+
+
+	// F - Act Icon
+	temp0 = screen.xsize
+	temp0 <<= 16
+	FlipSign(temp0)
+	temp0 += object.xpos
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 += screen.xcenter
+	temp0 -= 147
+
+	Sin(temp2, object.angle)
+	temp2 /= 128
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 /= 2
+	temp1 += screen.ysize
+	temp1 -= 28
+
+	temp1 += temp2
+
+	temp3 = object.shake
+	temp3 >>= 16
+	temp1 += temp3
+
+	temp3 = object.ypos
+	temp3 >>= 16
+	temp3 -= temp6
+	FlipSign(temp3)
+	temp3 -= 24
+
+	if object.flashTimer >= 4
+		temp3 = temp1
+	end if
+
+	if temp3 < temp1
+		DrawRect(temp0, temp1, 142, 148, 0x00, 0x00, 0x00, 0x80)
+
+		temp0 += 4
+		temp1 += 3
+		DrawRect(temp0, temp1, 134, 142, 0xE0, 0xE0, 0xE0, 0xFF)
+		temp0 -= 4
+		temp1 -= 3
+
+		LoadSpriteSheet("Menu/TimeAttackIcons.gif")
+		SetActivePalette(2, 0, screen.ysize)
+
+		temp4 = object.currentSelection
+		if object.currentSelection > TIMEATTACK_SBZ
+			temp4--
+		end if
+
+		temp2 = temp4
+		temp2 &= 1
+		temp2 *= 399
+		temp2++
+
+		temp3 = object.actNumber
+		temp3 *= 133
+		temp2 += temp3
+
+		temp3 = temp4
+		temp3 /= 2
+		temp3 *= 141
+		temp3 += 99
+		if object.currentSelection == TIMEATTACK_FZ
+			temp2 = 799
+			temp3 = 381
+		end if
+		EditFrame(38, 5, 4, 132, 140, temp2, temp3)
+
+		DrawSpriteScreenXY(38, temp0, temp1)
+
+		LoadSpriteSheet("Menu/TimeAttack.gif")
+		SetActivePalette(0, 0, screen.ysize)
+	end if
+
+
+
+	// F - Act Stats
+	temp0 = screen.xsize
+	temp0 <<= 16
+	FlipSign(temp0)
+	temp0 += object.xpos
+	temp0 *= 3
+	temp0 /= 2
+	temp0 >>= 16
+	FlipSign(temp0)
+	temp0 += screen.xcenter
+	temp0 -= 147
+	temp0 += 148
+
+	temp3 = object.angle
+	temp3 += 128
+
+	Sin(temp2, temp3)
+	temp2 /= 128
+
+	temp1 = object.ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 /= 2
+	temp1 += screen.ysize
+	temp1 -= 3
+
+	temp1 += temp2
+
+	temp3 = object.ypos
+	temp3 >>= 16
+	temp3 -= temp6
+	FlipSign(temp3)
+	temp3 -= 24
+
+	if temp3 < temp1
+		DrawRect(temp0, temp1, 138, 123, 0x00, 0x00, 0x00, 0x80)
+
+		temp7 = temp0
+
+		CheckEqual(object.currentSelection, TIMEATTACK_MZ)
+		temp2 = checkResult
+		CheckEqual(object.currentSelection, TIMEATTACK_LZ)
+		temp2 |= checkResult
+		CheckEqual(object.currentSelection, TIMEATTACK_SS)
+		temp2 |= checkResult
+		if temp2 == true
+			temp0 -= 10
+		else
+			if object.currentSelection == TIMEATTACK_FZ
+				temp0 += 25
+			end if
+		end if
+
+		if object.currentSelection != TIMEATTACK_FZ
+			if object.actNumber != 0
+				temp0 -= 4
+			end if
+		end if
+
+		temp2 = object.currentSelection
+		temp2 &= 3
+		temp2 *= 49
+		temp2++
+
+		temp3 = object.currentSelection
+		temp3 /= 4
+		temp3 *= 17
+		temp3 += 204
+		EditFrame(39, 10, 9, 48, 16, temp2, temp3)
+		DrawSpriteScreenXY(39, temp0, temp1)
+
+		if object.currentSelection != TIMEATTACK_FZ
+			DrawSpriteScreenXY(40, temp0, temp1)
+
+			switch object.actNumber
+			case 0;	EditFrame(41, 121, 9, 6, 16, 58, 238);		break	// 1
+			case 1;	EditFrame(41, 121, 9, 14, 16, 65, 238);		break	// 2
+			case 2;	EditFrame(41, 121, 9, 13, 16, 80, 238);		break	// 3
+			case 3;	EditFrame(41, 121, 9, 14, 16, 260, 193);	break	// 4
+			case 4;	EditFrame(41, 121, 9, 13, 16, 275, 193);	break	// 5
+			case 5;	EditFrame(41, 121, 9, 13, 16, 289, 193);	break	// 6
+			case 6;	EditFrame(41, 121, 9, 12, 16, 303, 193);	break	// 7
+			end switch
+			DrawSpriteScreenXY(41, temp0, temp1)
+		end if
+
+		temp0 = temp7
+
+		DrawSpriteScreenXY(42, temp0, temp1)
+
+		EditFrame(43, 12, 65, 101, 44, 205, 210)
+		if object.timeFlashTimer > 0
+			temp2 = object.timeFlashTimer
+			temp2 %= 8
+			if temp2 > 4
+				EditFrame(43, 12, 81, 101, 28, 205, 226)
+			end if
+		end if
+
+		temp0 += 4
+		DrawSpriteScreenXY(43, temp0, temp1)
+
+		temp0 += 59
+		temp1 += 65
+		arrayPos0 = 1
+		while arrayPos0 <= 3
+			if arrayPos0 == 1
+				if object.timeFlashTimer > 0
+					temp2 = object.timeFlashTimer
+					temp2 %= 8
+					if temp2 > 4
+						temp1 -= 500
+					end if
 				end if
-				temp4 = saveRAM[arrayPos3]
-				temp4 %= 100
-				temp3 = saveRAM[arrayPos2]
-				temp3 %= 100
-				temp0 += 24
-				temp2 = saveRAM[arrayPos1]
-				temp2 %= 100
-				if arrayPos0 != 6
-					temp2 += temp3
-					temp2 += temp4
+			end if
+
+			switch arrayPos0
+			case 1
+				temp3 = object.record1.time
+				SetPaletteEntry(0, 6, 0xE0E000)
+				break
+
+			case 2
+				temp3 = object.record2.time
+				break
+
+			case 3
+				temp3 = object.record3.time
+				break
+					
+			end switch
+
+			temp2 = temp3
+			temp2 /= 6000
+			DrawNumbers(44, temp0, temp1, temp2, 2, 8, true)
+
+			temp0 += 23
+
+			temp2 = temp3
+			temp2 /= 100
+			temp2 %= 60
+			DrawNumbers(44, temp0, temp1, temp2, 2, 8, true)
+
+			temp0 += 24
+
+			temp2 = temp3
+			temp2 %= 100
+			DrawNumbers(44, temp0, temp1, temp2, 2, 8, true)
+
+			if arrayPos0 == 1
+				if object.timeFlashTimer > 0
+					temp2 = object.timeFlashTimer
+					temp2 %= 8
+					if temp2 > 4
+						temp1 += 500
+					end if
 				end if
-				if arrayPos0 == 7
-					temp2 += temp5
-					temp2 += temp6
-					temp2 += temp7
-				end if
-				DrawNumbers(28, temp0, temp1, temp2, 2, 8, true)		// Milliseconds
-				temp0 -= 21
-				temp0 -= 24
-				temp0 -= 131
-				temp1 -= 46
 			end if
-			temp2 = arrayPos0
-			temp2 -= object.currentSelection
-			Abs(temp2)
-			if temp2 == 0
-				temp0 -= object.button1Offset
-			end if
-			if temp2 == 1
-				temp0 -= object.button2Offset
-			end if
-			if temp2 == 2
-				temp0 -= object.button3Offset
-			end if
-			if temp2 == 3
-				temp0 -= object.button4Offset
-			end if
-			if object.state == 47
-				temp0 -= screen.xsize
-			end if
-			temp1 += 64
+
+			temp0 -= 47
+			temp1 += 16
+
+			SetPaletteEntry(0, 6, 0xE0E0E0)
+
 			arrayPos0++
 		loop
 	end if
 
-	if object.state >= TATTACK_PART2_SLIDEIN
-		if object.state != 47
-			temp0 = screen.xcenter
-			temp0 -= 126
-			DrawSpriteScreenXY(40, temp0, object.recordsPos)
 
-			EditFrame(74, 134, 135, 40, 21, 50, 411) 			// Small Button Outline
+	LoadSpriteSheet("Menu/TimeAttack.gif")
+	temp2 = screen.ycenter
+	temp2 /= 2
+	temp2 += screen.ysize
 
-			if object.flashTimer < 6
-				if object.recordsSel == 1
-					temp0 += 64
-				end if
-				DrawSpriteScreenXY(74, temp0, object.recordsPos)
-				if object.recordsSel == 1
-					temp0 -= 64
-				end if
-			end if
+	temp1 = object.ypos
+	temp1 >>= 16
+	temp1 -= temp2
+	FlipSign(temp1)
+	temp1 /= 3
+	temp1 += 33
+	if temp1 <= 64
+		temp0 = object.headerOffset
+		temp0 >>= 16
+		temp0 += screen.xcenter
+		DrawSpriteScreenXY(1, temp0, temp1)		// "TIME ATTACK"
 
-			temp1 = object.currentSelection
-			temp1 += 41
-			if object.currentSelection == 5
-				if object.chosenAct == 2
-					temp1 = 47
-				end if
-			end if
-			if object.currentSelection == 6
-				temp1 = 46
-			end if
-			DrawSpriteScreenXY(temp1, temp0, object.recordsPos)
+		temp7 = saveRAM[SAVE_BUTTONMODE]
+		temp7 *= 21
+		temp7++
 
-			temp1 = object.currentSelection
-			temp1 += 59
-			if object.currentSelection >= 1
-				if object.currentSelection <= 3
-					if object.currentSelection != 2
-						temp0 -= 8
-					end if
-				end if
-			end if
-			if object.currentSelection >= 6
-				temp0 += 24
+		LoadSpriteSheet("Menu/Buttons.gif")
+		SetActivePalette(7, 0, screen.ysize)
+		
+		EditFrame(2, 0, 0, 20, 20, 22, temp7)		//[B]
+		temp1 += 4
+		DrawSpriteScreenXY(2, 12, temp1)			// [B] Back
+		EditFrame(2, 23, 7, 32, 7, 85, 9)			// "BACK"
+		DrawSpriteScreenXY(2, 12, temp1)
 
-				if object.currentSelection == 7
-					temp0 -= 8
-				end if
-			end if
-			DrawSpriteScreenXY(temp1, temp0, object.recordsPos)
-			if object.currentSelection >= 6
-				temp0 -= 24
+		EditFrame(3, -20, 0, 20, 20, 1, temp7)		// [A]
 
-				if object.currentSelection == 7
-					temp0 += 8
-				end if
-			end if
+		temp0 = screen.xsize
+		temp0 -= 12
+		DrawSpriteScreenXY(3, temp0, temp1)			// [A] Confirm
+		EditFrame(3, -79, 7, 56, 7, 85, 1)			// "CONFIRM"
+		DrawSpriteScreenXY(3, temp0, temp1)
 
-			if object.currentSelection != 6
-				if object.currentSelection != 7
-					DrawSpriteScreenXY(67, temp0, object.recordsPos)
-				end if
+		temp2 = object.buttonPos.x
+		temp2 >>= 16
+		temp0 = 12
+		temp0 -= temp2
+		temp1 += 24
+		EditFrame(2, 0, 0, 20, 20, 1, 106)			// [<]
+		DrawSpriteScreenXY(2, temp0, temp1)			// [<] Switch Act
+		EditFrame(2, 23, 2, 48, 16, 85, 42)			// "SWITCH ACT"
+		DrawSpriteScreenXY(2, temp0, temp1)
+		
+		EditFrame(3, -20, 0, 20, 20, 22, 106)		// [>]
+		temp0 = screen.xsize
+		temp0 -= 12
+		temp0 += temp2
+		DrawSpriteScreenXY(3, temp0, temp1)			// [>] Switch Act
+		EditFrame(3, -71, 2, 48, 16, 134, 42)		// "SWITCH ACT"
+		DrawSpriteScreenXY(3, temp0, temp1)
 
-				temp1 = object.chosenAct
-				temp1 += 68
-				if object.currentSelection == 7
-					temp0 -= 40
-				end if
-				DrawSpriteScreenXY(temp1, temp0, object.recordsPos)
-				if object.currentSelection == 7
-					temp0 += 40
-				end if
-			end if
-
-			if object.currentSelection >= 1
-				if object.currentSelection <= 3
-					if object.currentSelection != 2
-						temp0 += 8
-					end if
-				end if
-			end if
-
-			LoadSpriteSheet("Global/Display.gif")
-			SetActivePalette(0, 0, screen.ysize)
-
-			temp0 += 177
-			temp1 = object.recordsPos
-			temp1 += 66
-
-			arrayPos0 = 1
-			while arrayPos0 <= 3
-				switch arrayPos0
-				case 1
-					temp3 = object.record1.time
-					break
-
-				case 2
-					temp3 = object.record2.time
-					break
-
-				case 3
-					temp3 = object.record3.time
-					break
-					
-				end switch
-
-				temp2 = temp3
-				temp2 /= 6000
-				DrawNumbers(49, temp0, temp1, temp2, 2, 8, true)
-
-				temp0 += 23
-
-				temp2 = temp3
-				temp2 /= 100
-				temp2 %= 60
-				DrawNumbers(49, temp0, temp1, temp2, 2, 8, true)
-
-				temp0 += 23
-
-				temp2 = temp3
-				temp2 %= 100
-				DrawNumbers(49, temp0, temp1, temp2, 2, 8, true)
-
-				if object.bRecordTimer > 0
-					if object.bRecordFlash >= 3
-						if object.beatenRecord == arrayPos0
-							temp0 -= 56
-							DrawRect(temp0, temp1, 81, 15, 0xAD, 0xAD, 0xAD, 0xFF)
-						end if
-					end if
-				end if
-
-				temp0 = screen.xcenter
-				temp0 += 51
-				temp1 += 21
-
-				arrayPos0++
-			loop
-			LoadSpriteSheet("Menu/TimeAttack.gif")
-			SetActivePalette(3, 0, screen.ysize)
-
-			if object.currentSelection == 6
-				temp0 = object.recordsPos
-				temp0 += 130
-				DrawRect(screen.xcenter, temp0, 120, 30, 0xAD, 0xAD, 0xAD, 0xFF)
-
-				EditFrame(74, 166, 135, 40, 21, 50, 411) 			// Small Button Outline
-				temp0 = screen.xcenter
-				temp0 -= 126
-				DrawSpriteScreenXY(75, temp0, object.recordsPos)
-
-				if object.flashTimer < 6
-					DrawSpriteScreenXY(74, temp0, object.recordsPos)
-				end if
-			end if
-
-			if object.state == TATTACK_PART2_SWITCHACT
-				temp1 = screen.xcenter
-				temp1 -= 126
-				temp1 += object.xpos
-				if object.xpos <= 126
-					DrawRect(0, object.recordsPos, temp1, screen.ysize, 0x20, 0xA0, 0x20, 0xFF)
-				else
-					DrawRect(temp1, object.recordsPos, screen.xsize, screen.ysize, 0x20, 0xA0, 0x20, 0xFF)
-				end if
-
-				arrayPos0 = 0
-				while arrayPos0 < 255
-					temp0 = arrayPos0
-					temp0 *= 24
-					temp0 += screen.yoffset
-					if object.xpos <= 126
-						DrawRect(0, temp0, temp1, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-					else
-						DrawRect(temp1, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-					end if
-					arrayPos0 += 2
-				loop
-				DrawRect(temp1, object.recordsPos, 2, 163, 0x00, 0x00, 0x00, 0xFF)
-
-
-
-				temp1 = screen.xcenter
-				temp1 += 124
-				temp1 -= object.xpos
-				if object.xpos <= 126
-					DrawRect(temp1, object.recordsPos, screen.xsize, screen.ysize, 0x20, 0xA0, 0x20, 0xFF)
-				else
-					DrawRect(0, object.recordsPos, temp1, screen.ysize, 0x20, 0xA0, 0x20, 0xFF)
-				end if
-
-				arrayPos0 = 0
-				while arrayPos0 < 255
-					temp0 = arrayPos0
-					temp0 *= 24
-					temp0 += screen.yoffset
-					if object.xpos <= 126
-						DrawRect(temp1, temp0, screen.xsize, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-					else
-						DrawRect(0, temp0, temp1, screen.ysize, 0xE0, 0xC0, 0x00, arrayPos0)
-					end if
-					arrayPos0 += 2
-				loop
-				DrawRect(temp1, object.recordsPos, 2, 163, 0x00, 0x00, 0x00, 0xFF)
-			end if
-		end if
+		LoadSpriteSheet("Menu/TimeAttack.gif")
+		SetActivePalette(0, 0, screen.ysize)
 	end if
 
-	if object.propertyValue == 0
-		if object.state >= TATTACK_PART1_SLIDEIN
-			temp0 = screen.xcenter
-			if screen.xsize <= 320
-				temp0 += 16
-			end if
-			DrawSpriteScreenXY(1, temp0, object.titlePos.y)				// "Time Attack"
+	arrayPos0 = object.spikesPos.x
+	arrayPos0 -= 200
+	arrayPos0 /= 2
 
-			DrawSpriteScreenXY(2, 5, object.titlePos.y)				// B button + "BACK"
+	object.direction = FLIP_Y
 
-			if object.backSelected == true
-				if object.flashTimer < 6
-					DrawRect(5, object.titlePos.y, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-					DrawRect(5, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
-
-					DrawRect(65, object.titlePos.y, 2, 26, 0xF8, 0x00, 0x00, 0xFF)
-
-					temp0 = object.titlePos.y
-					temp0 += 24
-					DrawRect(5, temp0, 62, 2, 0xF8, 0x00, 0x00, 0xFF)
-				end if
-			end if
-
-			DrawRect(object.spikesPos.x, 0, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 0xFF)
-
-			arrayPos0 = object.spikesPos.y
-			arrayPos0 /= 2
-			arrayPos0 -= 78
-			temp0 = screen.ysize
-			temp0 += 78
-			while arrayPos0 <= temp0
-				DrawSpriteScreenXY(0, object.spikesPos.x, arrayPos0)		// Spikes
-				arrayPos0 += 78
-			loop
-		end if
-	end if
-
-	LoadSpriteSheet("Menu/SaveSelect.gif")
-	SetActivePalette(0, 0, screen.ysize)
-
-	object.inkEffect = INK_ALPHA
-
-	temp0 = 28
-	if engine.deviceType == STANDARD
-		temp0 = -64
-	end if
-
-	DrawSpriteScreenFX(5, FX_INK, temp0, 151)
-
-	if keyDown[0].up == true
-		DrawSpriteScreenFX(6, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].down == true
-		DrawSpriteScreenFX(7, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].left == true
-		DrawSpriteScreenFX(8, FX_INK, temp0, 151)
-	end if
-
-	if keyDown[0].right == true
-		DrawSpriteScreenFX(9, FX_INK, temp0, 151)
-	end if
+	temp0 = object.xpos
+	temp0 /= 2
+	temp0 >>= 16
+	arrayPos0 -= temp0
 
 	temp0 = screen.xsize
-	temp0 -= 64
+	temp0 += 78
+	while arrayPos0 <= temp0
+		if object.state > TIMEATTACK_STATE_INIT
+			temp2 = screen.ycenter
+			temp2 /= 2
+			temp2 += screen.ysize
 
-	if engine.deviceType == STANDARD
-		temp0 = -64
-	end if
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp3 = object.spikeOffset
+			temp3 >>= 16
+			temp1 += temp3
+			DrawSpriteScreenFX(0, FX_FLIP, arrayPos0, temp1)	// Top Spikes
 
-	DrawSpriteScreenFX(10, FX_INK, temp0, 151)
+			temp3 = arrayPos0
+			temp3 -= 10
+			temp1 = object.ypos
+			temp1 >>= 16
+			temp1 -= temp2
+			FlipSign(temp1)
+			temp1 /= 8
+			temp1 += screen.ysize
+			temp2 = object.spikeOffset
+			temp2 >>= 16
+			temp1 -= temp2
+			DrawSpriteScreenXY(0, temp3, temp1)		// Bottom Spikes
+		end if
+		arrayPos0 += 20
+	loop
 
-	if keyDown[0].buttonA == true
-		DrawSpriteScreenFX(11, FX_INK, temp0, 151)
+	DrawRect(0, temp1, screen.xsize, screen.ysize, 0xE0, 0xE0, 0x00, 255)
+
+	temp1 = object[0].ypos
+	temp1 >>= 16
+	FlipSign(temp1)
+	temp1 += screen.ysize
+	temp1 -= 8
+	temp2 = object.spikeOffset
+	temp2 >>= 16
+	temp2 += 72
+	DrawRect(0, temp1, screen.xsize, temp2, 0xE0, 0xE0, 0x00, 255)
+
+	if object.fade > 2
+		SetScreenFade(0, 0, 0, object.fade)
 	end if
 end event
 
 
 event ObjectStartup
 	LoadSpriteSheet("Menu/TimeAttack.gif")
+	LoadSpriteSheet("Menu/TimeAttackIcons.gif")
 	
-	SpriteFrame(-34, 0, 34, 78, 1, 1)			// #0  - Spikes
-	SpriteFrame(-88, 0, 177, 26, 99, 1)			// #1  - "TIME ATTACK"
-	SpriteFrame(0, 0, 62, 26, 36, 1)			// #2  - B button + "BACK"
+	SpriteFrame(0, -26, 20, 26, 1, 1)		// #0  - Spike
+	SpriteFrame(-91, 0, 183, 56, 22, 1)		// #1  - "TIME ATTACK"
+	SpriteFrame(0, 0, 0, 0, 206, 1)			// #2  - [B] Back
+	SpriteFrame(-79, 0, 0, 0, 206, 22)		// #3  - [A] Confirm
 
-	SpriteFrame(0, 0, 222, 60, 1, 81)			// #3  - Zone Box
-	SpriteFrame(0, 0, 222, 60, 1, 564)			// #4  - Zone Box Outline
+	SpriteFrame(-24, 5, 48, 7, 121, 58)		// #4  - "Player"
+	SpriteFrame(-12, 17, 24, 40, 1, 58)		// #5  - Sonic
+	SpriteFrame(-18, 17, 36, 40, 26, 58)	// #6  - Tails
+	SpriteFrame(-16, 17, 32, 40, 63, 58)	// #7  - Knuckles
+	SpriteFrame(-12, 17, 24, 40, 96, 58)	// #8  - Amy
+	SpriteFrame(-6, -7, 13, 14, 1, 43)		// #9  - Red Arrow
 
-	SpriteFrame(0, 0, 58, 58, 312, 124)			// #5  - D-Pad
-	SpriteFrame(20, 0, 18, 18, 332, 183)			// #6  - Lit Up Button
-	SpriteFrame(20, 40, 18, 18, 332, 223)			// #7  - Lit Down Button
-	SpriteFrame(0, 20, 18, 18, 312, 203)			// #8  - Lit Left Button
-	SpriteFrame(40, 20, 18, 18, 352, 203)			// #9  - Lit Right Button
+	arrayPos1 = 1
+	while arrayPos1 <= 50
+		arrayPos0 = 1
+		while arrayPos0 <= 196
+			SpriteFrame(0, 0, 64, 48, arrayPos0, arrayPos1)
+			arrayPos0 += 65
+		loop
 
-	SpriteFrame(0, 17, 24, 24, 371, 124)			// #10 - A Button
-	SpriteFrame(0, 17, 24, 24, 371, 149)			// #11 - Lit A Button
-
-	SpriteFrame(3, 3, 32, 24, 1, 85)			// #12 - GHZ Icon
-	SpriteFrame(3, 3, 32, 24, 34, 85)			// #13 - MZ Icon
-	SpriteFrame(3, 3, 32, 24, 67, 85)			// #14 - SYZ Icon
-	SpriteFrame(3, 3, 32, 24, 100, 85)			// #15 - LZ Icon
-	SpriteFrame(3, 3, 32, 24, 133, 85)			// #16 - SLZ Icon
-	SpriteFrame(3, 3, 32, 24, 166, 85)			// #17 - SBZ Icon
-	SpriteFrame(3, 3, 32, 24, 199, 85)			// #18 - FZ Icon
-	SpriteFrame(3, 3, 32, 24, 180, 60)			// #19 - SS Icon
-
-	SpriteFrame(74, 7, 78, 34, 1, 142)			// #20 - "GREEN HILL"
-	SpriteFrame(74, 7, 95, 16, 80, 142)			// #21 - "MARBLE"
-	SpriteFrame(74, 7, 86, 34, 176, 142)			// #22 - "SPRING YARD"
-	SpriteFrame(74, 7, 134, 16, 1, 177)			// #23 - "LABYRINTH"
-	SpriteFrame(74, 7, 86, 34, 136, 177)			// #24 - "STAR LIGHT"
-	SpriteFrame(74, 7, 86, 34, 1, 212)			// #25 - "SCRAP BRAIN"
-	SpriteFrame(74, 7, 70, 16, 88, 212)			// #26 - "FINAL"
-	SpriteFrame(74, 7, 100, 34, 159, 212)			// #27 - "SPECIAL STAGE"
-
-	arrayPos0 = 89
-	while arrayPos0 <= 161
-		SpriteFrame(0, 0, 8, 7, arrayPos0, 73)		// #28 to #37 - Small Numbers
-		arrayPos0 += 8
+		arrayPos1 += 49
 	loop
 
-	SpriteFrame(9, 0, 27, 4, 170, 73)			// #38 - Timer Ticks
-	SpriteFrame(75, 46, 45, 7, 198, 73)			// #39 - "TOTAL:"
+	SpriteFrame(0, 0, 78, 34, 1, 99)		// #18 - "GREEN HILL"
+	SpriteFrame(0, 0, 95, 16, 80, 99)		// #19 - "MARBLE"
+	SpriteFrame(0, 0, 86, 34, 176, 99)		// #20 - "SPRING YARD"
+	SpriteFrame(0, 0, 134, 16, 1, 134)		// #21 - "LABYRINTH"
+	SpriteFrame(0, 0, 86, 34, 136, 134)		// #22 - "STAR LIGHT"
+	SpriteFrame(0, 0, 86, 34, 1, 169)		// #23 - "SCRAP BRAIN"
+	SpriteFrame(0, 0, 70, 16, 88, 169)		// #24 - "FINAL"
+	SpriteFrame(0, 0, 100, 34, 159, 169)	// #25 - "SPECIAL STAGE"
+	
+	SpriteFrame(0, 0, 134, 7, 121, 66)		// #26 - "TOTAL: --'--'--"--"
+	SpriteFrame(0, 0, 112, 7, 121, 74)		// #27 - "TOTAL: --'--"--"
+	
+	SpriteFrame(0, 0, 8, 7, 121, 82)		// #28 - "0"
+	SpriteFrame(0, 0, 8, 7, 130, 82)		// #29 - "1"
+	SpriteFrame(0, 0, 8, 7, 139, 82)		// #30 - "2"
+	SpriteFrame(0, 0, 8, 7, 148, 82)		// #31 - "3"
+	SpriteFrame(0, 0, 8, 7, 157, 82)		// #32 - "4"
+	SpriteFrame(0, 0, 8, 7, 166, 82)		// #33 - "5"
+	SpriteFrame(0, 0, 8, 7, 175, 82)		// #34 - "6"
+	SpriteFrame(0, 0, 8, 7, 184, 82)		// #35 - "7"
+	SpriteFrame(0, 0, 8, 7, 193, 82)		// #36 - "8"
+	SpriteFrame(0, 0, 8, 7, 202, 82)		// #37 - "9"
 
-	SpriteFrame(0, 0, 252, 163, 1, 247)			// #40 - Big Box
+	SpriteFrame(5, 4, 132, 140, 1, 99)		// #38 - Big Portrait
+	SpriteFrame(10, 9, 48, 16, 1, 204)		// #39 - Zone Name
+	SpriteFrame(61, 9, 56, 16, 1, 238)		// #40 - '- ACT"
+	SpriteFrame(121, 9, 6, 16, 58, 238)		// #41 - Act Number
+	SpriteFrame(13, 35, 110, 16, 94, 238)	// #42 - "RECORDS"
+	SpriteFrame(12, 65, 101, 44, 205, 210)	// #43 - "1ST," "2ND," "3RD"
+	
+	SpriteFrame(0, 0, 8, 11, 307, 231)		// #44 - "0" (Tall)
+	SpriteFrame(0, 0, 8, 11, 316, 231)		// #45 - "1" (Tall)
+	SpriteFrame(0, 0, 8, 11, 325, 231)		// #46 - "2" (Tall)
+	SpriteFrame(0, 0, 8, 11, 334, 231)		// #47 - "3" (Tall)
+	SpriteFrame(0, 0, 8, 11, 343, 231)		// #48 - "4" (Tall)
+	SpriteFrame(0, 0, 8, 11, 307, 243)		// #49 - "5" (Tall)
+	SpriteFrame(0, 0, 8, 11, 316, 243)		// #50 - "6" (Tall)
+	SpriteFrame(0, 0, 8, 11, 325, 243)		// #51 - "7" (Tall)
+	SpriteFrame(0, 0, 8, 11, 334, 243)		// #52 - "8" (Tall)
+	SpriteFrame(0, 0, 8, 11, 343, 243)		// #53 - "9" (Tall)
 
-	arrayPos0 = 1
-	while arrayPos0 <= 457
-		SpriteFrame(6, 6, 113, 151, 277, arrayPos0)	// #41 to #44 - Big Icons
-
-		arrayPos0 += 152
-	loop
-
-	arrayPos0 = 1
-	while arrayPos0 <= 457
-		SpriteFrame(6, 6, 113, 151, 391, arrayPos0)	// #45 to #48 - Big Icons
-
-		arrayPos0 += 152
-	loop
-
-	SpriteFrame(0, 0, 8, 11, 1, 50) 			// #49 - Big Number 0
-	SpriteFrame(0, 0, 8, 11, 10, 50) 			// #50 - Big Number 1
-	SpriteFrame(0, 0, 8, 11, 19, 50) 			// #51 - Big Number 2
-	SpriteFrame(0, 0, 8, 11, 28, 50) 			// #52 - Big Number 3
-	SpriteFrame(0, 0, 8, 11, 1, 62) 			// #53 - Big Number 4
-	SpriteFrame(0, 0, 8, 11, 10, 62) 			// #54 - Big Number 5
-	SpriteFrame(0, 0, 8, 11, 19, 62) 			// #55 - Big Number 6
-	SpriteFrame(0, 0, 8, 11, 28, 62) 			// #56 - Big Number 7
-	SpriteFrame(0, 0, 8, 11, 1, 74) 			// #57 - Big Number 8
-	SpriteFrame(0, 0, 8, 11, 10, 74) 			// #58 - Big Number 9
-
-	arrayPos0 = 411
-	while arrayPos0 <= 530
-		SpriteFrame(126, 8, 48, 16, 1, arrayPos0)	// #59 to #66 - Zone Acronyms
-
-		arrayPos0 += 17
-	loop
-
-	SpriteFrame(177, 8, 56, 16, 1, 547) 			// #67 - "- ACT"
-	SpriteFrame(237, 8, 7, 16, 58, 547) 			// #68 - Yellow 1
-	SpriteFrame(237, 8, 11, 16, 66, 547) 			// #69 - Yellow 2
-	SpriteFrame(237, 8, 11, 16, 78, 547) 			// #70 - Yellow 3
-	SpriteFrame(237, 8, 11, 16, 90, 547) 			// #71 - Yellow 4
-	SpriteFrame(237, 8, 11, 16, 102, 547) 			// #72 - Yellow 5
-	SpriteFrame(237, 8, 11, 16, 114, 547) 			// #73 - Yellow 6
-
-	SpriteFrame(134, 135, 40, 21, 50, 411) 			// #74 - Small Button Outline
-	SpriteFrame(166, 135, 40, 21, 135, 382) 		// #75 - Singular Small Button
-
-	LoadPalette("TimeAttack.act", 3, 0, 0, 256)
-
+	// Sonic's time scores
 	arrayPos0 = 64
 	while arrayPos0 <= 136
 		if saveRAM[arrayPos0] == 0		// Empty time?
-			saveRAM[arrayPos0] = 60000	// Set it to ten minutes
+			if arrayPos0 < 121
+				// Normal stage, set the time to ten minutes
+				saveRAM[arrayPos0] = 60000
+			else
+				// Special stage, five minutes
+				saveRAM[arrayPos0] = 30000
+			end if
+
+			WriteSaveRAM()
 		end if
 
 		arrayPos0++
 	loop
-end event
-
-// ========================
-// Editor Events
-// ========================
-
-event RSDKDraw
-	DrawSprite(0)
-end event
-
-
-event RSDKLoad
-	LoadSpriteSheet("Global/Items.gif")
-	SpriteFrame(-24, -24, 48, 48, 207, 1)
 	
-	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+	// Tails's time scores
+	arrayPos0 = 564
+	while arrayPos0 <= 636
+		if saveRAM[arrayPos0] == 0		// Empty time?
+			if arrayPos0 < 621
+				// Normal stage, set the time to ten minutes
+				saveRAM[arrayPos0] = 60000
+			else
+				// Special stage, five minutes
+				saveRAM[arrayPos0] = 30000
+			end if
+
+			WriteSaveRAM()
+		end if
+
+		arrayPos0++
+	loop
+	
+	// Knuckles's time scores
+	arrayPos0 = 664
+	while arrayPos0 <= 736
+		if saveRAM[arrayPos0] == 0		// Empty time?
+			if arrayPos0 < 721
+				// Normal stage, set the time to ten minutes
+				saveRAM[arrayPos0] = 60000
+			else
+				// Special stage, five minutes
+				saveRAM[arrayPos0] = 30000
+			end if
+
+			WriteSaveRAM()
+		end if
+
+		arrayPos0++
+	loop
+	
+#platform: USE_ORIGINS
+	// Amy's time scores
+	arrayPos0 = 764
+	while arrayPos0 <= 836
+		if saveRAM[arrayPos0] == 0		// Empty time?
+			if arrayPos0 < 821
+				// Normal stage, set the time to ten minutes
+				saveRAM[arrayPos0] = 60000
+			else
+				// Special stage, five minutes
+				saveRAM[arrayPos0] = 30000
+			end if
+
+			WriteSaveRAM()
+		end if
+
+		arrayPos0++
+	loop
+#endplatform
 end event

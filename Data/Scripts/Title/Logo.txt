@@ -354,6 +354,13 @@ event ObjectUpdate
 			RotatePalette(0, 192, 195, true)
 		end if
 	end if
+	
+	// Check for cheat codes in No Save Mode
+	if options.gameMode == MODE_NOSAVE
+		if object.state > LOGO_RISE_SONIC
+			CallFunction(Logo_CheckButtonCheatCodes)
+		end if
+	end if
 end event
 
 

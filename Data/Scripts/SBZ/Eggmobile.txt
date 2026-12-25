@@ -222,10 +222,6 @@ event ObjectUpdate
 			if player[currentPlayer].xpos >= object.playerStopPos
 				CheckEqual(player[currentPlayer].state, Player_State_Ground)
 				temp0 = checkResult
-#platform: USE_ORIGINS
-				CheckEqual(player[currentPlayer].state, Player_State_Air_NoDropDash)
-				temp0 |= checkResult
-#endplatform
 				CheckEqual(player[currentPlayer].state, Player_State_Air)
 				temp0 |= checkResult
 				CheckEqual(player[currentPlayer].state, Player_State_Fly)
@@ -298,7 +294,8 @@ event ObjectUpdate
 					if stage.debugMode == false
 						if currentPlayer == 0
 							// Grant the "One For the Road" Achievement
-							CallNativeFunction2(SetAchievement, ACHIEVEMENT_ONEFORTHEROAD, 100)
+							arrayPos0 = ACHIEVEMENT_ONEFORTHEROAD
+							CallFunction(StageSetup_GiveAchievement)
 						end if
 					end if
 				end if

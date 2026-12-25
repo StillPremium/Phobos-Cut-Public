@@ -253,6 +253,19 @@ event ObjectUpdate
 				arrayPos0 *= 3
 				arrayPos0 += 64
 
+				if stage.playerListPos > PLAYER_SONIC_A
+					temp5 = stage.playerListPos
+#platform: USE_ORIGINS
+					if stage.playerListPos == PLAYER_AMY_A
+						temp5 = 3
+					end if
+#endplatform
+					temp5--
+					temp5 *= 100
+					arrayPos0 += temp5
+					arrayPos0 += 500
+				end if
+
 				temp0 = stage.seconds
 				temp0 *= 100
 				temp1 = stage.minutes
@@ -291,6 +304,10 @@ event ObjectUpdate
 			player.score += 100
 		end if
 
+		CheckTouchRect(0, 0, screen.xsize, screen.ysize)
+		checkResult++
+		keyPress[0].start |= checkResult
+		
 		if keyPress[0].start == true
 			while object.ringBonus > 0
 				object.ringBonus -= 100
@@ -395,7 +412,13 @@ event ObjectUpdate
 				if options.gameMode == MODE_SAVEGAME
 					arrayPos1 = options.saveSlot
 					arrayPos1 <<= 3
+
+					if options.saveSlot > 4
+						arrayPos1 += 300
+					end if
+					
 					if stage.player2Enabled == true
+						saveRAM[arrayPos1] = stage.playerListPos
 						switch stage.playerListPos
 						case PLAYER_SONIC_A
 							saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
@@ -432,23 +455,35 @@ event ObjectUpdate
 					WriteSaveRAM()
 				end if
 
-				specialStage.nextZone = stage.listPos
-				stage.listPos = specialStage.listPos
-				stage.activeList = SPECIAL_STAGE
+#platform: USE_ORIGINS
+				recScore = player.score
 				
-				temp0 = engine.trialMode
-				if stage.listPos >= stage.listSize
-					temp0 = true
-				end if
-
-				if temp0 == false
-					LoadStage()
+				if game.oneStageFlag != false
+					stage.listPos--
+					object.state = ACTFINISH_RETRY
 				else
-					// Invalid Stage, Go back to the title screen
-					stage.activeList = PRESENTATION_STAGE
-					stage.listPos = 0
-					LoadStage()
+#endplatform
+
+					specialStage.nextZone = stage.listPos
+					stage.listPos = specialStage.listPos
+					stage.activeList = SPECIAL_STAGE
+					
+					temp0 = engine.trialMode
+					if stage.listPos >= stage.listSize
+						temp0 = true
+					end if
+
+					if temp0 == false
+						LoadStage()
+					else
+						// Invalid Stage, Go back to the title screen
+						stage.activeList = PRESENTATION_STAGE
+						stage.listPos = 0
+						LoadStage()
+					end if
+#platform: USE_ORIGINS
 				end if
+#endplatform
 			end if
 		else
 			object.timer += 4
@@ -463,7 +498,13 @@ event ObjectUpdate
 				if options.gameMode == MODE_SAVEGAME
 					arrayPos1 = options.saveSlot
 					arrayPos1 <<= 3
+
+					if options.saveSlot > 4
+						arrayPos1 += 300
+					end if
+
 					if stage.player2Enabled == true
+						saveRAM[arrayPos1] = stage.playerListPos
 						switch stage.playerListPos
 						case PLAYER_SONIC_A
 							saveRAM[arrayPos1] = PLAYER_SONIC_TAILS_A
@@ -499,42 +540,53 @@ event ObjectUpdate
 					WriteSaveRAM()
 				end if
 
-				if options.gameMode == MODE_TIMEATTACK
-					timeAttack.result = stage.seconds
-					timeAttack.result *= 100
-					temp0 = stage.minutes
-					temp0 *= 0x1770
-					timeAttack.result += temp0
-					timeAttack.result += stage.milliSeconds
+#platform: USE_ORIGINS
+				recScore = player.score
+				
+				if game.oneStageFlag != false
 					stage.listPos--
-					CallNativeFunction2(SetLeaderboard, stage.listPos, timeAttack.result)
-
-					timeAttack.zone = stage.listPos
-					timeAttack.zone /= 3
-
-					timeAttack.act = stage.listPos
-					timeAttack.act %= 3
-
-					stage.activeList = PRESENTATION_STAGE
-					stage.listPos = 6
-					stage.lastMenu = 2
-
-					LoadStage()
+					object.state = ACTFINISH_RETRY
 				else
-					temp0 = engine.trialMode
-					if stage.listPos >= stage.listSize
-						temp0 = true
-					end if
+#endplatform
+					if options.gameMode == MODE_TIMEATTACK
+						timeAttack.result = stage.seconds
+						timeAttack.result *= 100
+						temp0 = stage.minutes
+						temp0 *= 0x1770
+						timeAttack.result += temp0
+						timeAttack.result += stage.milliSeconds
+						stage.listPos--
+						CallNativeFunction2(SetLeaderboard, stage.listPos, timeAttack.result)
 
-					if temp0 == false
+						timeAttack.zone = stage.listPos
+						timeAttack.zone /= 3
+
+						timeAttack.act = stage.listPos
+						timeAttack.act %= 3
+
+						stage.activeList = PRESENTATION_STAGE
+						stage.listPos = 6
+						stage.lastMenu = 2
+
 						LoadStage()
 					else
-						// Invalid Stage, Go back to the title screen
-						stage.activeList = PRESENTATION_STAGE
-						stage.listPos = 0
-						LoadStage()
+						temp0 = engine.trialMode
+						if stage.listPos >= stage.listSize
+							temp0 = true
+						end if
+
+						if temp0 == false
+							LoadStage()
+						else
+							// Invalid Stage, Go back to the title screen
+							stage.activeList = PRESENTATION_STAGE
+							stage.listPos = 0
+							LoadStage()
+						end if
 					end if
+#platform: USE_ORIGINS
 				end if
+#endplatform
 			end if
 		end if
 		break
@@ -726,6 +778,19 @@ event ObjectDraw
 			arrayPos0 *= 3
 			arrayPos0 += 64
 
+			if stage.playerListPos > PLAYER_SONIC_A
+				temp5 = stage.playerListPos
+#platform: USE_ORIGINS
+				if stage.playerListPos == PLAYER_AMY_A
+					temp5 = 3
+				end if
+#endplatform
+				temp5--
+				temp5 *= 100
+				arrayPos0 += temp5
+				arrayPos0 += 500
+			end if
+
 			temp0 += 63
 			temp1 = saveRAM[arrayPos0]
 			temp1 /= 6000
@@ -769,6 +834,19 @@ event ObjectDraw
 		arrayPos0 += 64
 
 		arrayPos0 += 2
+
+		if stage.playerListPos > PLAYER_SONIC_A
+			temp5 = stage.playerListPos
+#platform: USE_ORIGINS
+			if stage.playerListPos == PLAYER_AMY_A
+				temp5 = 3
+			end if
+#endplatform
+			temp5--
+			temp5 *= 100
+			arrayPos0 += temp5
+			arrayPos0 += 500
+		end if
 
 		temp1 = stage.seconds
 		temp1 *= 100

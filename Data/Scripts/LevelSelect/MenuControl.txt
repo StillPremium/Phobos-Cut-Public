@@ -485,12 +485,12 @@ event ObjectUpdate
 			end if
 			
 #platform: USE_STANDALONE
-			if hexNo[+1].number < MENUCONTROL_PLAYER_S
+			if hexNo[+1].number < MENUCONTROL_PLAYER_ST
 				hexNo[+1].number = MENUCONTROL_PLAYER_KT
 			end if
 
 			if hexNo[+1].number > MENUCONTROL_PLAYER_KT
-				hexNo[+1].number = MENUCONTROL_PLAYER_S
+				hexNo[+1].number = MENUCONTROL_PLAYER_ST
 			end if
 #endplatform
 
@@ -568,21 +568,30 @@ event ObjectUpdate
 			checkResult |= keyPress[0].right
 
 			if checkResult == true
-				// Toggle it
-				options.spindash ^= true
+				if keyPress[0].left == true
+					options.spindash--
+					if options.spindash < 0
+						options.spindash += 3
+					end if
+				end if
+
+				if keyPress[0].right == true
+					options.spindash++
+					options.spindash %= 3
+				end if
 
 				// Update the menu to match
 				switch options.spindash
 				case 0
-					EditMenuEntry(MENU_2, "SPINDASH@@@@*OFF*", temp2, false)
+					EditMenuEntry(MENU_2, "SPINDASH@@@@*OFF*", temp2, true)
 					break
 
 				case 1
-					EditMenuEntry(MENU_2, "SPINDASH@@@@@*MD*", temp2, false)
+					EditMenuEntry(MENU_2, "SPINDASH@@@@@*MD*", temp2, true)
 					break
 
 				case 2
-					EditMenuEntry(MENU_2, "SPINDASH@@@@@*CD*", temp2, false)
+					EditMenuEntry(MENU_2, "SPINDASH@@@@@*CD*", temp2, true)
 					break
 					
 				end switch
@@ -600,9 +609,9 @@ event ObjectUpdate
 
 				// Update the menu text to match the new setting
 				if options.speedCap == true
-					EditMenuEntry(MENU_2, "GND SPD CAP@@*ON*", temp2, false)
+					EditMenuEntry(MENU_2, "GND SPD CAP@@*ON*", temp2, true)
 				else
-					EditMenuEntry(MENU_2, "GND SPD CAP *OFF*", temp2, false)
+					EditMenuEntry(MENU_2, "GND SPD CAP *OFF*", temp2, true)
 				end if
 			end if
 			break
@@ -618,9 +627,9 @@ event ObjectUpdate
 
 				// Change the menu text to match the new option setting
 				if options.airSpeedCap == true
-					EditMenuEntry(MENU_2, "AIR SPD CAP@@*ON*", temp2, false)
+					EditMenuEntry(MENU_2, "AIR SPD CAP@@*ON*", temp2, true)
 				else
-					EditMenuEntry(MENU_2, "AIR SPD CAP *OFF*", temp2, false)
+					EditMenuEntry(MENU_2, "AIR SPD CAP *OFF*", temp2, true)
 				end if
 			end if
 			break
@@ -636,9 +645,9 @@ event ObjectUpdate
 				
 				// Update the menu text
 				if options.spikeBehavior == true
-					EditMenuEntry(MENU_2, "S1 SPIKES@@@@*ON*", temp2, false)
+					EditMenuEntry(MENU_2, "S1 SPIKES@@@@*ON*", temp2, true)
 				else
-					EditMenuEntry(MENU_2, "S1 SPIKES@@@*OFF*", temp2, false)
+					EditMenuEntry(MENU_2, "S1 SPIKES@@@*OFF*", temp2, true)
 				end if
 			end if
 			break
@@ -662,19 +671,19 @@ event ObjectUpdate
 				// Update the menu text to account for the new change
 				switch options.shieldType
 				case SHIELDTYPE_S1
-					EditMenuEntry(MENU_2, "ITEMS@@@@@@@@*S1*", temp2, false)
+					EditMenuEntry(MENU_2, "ITEMS@@@@@@@@*S1*", temp2, true)
 					break
 
 				case SHIELDTYPE_S2
-					EditMenuEntry(MENU_2, "ITEMS@@@@@@@@*S2*", temp2, false)
+					EditMenuEntry(MENU_2, "ITEMS@@@@@@@@*S2*", temp2, true)
 					break
 
 				case SHIELDTYPE_S3_S1
-					EditMenuEntry(MENU_2, "ITEMS@@@@@*S1+S3*", temp2, false)
+					EditMenuEntry(MENU_2, "ITEMS@@@@@*S1+S3*", temp2, true)
 					break
 
 				case SHIELDTYPE_S3_S2
-					EditMenuEntry(MENU_2, "ITEMS@@@@@*S2+S3*", temp2, false)
+					EditMenuEntry(MENU_2, "ITEMS@@@@@*S2+S3*", temp2, true)
 					break
 				end switch
 			end if
@@ -694,9 +703,9 @@ event ObjectUpdate
 
 				// And update the menu to match
 				if options.superStates == true
-					EditMenuEntry(MENU_2, "MAX EMERALDS *07*", temp2, false)
+					EditMenuEntry(MENU_2, "MAX EMERALDS *07*", temp2, true)
 				else
-					EditMenuEntry(MENU_2, "MAX EMERALDS *06*", temp2, false)
+					EditMenuEntry(MENU_2, "MAX EMERALDS *06*", temp2, true)
 				end if
 			end if
 			break
@@ -845,46 +854,46 @@ event ObjectUpdate
 
 	switch hexNo[+1].number
 	case MENUCONTROL_PLAYER_S
-		EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*S*", 9, false)
+		EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*S*", 9, true)
 		break
 
 	case MENUCONTROL_PLAYER_T
 		if options.region == 0
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*T*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*T*", 9, true)
 		else
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*M*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*M*", 9, true)
 		end if
 		break
 
 	case MENUCONTROL_PLAYER_K
-		EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*K*", 9, false)
+		EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*K*", 9, true)
 		break
 
 	case MENUCONTROL_PLAYER_ST
 		if options.region == 0
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@*S&T*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@*S&T*", 9, true)
 		else
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@*S&M*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@*S&M*", 9, true)
 		end if
 		break
 
 	case MENUCONTROL_PLAYER_KT
 		if options.region == 0
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@*K&T*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@*K&T*", 9, true)
 		else
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@*K&M*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@*K&M*", 9, true)
 		end if
 		break
 #platform: USE_ORIGINS
 	case MENUCONTROL_PLAYER_A
-		EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*A*", 9, false)
+		EditMenuEntry(MENU_2, "PLAYER@@@@@@@@*A*", 9, true)
 		break
 
 	case MENUCONTROL_PLAYER_AT
 		if options.region == 0
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@*A&T*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@*A&T*", 9, true)
 		else
-			EditMenuEntry(MENU_2, "PLAYER@@@@@@*A&M*", 9, false)
+			EditMenuEntry(MENU_2, "PLAYER@@@@@@*A&M*", 9, true)
 		end if
 		break
 #endplatform
@@ -893,13 +902,15 @@ end event
 
 
 event ObjectDraw
-	temp0 = screen.xcenter
-	temp0 -= 10
-	DrawMenu(MENU_1, temp0, 16)
+	if object[20].type == TypeName[Blank Object]
+		temp0 = screen.xcenter
+		temp0 -= 10
+		DrawMenu(MENU_1, temp0, 16)
 
-	temp0 = screen.xcenter
-	temp0 += 142
-	DrawMenu(MENU_2, temp0, 16)
+		temp0 = screen.xcenter
+		temp0 += 142
+		DrawMenu(MENU_2, temp0, 16)
+	end if
 end event
 
 
@@ -921,7 +932,7 @@ event ObjectStartup
 	options.airSpeedCap = saveRAM[254]
 	options.spikeBehavior = saveRAM[255]
 	options.region = saveRAM[256]
-	options.superStates = saveRAM[258
+	options.superStates = saveRAM[258]
 	
 	// (Initial verions of S1 used to reset stage.player2Enabled here, but that line was later removed)
 	
@@ -1068,7 +1079,13 @@ event ObjectStartup
 
 	SetMusicTrack("SpecialStage.ogg", 0, true)
 
-	PlayMusic(0)
+	CopyObject(20, 1184, 5)
+	if object[20].type != TypeName[Blank Object]
+		stage.listPos = StageName[P - MENU]
+		LoadStage()
+	else
+		PlayMusic(0)
+	end if
 end event
 
 
