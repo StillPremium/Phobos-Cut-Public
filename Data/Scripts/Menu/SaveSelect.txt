@@ -235,6 +235,8 @@ event ObjectUpdate
 		EditFrame(79, -20, 0, 20, 20, 1, temp7)			// [A]
 
 		object.returning = false
+		object.heldLastFrame = -1
+		return
 	end if
 
 	temp0 = 0

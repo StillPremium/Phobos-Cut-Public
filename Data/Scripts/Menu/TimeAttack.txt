@@ -208,6 +208,8 @@ event ObjectUpdate
 		object.record3.time = saveRAM[arrayPos1]
 
 		object.returning = false
+		object.heldLastFrame = -1
+		return
 	end if
 
 	temp0 = 0
