@@ -1037,7 +1037,6 @@ event ObjectUpdate
 			if object.spikeOffset == 0
 				if keyPress[0].buttonB == true
 					PlaySfx(SfxName[Kshink], false)
-					ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 					object.state = OPTIONS_STATE_RETURNING
 					WriteSaveRAM()
 
