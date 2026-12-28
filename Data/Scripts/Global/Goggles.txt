@@ -465,6 +465,7 @@ event ObjectDraw
 							end if
 						end if
 					else
+#platform: USE_ORIGINS
 						if object.frameTable == Goggles_frameTableAmy
 							if player[currentPlayer].animation == ANI_BORED
 								object.frame = player[currentPlayer].frame
@@ -495,6 +496,7 @@ event ObjectDraw
 								end if
 							end if
 						end if
+#endplatform
 					end if
 				end if
 			end if
