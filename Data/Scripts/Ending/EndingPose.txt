@@ -603,25 +603,27 @@ event ObjectDraw
 					// "Sonic the Hedgehog and Tails"
 					temp1 = 41
 				end if
-			else
-				temp1 = 10
+				
+				DrawSpriteScreenXY(temp1, temp0, 80)
+			end if
+
+			temp1 = 10
 #platform: USE_STANDALONE
-				if stage.playerListPos < PLAYER_SONIC_TAILS_A
-					temp1 += stage.playerListPos
-				end if
+			if stage.playerListPos < PLAYER_SONIC_TAILS_A
+				temp1 += stage.playerListPos
+			end if
 #endplatform
 
 #platform: USE_ORIGINS
-				if stage.playerListPos < PLAYER_SONIC_TAILS
-					temp1 += stage.playerListPos
-				else
-					if stage.playerListPos == PLAYER_AMY
-						temp1 = 45
-						temp1 += 10
-					end if
+			if stage.playerListPos < PLAYER_SONIC_TAILS
+				temp1 += stage.playerListPos
+			else
+				if stage.playerListPos == PLAYER_AMY
+					temp1 = 45
+					temp1 += 10
 				end if
-#endplatform
 			end if
+#endplatform
 
 			DrawSpriteScreenXY(temp1, temp0, 80)
 		end if

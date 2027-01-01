@@ -331,7 +331,7 @@ event ObjectUpdate
 			if stage.debugMode == false
 				if object.gotHit == false
 					// Grant the "Flawless Pursuit" Achievement
-					arrayPos0 = ACHIEVEMENT_FLAWLESSPURSUIT
+					arrayPos5 = ACHIEVEMENT_FLAWLESSPURSUIT
 					CallFunction(StageSetup_GiveAchievement)
 				end if
 			end if

@@ -128,19 +128,19 @@ event ObjectUpdate
 				object.state = TIMEPOST_SPINNING
 				PlaySfx(SfxName[Sign Post], false)
 
-				if stage.debugMode == false
-					if stage.listPos == 0
-						if stage.minutes == 0
-							if stage.seconds < 30
-								// Grant the "Blast Processing" Achievement
-								arrayPos0 = ACHIEVEMENT_BLASTPROCESSING
-								CallFunction(StageSetup_GiveAchievement)
+				if object.propertyValue == TIMEPOST_FINISHGATE
+					if stage.debugMode == false
+						if stage.listPos == 0
+							if stage.minutes == 0
+								if stage.seconds < 30
+									// Grant the "Blast Processing" Achievement
+									arrayPos5 = ACHIEVEMENT_BLASTPROCESSING
+									CallFunction(StageSetup_GiveAchievement)
+								end if
 							end if
 						end if
 					end if
-				end if
-
-				if object.propertyValue == TIMEPOST_FINISHGATE
+					
 					stage.timeEnabled = false
 
 					player[0].controlMode 	= CONTROLMODE_NONE

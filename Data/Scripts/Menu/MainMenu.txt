@@ -101,6 +101,15 @@ public alias 261 : SAVE_BUTTONMODE
 
 
 // ========================
+// Static Values
+// ========================
+
+public value Menu_boxR 	= 0
+public value Menu_boxG 	= 0
+public value Menu_boxB 	= 0
+
+
+// ========================
 // Events
 // ========================
 
@@ -300,21 +309,21 @@ event ObjectUpdate
 			temp0 = MAINMENU_EXIT
 #platform: USE_STANDALONE
 			if temp0 > MAINMENU_OPTIONS
-				// Skip Missions
+				// Skip MAINMENU_OBFUSCATEDM
 				temp0--
 			end if
 #endplatform
 #platform: USE_ORIGINS
 			if phobos.currentUpdate == 2
 				if temp0 > MAINMENU_OPTIONS
-					// Skip Missions
+					// Skip MAINMENU_OBFUSCATEDM
 					temp0--
 				end if
 			end if
 #endplatform
 			if phobos.currentUpdate == 2
 				if temp0 > MAINMENU_START
-					// Skip ???
+					// Skip MAINMENU_OBFUSCATEDV
 					temp0--
 				end if
 			end if
@@ -439,21 +448,21 @@ event ObjectUpdate
 			if keyPress[0].left == true
 #platform: USE_STANDALONE
 				if object.currentSelection == MAINMENU_MODS
-					// Skip Missions
+					// Skip MAINMENU_OBFUSCATEDM
 					object.currentSelection--
 				end if
 #endplatform
 #platform: USE_ORIGINS
 				if phobos.currentUpdate == 2
 					if object.currentSelection == MAINMENU_MODS
-						// Skip Missions
+						// Skip MAINMENU_OBFUSCATEDM
 						object.currentSelection--
 					end if
 				end if
 #endplatform
 				if phobos.currentUpdate == 2
 					if object.currentSelection == MAINMENU_TIMEATTACK
-						// Skip ???
+						// Skip MAINMENU_OBFUSCATEDV
 						object.currentSelection--
 					end if
 				end if
@@ -470,21 +479,21 @@ event ObjectUpdate
 			if keyPress[0].right == true
 #platform: USE_STANDALONE
 				if object.currentSelection == MAINMENU_OPTIONS
-					// Skip Missions
+					// Skip MAINMENU_OBFUSCATEDM
 					object.currentSelection++
 				end if
 #endplatform
 #platform: USE_ORIGINS
 				if phobos.currentUpdate == 2
 					if object.currentSelection == MAINMENU_OPTIONS
-						// Skip Missions
+						// Skip MAINMENU_OBFUSCATEDM
 						object.currentSelection++
 					end if
 				end if
 #endplatform
 				if phobos.currentUpdate == 2
 					if object.currentSelection == MAINMENU_START
-						// Skip ???
+						// Skip MAINMENU_OBFUSCATEDV
 						object.currentSelection++
 					end if
 				end if
@@ -703,17 +712,7 @@ event ObjectDraw
 		temp0 |= checkResult
 		if temp0 == true
 			if object.currentSelection == arrayPos0
-				temp2 = 0x18
-
-				temp5 = temp2
-				temp5 <<= 16
-				temp0 = temp2
-				temp0 <<= 8
-
-				temp5 += temp0
-				temp5 += temp2
-
-				SetPaletteEntry(0, 1, temp5)
+				SetPaletteEntry(0, 1, 0x040820)
 			end if
 
 			Sin(temp2, temp7)
@@ -1043,7 +1042,4 @@ event ObjectStartup
 	loop
 
 	ReadSaveRAM()
-
-	options.gameMode = MODE_NOSAVE
-	player.lives = 3
 end event

@@ -216,9 +216,7 @@ event ObjectUpdate
 				object.state++
 			end if
 
-			if options.gameMode == MODE_NOSAVE
-				CallFunction(Sega_CheckTouchCheatCodes)
-			end if
+			CallFunction(Sega_CheckTouchCheatCodes)
 			break
 
 		case SEGA_SEGASCREEN
@@ -237,9 +235,7 @@ event ObjectUpdate
 				StopSfx(SfxName[Sega Chant], false)
 			end if
 
-			if options.gameMode == MODE_NOSAVE
-				CallFunction(Sega_CheckTouchCheatCodes)
-			end if
+			CallFunction(Sega_CheckTouchCheatCodes)
 			break
 
 		case SEGA_FADEOUT

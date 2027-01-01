@@ -573,13 +573,17 @@ event ObjectDraw
 			temp3 = temp1
 			temp3 -= 39
 			if object.currentSelection == arrayPos0
-				temp4 = 0x18
+				Menu_boxR = 0x04
+				Menu_boxG = 0x08
+				Menu_boxB = 0x20
 			else
-				temp4 = 0x00
+				Menu_boxR = 0x00
+				Menu_boxG = 0x00
+				Menu_boxB = 0x00
 			end if
 			temp5 = screen.xsize
 			temp5 -= 60
-			DrawRect(temp2, temp3, temp5, 78, temp4, temp4, temp4, 0x80)
+			DrawRect(temp2, temp3, temp5, 78, Menu_boxR, Menu_boxG, Menu_boxB, 0x80)
 
 			temp2 += 5
 			temp3 += 6

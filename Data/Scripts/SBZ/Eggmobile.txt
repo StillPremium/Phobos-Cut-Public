@@ -294,7 +294,7 @@ event ObjectUpdate
 					if stage.debugMode == false
 						if currentPlayer == 0
 							// Grant the "One For the Road" Achievement
-							arrayPos0 = ACHIEVEMENT_ONEFORTHEROAD
+							arrayPos5 = ACHIEVEMENT_ONEFORTHEROAD
 							CallFunction(StageSetup_GiveAchievement)
 						end if
 					end if

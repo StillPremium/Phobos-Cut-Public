@@ -247,6 +247,12 @@ public function Player2_Input_GamepadAssist
 	end if
 	
 	ProcessObjectControl()
+	if player.controlMode != CONTROLMODE_NONE
+		arrayPos0 = player.controlMode
+		arrayPos0++
+		player.jumpPress |= keyPress[arrayPos0].buttonX
+		player.jumpHold |= keyDown[arrayPos0].buttonX
+	end if
 	
 	temp0 = player.up
 	temp0 |= player.down
@@ -397,6 +403,7 @@ public function Player2_Input_AI_Follow
 	temp0 |= keyDown[2].buttonA
 	temp0 |= keyDown[2].buttonB
 	temp0 |= keyDown[2].buttonC
+	temp0 |= keyDown[2].buttonx
 	
 	if temp0 == true
 		// Enable P2 controls
@@ -661,9 +668,13 @@ public function Player2_ProcessUpdateP2
 
 	if player.state != Player_State_Fly
 		if player.state != Player2_State_FlyToPlayer
-			StopSfx(SfxName[Flying])
-			StopSfx(SfxName[Tired])
-			player.flightVelocity = 0
+			if player.flightVelocity != 0
+				if player.character == PLAYER_TAILS_A
+					StopSfx(SfxName[Flying])
+					StopSfx(SfxName[Tired])
+				end if
+				player.flightVelocity = 0
+			end if
 		end if
 	end if
 end function
@@ -675,6 +686,7 @@ end function
 
 event ObjectUpdate
 	CallFunction(Player2_ProcessUpdateP2)
+
 	CallFunction(player.state)
 	ProcessAnimation()
 	if player.character == PLAYER_TAILS_A

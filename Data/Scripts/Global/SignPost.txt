@@ -123,7 +123,7 @@ event ObjectUpdate
 						if stage.minutes == 0
 							if stage.seconds < 30
 								// Grant the "Blast Processing" Achievement
-								arrayPos0 = ACHIEVEMENT_BLASTPROCESSING
+								arrayPos5 = ACHIEVEMENT_BLASTPROCESSING
 								CallFunction(StageSetup_GiveAchievement)
 							end if
 						end if

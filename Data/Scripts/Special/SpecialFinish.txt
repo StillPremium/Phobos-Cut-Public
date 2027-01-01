@@ -99,6 +99,8 @@ end function
 // ========================
 
 event ObjectUpdate
+	stage.pauseEnabled = false
+	
 	switch object.state
 	case SPECIALFINISH_SETUPSPIN
 		object.rotation = Player_stageRotation
@@ -392,7 +394,7 @@ event ObjectUpdate
 			temp0 |= temp2
 			if temp0 == true
 				// Grant the "Chaos Connoisseur" Achievement
-				arrayPos0 = ACHIEVEMENT_CHAOSCONNOISSEUR
+				arrayPos5 = ACHIEVEMENT_CHAOSCONNOISSEUR
 
 				// No Stage Setup, so we'll just directly do this
 				CallNativeFunction2(GetAchievement, arrayPos0, 0)

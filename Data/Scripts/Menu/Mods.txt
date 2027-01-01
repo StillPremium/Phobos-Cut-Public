@@ -1109,19 +1109,22 @@ event ObjectDraw
 			temp3 -= 39
 			if object.currentSelection == arrayPos0
 				if object.reordering == true
-					temp4 = 0x00
-					temp6 = 0x40
+					Menu_boxR = 0x40
+					Menu_boxG = 0x00
+					Menu_boxB = 0x20
 				else
-					temp4 = 0x18
-					temp6 = temp4
+					Menu_boxR = 0x04
+					Menu_boxG = 0x08
+					Menu_boxB = 0x20
 				end if
 			else
-				temp4 = 0x00
-				temp6 = temp4
+				Menu_boxR = 0x00
+				Menu_boxG = 0x00
+				Menu_boxB = 0x00
 			end if
 			temp5 = screen.xsize
 			temp5 -= 209
-			DrawRect(temp2, temp3, temp5, 22, temp6, temp4, temp4, 0x80)
+			DrawRect(temp2, temp3, temp5, 22, Menu_boxR, Menu_boxG, Menu_boxB, 0x80)
 
 			CallFunction(Mods_HandleName)
 

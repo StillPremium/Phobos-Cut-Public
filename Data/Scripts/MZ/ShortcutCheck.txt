@@ -29,7 +29,7 @@ event ObjectUpdate
 	if checkResult == true
 		if stage.debugMode == false
 			// Grant the "Secret of Marble Zone" Achievement
-			arrayPos0 = ACHIEVEMENT_SECRETOFMZ
+			arrayPos5 = ACHIEVEMENT_SECRETOFMZ
 			CallFunction(StageSetup_GiveAchievement) 
 		end if
 		

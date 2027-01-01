@@ -122,7 +122,7 @@ event ObjectUpdate
 					if stage.debugMode == false
 						if player[0].rings >= 200
 							// Grant the "Ring King" Achievement
-							arrayPos0 = ACHIEVEMENT_RINGKING
+							arrayPos5 = ACHIEVEMENT_RINGKING
 							CallFunction(StageSetup_GiveAchievement)
 						end if
 					end if
@@ -142,7 +142,7 @@ event ObjectUpdate
 									achieveRingCount++
 									if achieveRingCount == 30
 										// Grant the "Ramp Ring Acrobatics" Achievement
-										arrayPos0 = ACHIEVEMENT_RAMPRINGACRO
+										arrayPos5 = ACHIEVEMENT_RAMPRINGACRO
 										CallFunction(StageSetup_GiveAchievement)
 										achieveRingCount = 0
 									end if

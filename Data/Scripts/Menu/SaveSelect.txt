@@ -882,8 +882,36 @@ event ObjectUpdate
 								object.timer = 0
 							end if
 						else
-							object.deleteMode ^= true
-							PlaySfx(SfxName[Beep 4], false)
+							// Search for active saves
+							temp0 = false
+
+							arrayPos0 = 0
+							while arrayPos0 < 4
+								// Find the stage of the selected save
+								arrayPos1 = arrayPos0
+								arrayPos1 <<= 3
+								arrayPos1 += 4
+
+								if arrayPos0 > SAVESELECT_SAVE4
+									arrayPos1 += 300
+								end if
+
+								if saveRAM[arrayPos1] > 0
+									temp0 = true
+								end if
+
+								arrayPos0++
+							loop
+
+							if temp0 == true
+								// There are saves, toggle delete mode
+								object.deleteMode ^= true
+								PlaySfx(SfxName[Beep 4], false)
+							else
+								// No saves, don't grant access
+								SetTableValue(0x80000, object.currentSelection, SaveSelect_ShakeOffsets)
+								PlaySfx(SfxName[Impact 5], false)
+							end if
 						end if
 					else
 						if object.deleteMode == true
@@ -1364,18 +1392,9 @@ event ObjectDraw
 			end if
 
 			if object.currentSelection == arrayPos0
-				temp2 = 24
-
-				temp5 = temp2
-				temp5 <<= 16
-				temp0 = temp2
-				temp0 <<= 8
-
-				temp5 += temp0
-				temp5 += temp2
-
+				temp5 = 0x040820
 				if object.deleteMode == true
-					temp5 = 0x200000
+					temp5 = 0x200010
 					object.alpha = 192
 				end if
 

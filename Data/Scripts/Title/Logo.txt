@@ -341,12 +341,6 @@ event ObjectUpdate
 	end if
 #endplatform
 
-#platform: USE_STANDALONE
-	if stage.player2Enabled == true
-		stage.playerListPos = PLAYER_SONIC_TAILS_A
-	end if
-#endplatform
-
 	if object.disablePaletteRotation == false
 		object.paletteTimer++
 		if object.paletteTimer == 6
@@ -354,12 +348,9 @@ event ObjectUpdate
 			RotatePalette(0, 192, 195, true)
 		end if
 	end if
-	
-	// Check for cheat codes in No Save Mode
-	if options.gameMode == MODE_NOSAVE
-		if object.state > LOGO_RISE_SONIC
-			CallFunction(Logo_CheckButtonCheatCodes)
-		end if
+
+	if object.state > LOGO_RISE_SONIC
+		CallFunction(Logo_CheckButtonCheatCodes)
 	end if
 end event
 

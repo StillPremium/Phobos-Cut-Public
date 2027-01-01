@@ -72,7 +72,7 @@ event ObjectDraw
 			camera[currentPlayer].adjustY = temp0
 		end if
 	end if
-			
+		
 	// Handle the jump offset
 	if object.applyJumpOffset == false
 		if player[currentPlayer].entityPos == camera[currentPlayer].target
@@ -92,45 +92,57 @@ event ObjectDraw
 			end if
 		end if
 	else
-		if object.applyJumpOffset == 2
-			if player[currentPlayer].gravity == GRAVITY_GROUND
-				screen.yoffset -= player[currentPlayer].jumpOffset
+		if screen.yoffset > 0
+			if object.applyJumpOffset == 2
+				if player[currentPlayer].gravity == GRAVITY_GROUND
+					screen.yoffset -= player[currentPlayer].jumpOffset
 
-				temp0 = stage.curYBoundary2
-				temp0 -= screen.ysize
-				if screen.yoffset > temp0
-					screen.yoffset = temp0
-				else
-					CheckCurrentStageFolder("Zone02")
-					if checkResult == true
-						if screen.yoffset > 458
-							temp0 = player[currentPlayer].jumpOffset
-							if player[currentPlayer].jumpOffset != -1
-								temp0++
+					temp0 = player[currentPlayer].jumpOffset
+					Abs(temp0)
+					if screen.yoffset <= temp0
+						screen.yoffset += player[currentPlayer].jumpOffset
+					end if
+
+					temp0 = stage.curYBoundary2
+					temp0 -= screen.ysize
+					if screen.yoffset > temp0
+						screen.yoffset = temp0
+					else
+						CheckCurrentStageFolder("Zone02")
+						if checkResult == true
+							if screen.yoffset > 458
+								temp0 = player[currentPlayer].jumpOffset
+								if player[currentPlayer].jumpOffset != -1
+									temp0++
+								end if
+								temp0 <<= 16
+								tileLayer[1].scrollPos -= temp0
 							end if
-							temp0 <<= 16
-							tileLayer[1].scrollPos -= temp0
 						end if
 					end if
 				end if
-			end if
-		else
-			if player[currentPlayer].gravity == GRAVITY_GROUND
-				temp0 = stage.curYBoundary2
-				temp0 -= screen.ysize
-				if screen.yoffset < temp0
-					screen.yoffset += player[currentPlayer].jumpOffset
-					camera[currentPlayer].adjustY += player[currentPlayer].jumpOffset
+			else
+				if player[currentPlayer].gravity == GRAVITY_GROUND
+					if screen.yoffset < 0
+						screen.yoffset = 0
+					end if
 
-					CheckCurrentStageFolder("Zone02")
-					if checkResult == true
-						if screen.yoffset > 458
-							temp0 = player[currentPlayer].jumpOffset
-							if player[currentPlayer].jumpOffset != -1
-								temp0++
+					temp0 = stage.curYBoundary2
+					temp0 -= screen.ysize
+					if screen.yoffset < temp0
+						screen.yoffset += player[currentPlayer].jumpOffset
+						camera[currentPlayer].adjustY += player[currentPlayer].jumpOffset
+
+						CheckCurrentStageFolder("Zone02")
+						if checkResult == true
+							if screen.yoffset > 458
+								temp0 = player[currentPlayer].jumpOffset
+								if player[currentPlayer].jumpOffset != -1
+									temp0++
+								end if
+								temp0 <<= 16
+								tileLayer[1].scrollPos += temp0
 							end if
-							temp0 <<= 16
-							tileLayer[1].scrollPos += temp0
 						end if
 					end if
 				end if

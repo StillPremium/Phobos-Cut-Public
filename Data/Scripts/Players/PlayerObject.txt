@@ -2693,31 +2693,37 @@ public function Player_State_BubbleBounce
 
 			player.gravity = GRAVITY_AIR
 
-			// Underwater?
-			if player.jumpStrength == 0x38000
-				temp1 = -0x40000
-			else
-				temp1 = -0x78000
-			end if
+			player.rollAnimationSpeed   = player.speed
+			Abs(player.rollAnimationSpeed)
+			player.rollAnimationSpeed >>= 12
+			player.rollAnimationSpeed  += 0x30
 
+			if player.rollAnimationSpeed >= 0xF0
+				player.rollAnimationSpeed = 0xF0
+			end if
+			player.rollAnimationSpeed = 0
+			player.animationSpeed = player.rollAnimationSpeed
+
+			// Underwater?
+			if player.gravityStrength != 0x1000
+				temp1 = 0x78000
+			else
+				temp1 = 0x40000
+			end if
 			temp1 += player.gravityStrength
 
-			Sin256(player.xvel, player.angle)
-			player.xvel *= temp1
-
-			Cos256(temp0, player.angle)
-			temp0 *= player.speed
-
+			Cos256(player.xvel, player.angle)
+			player.xvel *= player.speed
+			Sin256(temp0, player.angle)
+			temp0 *= temp1
 			player.xvel += temp0
 			player.xvel >>= 8
 
 			Sin256(player.yvel, player.angle)
 			player.yvel *= player.speed
-
 			Cos256(temp0, player.angle)
 			temp0 *= temp1
-
-			player.yvel = temp0
+			player.yvel -= temp0
 			player.yvel >>= 8
 
 			player.speed = player.xvel
@@ -4691,7 +4697,13 @@ public function Player_State_Fly
 					end if
 				end if
 			else
-				if player.jumpPress == true
+				temp0 = player.jumpPress
+				if player[SLOT_PLAYER1].state == Player_State_Carried
+					temp0 |= player[SLOT_PLAYER1].up
+				else
+					temp0 |= player.up
+				end if
+				if temp0 == true
 					CheckNotEqual(player.gravityStrength, 0x3800)
 					temp0 = checkResult
 					CheckEqual(player[SLOT_PLAYER1].state, Player_State_Carried)
@@ -4718,18 +4730,30 @@ public function Player_State_Fly
 			end if
 		end if
 
-		if player.down == true
-			if options.flightRecovery == 1
-				// Flight Descent
-				player.yvel += player.flightVelocity
-				player.yvel += player.flightVelocity
-			else
-				// Flight Cancel
-				if player.jumpPress == true
-					if player.flyCarryTimer <= 0
-						player.state = Player_State_Air
-						player.animation = ANI_JUMPING
-						player.jumpAbilityState = 0
+		CheckEqual(player.down, true)
+		temp0 = checkResult
+		CheckEqual(player.up, false)
+		temp0 &= checkResult
+		if temp0 == true
+			if options.flightRecovery > 0
+				if options.flightRecovery == 1
+					// Flight Descent
+					player.yvel += player.flightVelocity
+					player.yvel += player.flightVelocity
+					
+					if player.ypos < 0x100000
+						if player.yvel < 0
+							player.yvel = 0
+						end if
+					end if
+				else
+					// Flight Cancel
+					if player.jumpPress == true
+						if player.flyCarryTimer <= 0
+							player.state = Player_State_Air
+							player.animation = ANI_JUMPING
+							player.jumpAbilityState = 0
+						end if
 					end if
 				end if
 			end if
@@ -4798,6 +4822,7 @@ public function Player_State_GlideLeft
 					player.frame = 2
 				end if
 			end if
+
 			if player.frame >= 2
 				player.animationTimer++
 				player.animationTimer %= 16
@@ -4935,9 +4960,11 @@ public function Player_State_GlideRight
 			else
 				player.yvel += 0x2000
 			end if
+
 			if player.timer > 0
 				player.timer -= 4
 			end if
+
 			if player.timer < 170
 				if player.timer > 86
 					player.frame = 0
@@ -4955,6 +4982,7 @@ public function Player_State_GlideRight
 					player.frame = 2
 				end if
 			end if
+			
 			if player.frame >= 2
 				player.animationTimer++
 				player.animationTimer %= 16
@@ -5084,6 +5112,7 @@ public function Player_State_GlideDrop
 			player.animation = ANI_LOOKINGDOWN
 			player.prevAnimation = ANI_LOOKINGDOWN
 			player.animationTimer = 0
+			
 			player.frame = 2
 			if player.timer >= 10
 				player.frame = 1
@@ -6441,7 +6470,7 @@ event ObjectUpdate
 	if stage.debugMode == true
 		CheckEqual(options.attractMode, false)
 		temp0 = checkResult
-		CheckEqual(keyPress[0].buttonX, true)
+		CheckEqual(keyPress[1].buttonX, true)
 		temp0 &= checkResult
 		if temp0 == true
 			player.type 			= TypeName[Debug Mode]
@@ -6486,13 +6515,20 @@ event ObjectUpdate
 
 	if true == true	// i know
 		CallFunction(Player_ProcessUpdate)
+		if player.controlMode != CONTROLMODE_NONE
+			arrayPos0 = player.controlMode
+			arrayPos0++
+			player.jumpPress |= keyPress[arrayPos0].buttonX
+			player.jumpHold |= keyDown[arrayPos0].buttonX
+		end if
+
 		if player.gravity == GRAVITY_GROUND
 			player.jumpAbilityState = 0
 		end if
 
 		arrayPos5 = player.animation
 		CallFunction(player.state)
-		
+
 		ProcessAnimation()
 		if player.character == PLAYER_TAILS_A
 			CallFunction(Player_ProcessTailSprite)
@@ -6731,6 +6767,10 @@ event ObjectStartup
 		game.coinMode = false
 #endplatform
 		options.flightRecovery = false
+
+		if credits.screen > 0
+			options.superStates = saveRAM[258]
+		end if
 	else
 		if options.stageSelectFlag == false
 			options.spindash = saveRAM[35]

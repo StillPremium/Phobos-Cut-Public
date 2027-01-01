@@ -193,14 +193,14 @@ private function StageSetup_CheckDeathBoundary
 end function
 
 public function StageSetup_GiveAchievement
-	CallNativeFunction2(GetAchievement, arrayPos0, 0)
+	CallNativeFunction2(GetAchievement, arrayPos5, 0)
 	if checkResult != 100
 		// Player doesn't have the achievement, show popup
-		object[SLOT_ACHPOPUP].propertyValue = arrayPos0
+		object[SLOT_ACHPOPUP].propertyValue = arrayPos5
 	end if
 
 	// Grant the achievement
-	CallNativeFunction2(SetAchievement, arrayPos0, 100)
+	CallNativeFunction2(SetAchievement, arrayPos5, 100)
 end function
 
 

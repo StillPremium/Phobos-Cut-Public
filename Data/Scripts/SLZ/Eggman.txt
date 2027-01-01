@@ -124,7 +124,7 @@ private function SLZEggman_Hit
 		if stage.debugMode == false
 			if object.playerHit == false
 				// Grant the "Bombs Away" Achievement
-				arrayPos0 = ACHIEVEMENT_BOMBSAWAY
+				arrayPos5 = ACHIEVEMENT_BOMBSAWAY
 				CallFunction(StageSetup_GiveAchievement)
 			end if
 		end if

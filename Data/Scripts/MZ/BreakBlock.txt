@@ -183,7 +183,7 @@ event ObjectUpdate
 						player.score += 10000
 						if stage.debugMode == false
 							// Grant the "Block Buster" Achievement
-							arrayPos0 = ACHIEVEMENT_BLOCKBUSTER
+							arrayPos5 = ACHIEVEMENT_BLOCKBUSTER
 							CallFunction(StageSetup_GiveAchievement)
 						end if
 						break

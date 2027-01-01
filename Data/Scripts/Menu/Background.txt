@@ -83,6 +83,8 @@ event ObjectDraw
 	temp0 += 56
 	DrawRect(0, temp0, screen.xsize, screen.ysize, 0x40, 0x60, 0xC0, 0xFF)
 
+	SetPaletteEntry(0, 255, 0x00FFFF)
+
 	// Checkboard
 	object.inkEffect = INK_ADD
 	object.alpha = 0x10
@@ -102,6 +104,8 @@ event ObjectDraw
 
 		arrayPos0 += 120
 	loop
+	
+	SetPaletteEntry(0, 255, 0xFFFFFF)
 end event
 
 

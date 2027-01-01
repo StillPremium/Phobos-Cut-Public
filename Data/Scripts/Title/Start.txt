@@ -68,7 +68,15 @@ event ObjectUpdate
 #endplatform
 
 		if checkResult > -1
-			object.state = START_STARTGAME
+			if options.stageSelectFlag == true
+				if checkResult > 0 // This is a fancy way of seeing if two (or more) fingers are on the screen
+					object.state = START_STARTLVLSEL
+				else
+					object.state = START_STARTGAME
+				end if
+			else
+				object.state = START_STARTGAME
+			end if
 
 			PlaySfx(SfxName[Menu Select], false)
 			StopMusic()

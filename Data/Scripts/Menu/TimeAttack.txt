@@ -89,7 +89,7 @@ event ObjectUpdate
 	if object.totalTime <= 270000
 		if object.totalTime != 0
 			// Grant the "Beat the Clock" achievement
-			arrayPos0 = ACHIEVEMENT_BEATTHECLOCK
+			arrayPos5 = ACHIEVEMENT_BEATTHECLOCK
 			CallFunction(StageSetup_GiveAchievement)
 		end if
 	end if
@@ -1192,13 +1192,17 @@ event ObjectDraw
 				temp3 = temp1
 				temp3 -= 39
 				if object.currentSelection == arrayPos0
-					temp4 = 0x18
+					Menu_boxR = 0x04
+					Menu_boxG = 0x08
+					Menu_boxB = 0x20
 				else
-					temp4 = 0x00
+					Menu_boxR = 0x00
+					Menu_boxG = 0x00
+					Menu_boxB = 0x00
 				end if
 				if object.state >= TIMEATTACK_STATE_ZONESELECT
 					if object.state != MENUS_STATE_NONE
-						DrawRect(temp2, temp3, 218, 62, temp4, temp4, temp4, 0x80)
+						DrawRect(temp2, temp3, 218, 62, Menu_boxR, Menu_boxG, Menu_boxB, 0x80)
 					end if
 				end if
 

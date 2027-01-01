@@ -92,6 +92,15 @@ private alias 12 : SLOT_PAUSEMENU
 
 
 // ========================
+// Static Values
+// ========================
+
+public value PauseOptions_boxR 	= 0
+public value PauseOptions_boxG 	= 0
+public value PauseOptions_boxB 	= 0
+
+
+// ========================
 // Function Declaratons
 // ========================
 
@@ -1037,6 +1046,7 @@ event ObjectUpdate
 			if object.spikeOffset == 0
 				if keyPress[0].buttonB == true
 					PlaySfx(SfxName[Kshink], false)
+					ResetObjectEntity(1, TypeName[Blank Object], 0, 0, 0)
 					object.state = OPTIONS_STATE_RETURNING
 					WriteSaveRAM()
 
@@ -1219,6 +1229,7 @@ event ObjectDraw
 	SetPaletteEntry(0, 190, 0x200080)
 	SetPaletteEntry(0, 191, 0x4060C0)
 	SetPaletteEntry(0, 131, 0x2020A0)
+	SetPaletteEntry(0, 255, 0x00FFFF)
 
 	LoadSpriteSheet("Menu/Background.gif")
 
@@ -1287,6 +1298,9 @@ event ObjectDraw
 
 		arrayPos0 += 120
 	loop
+
+	
+	SetPaletteEntry(0, 255, 0xFFFFFF)
 
 	LoadSpriteSheet("Menu/Options.gif")
 	object.inkEffect = INK_ALPHA
@@ -1370,15 +1384,19 @@ event ObjectDraw
 			temp3 = temp1
 			temp3 -= 39
 			if object.currentSelection == arrayPos0
-				temp4 = 0x18
+				PauseOptions_boxR = 0x04
+				PauseOptions_boxG = 0x08
+				PauseOptions_boxB = 0x20
 			else
-				temp4 = 0x00
+				PauseOptions_boxR = 0x00
+				PauseOptions_boxG = 0x00
+				PauseOptions_boxB = 0x00
 			end if
 			temp5 = object.shiftedScreenCenter
 			temp5 += 49
 
 			if object.blockedOff == false
-				DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+				DrawRect(temp2, temp3, temp5, 18, PauseOptions_boxR, PauseOptions_boxG, PauseOptions_boxB, 0x80)
 			end if
 
 			temp2 += 5
@@ -1390,7 +1408,7 @@ event ObjectDraw
 				temp3 -= 4
 				temp5 = object.shiftedScreenCenter
 				temp5 += 49
-				DrawRect(temp2, temp3, temp5, 18, temp4, temp4, temp4, 0x80)
+				DrawRect(temp2, temp3, temp5, 18, 0x00, 0x00, 0x00, 0x80)
 			end if
 
 			SetActivePalette(0, 0, screen.ysize)

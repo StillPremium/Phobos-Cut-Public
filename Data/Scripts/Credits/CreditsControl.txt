@@ -82,6 +82,7 @@ event ObjectUpdate
 			object.timer += 8
 			SetScreenFade(0, 0, 0, object.timer)
 		else
+
 			// Start the demo
 
 			// Object gets cleared in a few frames anyway, but might as well
@@ -102,7 +103,7 @@ event ObjectUpdate
 
 			// Turn on attract mode
 			options.attractMode = true
-
+			
 			// Load the appropriate demo stage
 			switch credits.screen
 			case 0
@@ -113,18 +114,15 @@ event ObjectUpdate
 
 				// Determine whether the ending is good or not based on emerald count
 				// Of course, change between 6 and 7 emeralds depending on emerald count setting
-				if options.superStates == false
-					if specialStage.emeralds >= 0x3F // Six 1's in binary
-						screen.yoffset = 0xA00
-					else
-						screen.yoffset = 0x900
-					end if
+				if options.superStates == true
+					temp0 = 0x7F	// Seven 1's in binary
 				else
-					if specialStage.emeralds >= 0x7F // Seven 1's in binary
-						screen.yoffset = 0xA00
-					else
-						screen.yoffset = 0x900
-					end if
+					temp0 = 0x3F	// Six 1's in binary
+				end if
+				if specialStage.emeralds >= temp0
+					screen.yoffset = 0xA00
+				else
+					screen.yoffset = 0x900
 				end if
 				break
 
@@ -220,6 +218,11 @@ event ObjectUpdate
 			object.state = CREDITSCONTROL_FADEOUT_FINAL
 		end if
 
+		if keyPress[0].buttonX == true
+			object.timer = 0
+			object.state = CREDITSCONTROL_FADEOUT_FINAL
+		end if
+
 #platform: MOBILE
 		if object.timer > 60
 			CheckTouchRect(0, 0, screen.xsize, screen.ysize)
@@ -281,6 +284,11 @@ event ObjectStartup
 	foreach (TypeName[Credits Control], arrayPos0, ALL_ENTITIES)
 		object[arrayPos0].priority = PRIORITY_ACTIVE
 	next
+	
+
+
+	options.superStates = saveRAM[258]
+	
 end event
 
 

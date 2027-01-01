@@ -1,5 +1,49 @@
 # SONIC THE HEDGEHOG 2013 - PHOBOS CUT CHANGELOG
 
+# Version 2.1
+
+## Menu
+- The highlight color of the menu has been adjusted to better fit the menu's color scheme
+- The tile color of the menu background has been adjusted to better fit the menu's color scheme
+- Touch input is no longer immediately set on frame 1 when Save Select and Time Attack are returned to from the Pause Menu
+- Fixed a crash that would occur by entering delete mode and trying to select a save without any save data in Save Select
+- Options Menu Category switching is now bound to the L and R buttons
+- Fixed option descriptions not existing in the Special Stage
+- Player 1's shield (if playing without P2) or Player 2 (if playing with P2) no longer get erased by the Pause Options Menu
+
+## Miles "Tails" Prower
+- Fixed Tails having incorrectly filled in pixels between multiple animations... again
+- Tails can now ascend during flight by holding up
+- Fixed Tails being able to surpass stage boundaries using Flight Descent
+- Tails can no longer use Flight Cancel if the Flight Recovery option is set to off
+
+## Knuckles the Echidna
+- The orange of Knuckles' shoes are now properly indexed and appear correctly underwater... again
+- Knuckles now transitions back to his Stopped animation from Waiting correctly
+- Revised Knuckles' continue icons
+
+## General
+- X is now a bound jump button for Players
+- Player 2 can no longer trigger Debug Mode for Player 1
+- Bubble Bouncing behavior now matches Origins 3K
+- Rings can no longer by collected by multiple players at once
+- The camera can no longer be forced above stage bounds by repeatedly spindash jumping
+
+## Stage Specific
+- Touch controls now fully function on the Title Screen
+- Level Select is once again accessible from the Title Screen
+- Fixed "Blast Processing" achievement being gained by passing the starting Time Attack Gate of Green Hill Zone Act 1
+- The Marble Zone Ride Blocks now oscillate up and down while floating across lava
+- The game no longer throws a script error in Labyrinth zone on Standalone gamemode
+- Seesaws can no longer teleport upwards when gaining "Bombs Away" in Star Light Zone Act 3
+- The screen can no longer scroll upward at the end of Scrap Brain Zone Act 3
+- The "AMY ROSE IN SONIC THE HEDGEHOG" text now appears properly
+- When playing the Ending as Knuckles or Amy with Tails as a partner, the text now shows player 1's name
+- In the Ending, the camera positioning now accurately reflects the emerald count of the player
+- The Eggman seen in the ending now accurately reflects the emerald count of the player
+- Pressing start on the Special Stage Results no longer freezes the game on Origins gametype
+
+
 # Version 2.0
 
 ## Menu
@@ -11,10 +55,10 @@
 - Fixed player character breaking when loading into a Special Stage as Knuckles & Tails
 - Fixed Special Stage times being improperly set when there are none to pull from
 - Redid the palette of all greyscale Achievement icons
-- Added a timer to the Blast Processing icon to make its goal clearer
-- Entirely replaced the Flawless Pursuit icon to make its goal clearer
-- Added a bomb to the Bombs Away icon to make its goal clearer
-- Fixed Sonic's eyes in the Chaos Connoisseur icon being inconsistent with the Sonic 1/CD artstyle
+- Added a timer to the "Blast Processing" icon to make its goal clearer
+- Entirely replaced the "Flawless Pursuit" icon to make its goal clearer
+- Added a bomb to the "Bombs Away" icon to make its goal clearer
+- Fixed Sonic's eyes in the "Chaos Connoisseur" icon being inconsistent with the Sonic 1/CD artstyle
 - Fixed the pink and green emeralds' colors being incorrect in the Chaos Connoisseur icon
 - Added functionality for exiting the Pause Menu with the B button
 - The Pause Menu now continues playing Tails' flight sound effects when the game is resumed
